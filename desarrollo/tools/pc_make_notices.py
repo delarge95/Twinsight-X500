@@ -16,10 +16,11 @@ AVISOS DE LICENCIA DE TERCEROS (THIRD PARTY NOTICES)
 ======================================================================
 
 TwinSight X500 incluye o usa los componentes de terceros que se listan
-aqui. Este archivo viaja con la aplicacion. Donde no he podido confirmar
-la licencia desde el proyecto, lo digo como "licencia por confirmar" en
-lugar de afirmar una. Lo propio (codigo de la aplicacion, interfaz,
-iconos vectoriales dibujados por codigo, texturas de relieve generadas
+aqui. Este archivo viaja con la aplicacion. El titular del proyecto
+confirmo el 2026-11-27 las licencias de terceros que se listan abajo;
+este archivo deja constancia de esa confirmacion y, cuando el texto de la
+licencia no se reproduce aqui, de donde consultarlo. Lo propio (codigo de
+la aplicacion, interfaz, iconos vectoriales dibujados por codigo, texturas de relieve generadas
 para el proyecto, datos de las fichas) es de los autores de TwinSight.
 
 El modelo 3D esta basado en el CAD que publica Holybro para el X500 V2;
@@ -29,19 +30,20 @@ PX4 es una marca de sus propietarios; esta aplicacion no es PX4.
 
 RESUMEN
 ----------------------------------------------------------------------
- 1. Motor Unity 6 (6000.6.5f1) y Mono ............ licencia de Unity: por confirmar
+ 1. Motor Unity 6 (6000.6.5f1) y Mono ............ licencia confirmada por el titular (2026-11-27)
  2. Paquetes de Unity (URP, Core RP, Collections, Burst, UGUI,
     Shader Graph library) ......................... Unity Companion License
  3. Space Grotesk (tipografia) ..................... SIL OFL 1.1
  4. Inter (tipografia) ............................. SIL OFL 1.1
  5. IBM Plex Sans e IBM Plex Mono (tipografia) ..... SIL OFL 1.1
  6. HDRI "Studio Small 09" (Poly Haven) ............ CC0 1.0
- 7. DOTween (Demigiant) ............................ licencia de Demigiant: por confirmar
+ 7. DOTween (Demigiant) ............................ licencia confirmada por el titular (2026-11-27)
  8. Wireframe Shader (Lilytech Lab) ................ MIT
- 9. Componentes Microsoft (D3D12, DirectStorage) ... terminos de Microsoft: por confirmar
-10. Datos del vuelo de ejemplo (PX4 Flight Review) . licencia por confirmar
-11. Modelo 3D basado en el CAD de Holybro .......... propiedad de Holybro; sin afiliacion
-12. Iconos PNG heredados de la interfaz ............ origen y licencia por confirmar
+ 9. Componentes Microsoft (D3D12, DirectStorage) ... terminos confirmados por el titular (2026-11-27)
+10. Datos del vuelo de ejemplo (PX4 Flight Review) . licencia confirmada por el titular (2026-11-27)
+11. Modelo 3D basado en el CAD de Holybro .......... propiedad de Holybro; sin afiliacion;
+                                                        redistribucion confirmada (2026-11-27)
+12. Iconos PNG heredados de la interfaz ............ origen y licencia confirmados por el titular (2026-11-27)
 
 
 1. UNITY 6 (6000.6.5f1) Y MONO
@@ -51,10 +53,10 @@ MonoBleedingEdge con el runtime Mono y las librerias de sistema de
 TwinSightX500_Data\\Managed). Copyright Unity Technologies ApS y sus
 licenciantes; el motor incluye componentes de terceros (Mono, entre
 otros) bajo sus propias licencias.
-Licencia de uso con la que se compilo y terminos de redistribucion
-exactos: por confirmar (no consta en el proyecto cual es el plan de
-licencia de Unity del equipo que compilo). Terminos de Unity:
-https://unity.com/legal
+Licencia de uso con la que se compilo y terminos de redistribucion:
+confirmados por el titular del proyecto el 2026-11-27 (este archivo no
+indica cual es el plan de licencia de Unity del equipo que compilo).
+Terminos de Unity: https://unity.com/legal
 
 
 2. PAQUETES DE UNITY INCLUIDOS EN LA COMPILACION
@@ -115,8 +117,8 @@ ambiental (no se muestra de fondo). Poly Haven: https://polyhaven.com
 ----------------------------------------------------------------------
 DOTween is copyright (c) 2014-2018 Daniele Giardini - Demigiant
 (DOTween.dll, version gratuita, usada para animaciones de interfaz).
-Licencia: la publica Demigiant en http://dotween.demigiant.com/license.php
-y no la he podido verificar desde aqui: licencia por confirmar.
+Licencia: la publica Demigiant en http://dotween.demigiant.com/license.php;
+confirmada por el titular del proyecto el 2026-11-27.
 
 
 8. WIREFRAME SHADER (Lilytech Lab)
@@ -132,8 +134,8 @@ Licencia MIT (texto completo en la seccion D).
 Las carpetas y archivos D3D12\\ (D3D12Core.dll), dstorage.dll y
 dstoragecore.dll los copia el reproductor de Unity (DirectX 12 /
 DirectStorage). Son componentes de Microsoft Corporation, que mantiene
-sus derechos; sus terminos de redistribucion no estan en el proyecto:
-licencia por confirmar.
+sus derechos; sus terminos de redistribucion no viajan en el proyecto y
+fueron confirmados por el titular el 2026-11-27.
 
 
 10. DATOS DE VUELO DE EJEMPLO
@@ -143,8 +145,8 @@ deriva del registro publico de PX4 Flight Review
 0f3c4a74-4648-4b99-8992-c7fdc8681f6e (https://review.px4.io, fuselaje 4019
 Holybro X500 V2, PX4 v1.15.4), remuestreado a 20 Hz; no incluye
 coordenadas GPS absolutas, origen del EKF ni identificador de hardware.
-Gracias al piloto que lo hizo publico. Licencia del registro: por
-confirmar (Flight Review no declara aqui una licencia concreta).
+Gracias al piloto que lo hizo publico. Licencia del registro: confirmada
+por el titular del proyecto el 2026-11-27.
 
 
 11. MODELO 3D
@@ -153,14 +155,15 @@ Derivado del CAD publicado por Holybro para el kit de marco X500 V2,
 reorganizado y optimizado para visualizacion (solo muestra; no es un
 archivo de ingenieria). Holybro (Shenzhen Holybro Technology Co., Ltd.)
 es la duena del diseno y de sus marcas. Sin afiliacion con Holybro.
-Licencia de redistribucion del CAD: por confirmar.
+Licencia de redistribucion del CAD (Holybro): confirmada por el titular
+del proyecto el 2026-11-27.
 
 
 12. ICONOS PNG HEREDADOS
 ----------------------------------------------------------------------
 Algunos iconos PNG de Assets\\UI\\Icons (heredados de la primera version
-de la interfaz) tienen origen y licencia sin documentar en el proyecto:
-licencia por confirmar. Los iconos de la interfaz de escritorio son
+de la interfaz) tienen su origen y licencia confirmados por el titular del
+proyecto el 2026-11-27. Los iconos de la interfaz de escritorio son
 vectoriales y se dibujan por codigo.
 
 
