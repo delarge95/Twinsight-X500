@@ -80,3 +80,10 @@ Las dependencias (`three`, `esbuild`, `sharp`, `vite`) se toman de `E:/twinsight
 - Rotulado honesto: «sombra digital» para la repetición del vuelo real, «gemelo SITL» para PX4 + Gazebo,
   y «vista ilustrativa» para el térmico de esta página (el modelo real corre en las apps).
 - La explosión de la landing es procedural (radial + capas); no usa los vectores del bake de Unity.
+
+## Movimiento y equipos con poca gráfica
+
+- Con «reducir movimiento» activo en el sistema (en Windows: Configuración › Accesibilidad › Efectos visuales › Efectos de animación desactivado) la landing quita solo el movimiento decorativo: vaivén, paralaje, intro de ensamblaje y contadores. La cámara sigue el scroll con suavizado y el vuelo reproducido sigue corriendo.
+- `?motion=full` fuerza la versión completa y `?motion=reduced` la reducida, para comparar en cualquier equipo.
+- Si el navegador dibuja WebGL sin tarjeta gráfica (SwiftShader, llvmpipe, «Microsoft Basic Render Driver»), la escena arranca sin antialias y con menos píxeles, y aparece un aviso para activar la aceleración por hardware. La resolución baja por escalones mientras el equipo no dé abasto.
+- Sin WebGL, el póster queda fijo de fondo en todas las secciones y aparece el mismo aviso.

@@ -195,9 +195,9 @@
         <div class="chapter__text">
           <p class="kicker" data-reveal><b>05</b><span data-i18n="c5k">Telemetría</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c5a">Datos reales,</span></span><span class="ln"><span data-i18n="c5b">bien rotulados.</span></span></h2>
-          <p class="body" data-reveal data-i18n="c5p">Telemetría de PX4 por WebSocket. Cada lectura dice si es medida, estimada o simulada.</p>
+          <p class="body" data-reveal data-i18n="c5p">Telemetría de PX4: un vuelo real reproducido o PX4 SITL en vivo. Cada lectura dice si es medida, estimada o simulada.</p>
           <ul class="modes" data-reveal>
-            <li><i class="dot dot--ok"></i><b data-i18n="c5m1t">Sombra digital</b><span data-i18n="c5m1p">Un vuelo real, repetido 24/7.</span></li>
+            <li><i class="dot dot--ok"></i><b data-i18n="c5m1t">Sombra digital</b><span data-i18n="c5m1p">Un vuelo real de PX4, reproducido en bucle.</span></li>
             <li><i class="dot dot--sim"></i><b data-i18n="c5m2t">Gemelo digital SITL</b><span data-i18n="c5m2p">PX4 y Gazebo, al mando desde el navegador.</span></li>
           </ul>
         </div>
@@ -245,7 +245,7 @@
           <div class="arch__lanes">
             <div class="lane">
               <span class="lane__tag"><i class="dot dot--ok"></i><span data-i18n="lane1">Sombra digital</span></span>
-              <ol><li><b>ULog</b></li><li><b>.twf · 20 Hz</b></li><li><b>Worker + Durable Object</b></li></ol>
+              <ol><li><b>ULog</b></li><li><b>.twf · 20 Hz</b></li><li><b data-i18n="l1c">Reproducción en el navegador</b></li></ol>
             </div>
             <div class="lane">
               <span class="lane__tag"><i class="dot dot--sim"></i><span data-i18n="lane2">Gemelo digital SITL</span></span>
@@ -254,7 +254,7 @@
             <div class="sink">
               <span class="sink__ws">WebSocket</span>
               <div class="sink__node"><b data-i18n="sinkA">Web app</b><span data-i18n="sinkAs">integrada</span></div>
-              <div class="sink__node sink__node--wip"><b data-i18n="sinkB">Escritorio</b><span data-i18n="sinkBs">en integración</span></div>
+              <div class="sink__node"><b data-i18n="sinkB">Escritorio</b><span data-i18n="sinkBs">v0.0.4 · descargable</span></div>
             </div>
           </div>
         </div>
@@ -433,7 +433,7 @@
         </header>
         <div class="bento">
           <article class="cell cell--wide" data-reveal>
-            <p class="cell__nums"><b>≈800</b><span>Vitest</span><b>130</b><span>pytest</span></p>
+            <p class="cell__nums"><b>+1 100</b><span>Vitest</span><b>+130</b><span>pytest</span></p>
             <h3 data-i18n="g1t">Pruebas en cada push</h3>
           </article>
           <article class="cell" data-reveal>

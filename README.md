@@ -2,38 +2,59 @@
 tipo: sistema
 estado: mantenido
 canon: github_public
-actualizado: 2026-06-12
+actualizado: 2026-12-17
 ---
 
 # TwinSight X500
 
-Interactive Unity WebGL prototype for technical visualization, inspection and study of the Holybro X500 V2 drone assembly.
+Interactive 3D inspection of the Holybro X500 V2 drone, extended after the thesis with PX4 telemetry: a digital shadow of a real flight log and a two-way digital twin of a simulated X500 running real PX4 autopilot software (SITL).
 
-[![Unity](https://img.shields.io/badge/Unity-6000.4.3f1-black?logo=unity)](https://unity.com/)
+[![Unity](https://img.shields.io/badge/Unity-6000.6.5f1-black?logo=unity)](https://unity.com/)
 [![WebGL](https://img.shields.io/badge/WebGL-2.0-blue)](https://www.khronos.org/webgl/)
-[![CSharp](https://img.shields.io/badge/C%23-Unity%20runtime-purple)](https://learn.microsoft.com/dotnet/csharp/)
-[![Academic](https://img.shields.io/badge/Scope-Academic%20thesis-green)](#academic-scope)
+[![Three.js](https://img.shields.io/badge/Web%20app-Three.js-black)](https://threejs.org/)
+[![PX4](https://img.shields.io/badge/Telemetry-PX4%20SITL-orange)](https://px4.io/)
+[![Academic](https://img.shields.io/badge/Scope-Academic%20thesis-green)](#academic-scope-thesis-june-2026)
 
 ## Public Demo
 
-- Demo and public documentation: <https://twinsight.alexwoodcock.me/>
-- Canonical repository: <https://github.com/delarge95/WebGL-Thesis-Proposal>
+- Landing, web app and documentation: <https://twinsight.alexwoodcock.me/>
+- Repository: <https://github.com/delarge95/Twinsight-X500>
+- Desktop app for Windows (Unity, v0.0.4): [Releases](https://github.com/delarge95/Twinsight-X500/releases/latest)
+- Thesis WebGL build (Unity, frozen for the defense): [`docs/Build/`](docs/Build/)
 - Final report: [`Informe_final/informe_final.pdf`](Informe_final/informe_final.pdf)
 - Published report copy: [`docs/manuals/informe_final.pdf`](docs/manuals/informe_final.pdf)
 - User manual: [`Informe_final/Manual_de_usuario/manual_usuario.pdf`](Informe_final/Manual_de_usuario/manual_usuario.pdf)
 - Technical manual: [`Informe_final/Manual_tecnico/manual_tecnico.pdf`](Informe_final/Manual_tecnico/manual_tecnico.pdf)
 
-## Project Summary
+## What TwinSight Is Today (December 2026)
 
-TwinSight X500 is the final prototype for an academic thesis in Multimedia Engineering. The project turns a complex drone assembly into a browser-based 3D study and inspection environment. Its current academic scope is a **visual product twin**: it supports spatial understanding, technical reading and heuristic analysis, but it is not an operational digital twin connected to live telemetry.
+TwinSight has three parts that share the same optimized model of the drone:
+
+| Part | Where | What it is |
+| --- | --- | --- |
+| Landing | `docs/index.html`, `docs/landing/` | Scroll-driven 3D presentation in Three.js. |
+| Web app | `docs/app/` (built from a separate private repository) | Three.js / React Three Fiber viewer with inspection, analysis modes and telemetry. |
+| Desktop app | [Releases](https://github.com/delarge95/Twinsight-X500/releases) | Unity app for Windows with the thesis features plus telemetry (v0.0.4, November 2026). |
+
+Each telemetry view is labelled by what it really is:
+
+- **Digital shadow:** a real flight recorded by PX4 (a public log from PX4 Flight Review, not the author's own drone) is replayed on the model. Data flows one way, from the log to the model. The published web app replays it locally in the browser.
+- **SITL digital twin:** a simulated X500 flies in Gazebo with the real PX4 autopilot software (software in the loop). A MAVLink bridge streams its telemetry to the app over WebSocket and sends commands back, so data flows both ways. This runs on a local computer, not on the public site.
+- **Flight simulator:** the in-browser practice simulator. It is neither PX4 nor a real drone.
+
+No physical drone is connected. TwinSight is not presented as the digital twin of a physical aircraft, and readings say whether they are measured, estimated or simulated. Thermal views are a simplified simulation for teaching, not a calibrated measurement.
+
+## Academic Scope (thesis, June 2026)
+
+TwinSight X500 began as the final prototype for an academic thesis in Multimedia Engineering: a browser-based 3D study and inspection environment for a complex drone assembly. The thesis evaluated the Unity WebGL build and defined its scope as a **visual product twin**: it supports spatial understanding, technical reading and heuristic analysis, without a live connection to telemetry. The telemetry work described above came after the thesis and is not part of what the thesis evaluated.
 
 The canonical final report source is the version in [`Informe_final/`](Informe_final/). Non-canonical drafts, local study wikis, local working copies, raw review notes and generated temporary files are intentionally kept out of the public GitHub surface.
 
-The thesis report is the authoritative description of the final visible scope. Some engineering-support modules exist in code, internal tools or historical prototypes, but they are not all exposed in the final public UI evaluated in the thesis.
+The thesis report is the authoritative description of the evaluated scope. Some engineering-support modules exist in code, internal tools or historical prototypes, but they are not all exposed in the final public UI evaluated in the thesis.
 
-## Current Visible Flow
+## Thesis Build: Visible Flow
 
-The public build and manuals describe this verified user flow:
+The thesis WebGL build and manuals describe this verified user flow:
 
 ```text
 Hero -> Explore -> part selection -> bottom sheet -> Inspect / Analyze / Studio
@@ -63,17 +84,20 @@ Visible and defendable in the final UI:
 ## Canonical Structure
 
 ```text
-WebGL_tesis/
+Twinsight-X500/
 |-- desarrollo/
-|   `-- unity_project/                  # Unity 6000.4.3f1 project
+|   |-- landing/                        # Landing notes (rules for honest labels and figures)
+|   `-- unity_project/                  # Unity 6000.6.5f1 project (thesis build and desktop app)
 |       |-- Assets/Scripts/             # Runtime, UI, editor and validation scripts
 |       |-- Assets/Shaders/             # URP/WebGL shaders
 |       |-- Assets/Resources/           # Runtime data and fastener modules
 |       `-- ProjectSettings/
-|-- docs/                               # GitHub Pages site and public manuals
-|   |-- Build/                          # Published WebGL build files
-|   |-- manuals/                        # Public report/manual copies
-|   `-- index.html                      # Public landing page
+|-- docs/                               # GitHub Pages site (published on every push to master)
+|   |-- index.html                      # Landing page
+|   |-- landing/                        # Landing scripts, styles and data
+|   |-- app/                            # Built web app
+|   |-- Build/                          # Thesis Unity WebGL build
+|   `-- manuals/                        # Public report/manual copies
 |-- Informe_final/                      # Canonical academic report package
 |   |-- chapters/                       # LaTeX chapters
 |   |-- Manual_de_usuario/              # User manual source/PDF
@@ -88,7 +112,7 @@ WebGL_tesis/
 
 Requirements:
 
-- Unity `6000.4.3f1`.
+- Unity `6000.6.5f1` (the thesis build was made with `6000.4.3f1`).
 - Universal Render Pipeline.
 - Modern browser with WebGL 2.0 support.
 
@@ -136,14 +160,11 @@ The defense package is maintained in [`Informe_final/presentation/`](Informe_fin
 - [`DEFENSE_STUDY_GUIDE.md`](Informe_final/presentation/DEFENSE_STUDY_GUIDE.md)
 - [`BIBLIOGRAPHY_EVIDENCE_ATLAS.md`](Informe_final/presentation/BIBLIOGRAPHY_EVIDENCE_ATLAS.md)
 - [`DEFENSE_EVIDENCE_MAP.md`](Informe_final/presentation/DEFENSE_EVIDENCE_MAP.md)
-- [`DEFENSE_PACKAGE_AUDIT_2026-06-12.md`](Informe_final/presentation/DEFENSE_PACKAGE_AUDIT_2026-06-12.md)
 - [`JURY_QA_BANK.md`](Informe_final/presentation/JURY_QA_BANK.md)
 - [`DEMO_SCRIPT.md`](Informe_final/presentation/DEMO_SCRIPT.md)
 - [`ASSETS_REQUIREMENTS.md`](Informe_final/presentation/ASSETS_REQUIREMENTS.md)
-- [`DESIGN_SYSTEM.md`](Informe_final/presentation/DESIGN_SYSTEM.md)
-- [`KIMI_PROMPT.md`](Informe_final/presentation/KIMI_PROMPT.md)
 
-The demo must show only the verified public flow. Do not present hidden managers, legacy panels, experimental tooling or unsupported metrics as final visible features.
+This material records the June 2026 thesis scope. The defense demo must show only the verified public flow. Do not present hidden managers, legacy panels, experimental tooling or unsupported metrics as final visible features.
 
 ## Public Repository Boundary
 
