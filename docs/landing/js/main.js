@@ -21,7 +21,11 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Movimiento reducido: lo pide el sistema (Windows «Efectos de animación» desactivado, macOS «Reducir movimiento»,
+// escritorio remoto…). Se puede forzar con ?motion=full o ?motion=reduced para comparar en cualquier equipo.
+const motionParam = new URLSearchParams(location.search).get('motion');
+const reduced = motionParam === 'reduced' || (motionParam !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+root.classList.toggle('reduced-motion', reduced);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
@@ -402,7 +406,7 @@ function tick(now) {
   const dt = Math.min(0.1, (now - lastTick) / 1000);
   lastTick = now;
   if (!flight || !flightOn || document.hidden || portal.open) return;
-  if (!reduced) flightIdx = (flightIdx + dt * flight.rate_hz) % flight.frames.length;
+  flightIdx = (flightIdx + dt * flight.rate_hz) % flight.frames.length; // son datos, no adorno: corre también con movimiento reducido
   twin?.setFlightIndex(flightIdx);
   hudClock += dt;
   if (hudClock > 0.1) { hudClock = 0; paintHud(); }
@@ -624,6 +628,18 @@ requestAnimationFrame(tick);
 requestAnimationFrame(introProgress);
 new IntersectionObserver((entries, io) => { if (entries.some((e) => e.isIntersecting)) { loadFlight(); io.disconnect(); } }, { rootMargin: '150% 0px' }).observe($('#telemetria'));
 
+// Aviso discreto cuando el 3D no puede ir bien en este equipo (sin WebGL o sin aceleración por hardware).
+function showGpuNote(key) {
+  const hero = $('.hero');
+  if (!hero || $('.gpu-note')) return;
+  const p = document.createElement('p');
+  p.className = 'gpu-note';
+  p.setAttribute('role', 'status');
+  p.dataset.i18n = key;
+  p.textContent = t(key);
+  hero.append(p);
+}
+
 async function boot3d() {
   try {
     const { createTwin } = await import('./scene.js');
@@ -641,10 +657,12 @@ async function boot3d() {
     twin.snap();
     stage.classList.add('is-ready');
     root.classList.add('has-3d');
+    if (twin.software) showGpuNote('gpuSlow');
     endIntro(true);
   } catch (err) {
     console.warn('TwinSight: sin 3D', err);
     root.classList.add('no-3d');
+    showGpuNote('gpuNone');
     introT = 1;
     endIntro(false);
   }

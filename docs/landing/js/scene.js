@@ -137,10 +137,28 @@ const SHEET_FRAG = /* glsl */ `
     gl_FragColor = vec4(uColor, a * uAlpha);
   }`;
 
+const QUALITY_STEPS = [1.5, 1, 0.75];
+
+/** ¿El navegador dibuja WebGL por software? Pregunta a un contexto de prueba que se descarta enseguida. */
+function isSoftwareRenderer() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+    if (!gl) return false;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(name);
+  } catch { return false; }
+}
+
 export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, groups = null, reducedMotion = false, capture = false } = {}) {
   // groups: { nombreDeNodo: idDeGrupo } (landing/data/parts.json). Sin él no hay selección de piezas.
   // capture: conserva el búfer para poder exportar el lienzo a PNG (solo lo usan las plantillas de imagen)
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: capture });
+  // Sin aceleración por hardware (SwiftShader, llvmpipe, «Microsoft Basic Render Driver», escritorio remoto) el
+  // navegador dibuja con la CPU: todo va a pocos cuadros por segundo y el scroll se ve a saltos. Se detecta antes de
+  // crear el renderer para arrancar ya en calidad baja (sin antialias y con menos píxeles).
+  const software = isSoftwareRenderer();
+  const renderer = new WebGLRenderer({ canvas, antialias: !software, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: capture });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -368,6 +386,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   let width = 1, height = 1, aspect = 1;
   let running = true, visible = true;
   let pixelCap = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
+  if (software) pixelCap = Math.min(pixelCap, 0.75);
   let slowFrames = 0, measured = 0;
 
   // ---- selección de piezas ----
@@ -376,7 +395,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   const selAnim = new Map([...groupMats.keys()].map((g) => [g, { x: 0, y: 0 }]));
   function updateSelection(dt) {
     if (!selAnim.size) return;
-    const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 10);
+    const k = 1 - Math.exp(-dt * (reducedMotion ? 18 : 10));
     for (const [g, a] of selAnim) {
       let tx = 0, ty = 0;
       if (selId) { ty = g === selId ? 1 : 0; tx = g === selId ? 0 : 1; }
@@ -704,14 +723,23 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   function update(dt) {
     time += dt;
 
-    // calidad adaptativa: si los primeros cuadros van lentos, baja la resolución una vez
-    if (measured < 120) {
+    // calidad adaptativa: por tandas de 90 cuadros (ignorando los 30 de arranque, que cargan sombreadores), si más
+    // del 40 % va lento baja la resolución un escalón (2 → 1,5 → 1 → 0,75). Nunca sube, para no oscilar.
+    if (dt > 0) {
       measured++;
-      if (dt > 0.03) slowFrames++;
-      if (measured === 120 && slowFrames > 50 && pixelCap > 1) { pixelCap = 1; resize(); }
+      if (measured > 30) {
+        if (dt > 0.034) slowFrames++;
+        if (measured === 120) {
+          const step = QUALITY_STEPS.find((q) => q < pixelCap - 0.01);
+          if (slowFrames > 36 && step) { pixelCap = step; resize(); }
+          measured = 30; slowFrames = 0;
+        }
+      }
     }
 
-    const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 5.5);
+    // La cámara siempre sigue al scroll con suavizado: sin él, con «reducir movimiento» activo en el sistema, cada
+    // paso de la rueda del ratón era un salto (el scroll «no se veía continuo»). Con movimiento reducido solo es más rápido.
+    const k = 1 - Math.exp(-dt * (reducedMotion ? 9 : 5.5));
     for (const name in cur) cur[name] += (target[name] - cur[name]) * k;
     pcur.x += (pointer.x - pcur.x) * (reducedMotion ? 0 : 1 - Math.exp(-dt * 3));
     pcur.y += (pointer.y - pcur.y) * (reducedMotion ? 0 : 1 - Math.exp(-dt * 3));
@@ -719,7 +747,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
 
     // barrido: para cambiar de tipo (malla ↔ rayos X) primero se retira el actual
     const sweepGoal = kind !== kindTarget ? 0 : cur.sweep;
-    sweep += (sweepGoal - sweep) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 7));
+    sweep += (sweepGoal - sweep) * (1 - Math.exp(-dt * (reducedMotion ? 12 : 7)));
     if (kind !== kindTarget && sweep < 0.02) { kind = kindTarget; applyOverlayKind(); }
     const on = sweep > 0.004;
     const cut = MathUtils.lerp(-1.25, 1.25, sweep);
@@ -733,7 +761,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     updateSelection(dt);
     updateFlight(cur.flight, dt, time);
 
-    const spin = reducedMotion ? 0 : (cur.spin * 1.6 + cur.flight * 38 + cur.thermal * 9) * (1 - smooth(cur.explode * 1.6));
+    const spin = (reducedMotion ? 0.35 : 1) * (cur.spin * 1.6 + cur.flight * 38 + cur.thermal * 9) * (1 - smooth(cur.explode * 1.6));
     propAngle += spin * dt;
     for (const p of props) p.pivot.rotation.y = propAngle * p.dir;
 
@@ -811,6 +839,10 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     /** Caja del modelo en metros, en el marco del GLB. */
     sizeM: size.toArray(),
     stats: { triangles: meshes.reduce((n, m) => n + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0), parts: parts.length },
+    /** true si el navegador dibuja sin tarjeta gráfica (ver isSoftwareRenderer). */
+    software,
+    /** Escala de píxeles actual (baja sola si el equipo no da abasto). */
+    get pixelRatio() { return pixelCap; },
     dispose() { running = false; renderer.dispose(); },
   };
 }

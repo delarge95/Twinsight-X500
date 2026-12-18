@@ -118,6 +118,10 @@ svg { display: block; }
 /* ---------- hero ---------- */
 .no-3d .hero { background: url("../img/poster.webp") center / cover no-repeat; } /* sin WebGL: póster estático */
 .no-3d .dock, .no-3d .rail { display: none; }
+/* sin WebGL los capítulos se quedaban sobre un fondo vacío: el póster queda fijo y atenuado detrás de todo */
+.no-3d #stage { display: none; }
+.no-3d body { background: linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.72)), url("../img/poster.webp") center / cover no-repeat fixed, var(--ts-color-surface-canvas); }
+.gpu-note { margin-top: var(--ts-space-4); max-width: 46ch; margin-inline: auto; font-size: 13px; line-height: 1.5; color: var(--ts-color-text-secondary); text-align: center; }
 
 /* ---------- capítulos con el dron ---------- */
 .chapter { position: relative; min-height: 135vh; display: flex; flex-direction: column; justify-content: center; padding: 16vh 0; }
@@ -339,8 +343,10 @@ svg { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .js [data-reveal], .js .ln > span, .js .vs__row i { transition: none; opacity: 1; transform: none; }
 }
+/* Movimiento reducido (clase puesta por main.js; ?motion=full la quita): sin desplazamientos, pero con un fundido corto
+   para que el contenido no aparezca de golpe. */
+.reduced-motion.js [data-reveal], .reduced-motion.js .ln > span, .reduced-motion.js .vs__row i { transform: none; transition: opacity 0.35s linear; }
 
 /* ══════════ v2.1 · intro, héroe centrado, portal de la app y color de acento ══════════ */
 
@@ -517,9 +523,7 @@ main, .foot, .rail, .labels { transition: opacity 0.55s var(--ts-motion-easing-s
   .flowdia__v { display: block; }
   .sitl__cta .btn { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tag, .labels line, .labels circle, .pchip { transition: none; }
-}
+.reduced-motion .tag, .reduced-motion .labels line, .reduced-motion .labels circle, .reduced-motion .pchip { transition: none; }
 
 /* ---------- 07 · Gazebo: el vídeo es una ventana plana dentro de la escena 3D (lo dibuja el lienzo; ver landing/js/gazebo.js) ---------- */
 .gz { min-height: 120vh; display: flex; flex-direction: column; justify-content: center; }

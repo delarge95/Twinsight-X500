@@ -3,6 +3,8 @@
 // Regla de estilo: una idea por frase y el mínimo de palabras.
 
 export const ES = {
+  gpuNone: 'Este navegador no puede mostrar el 3D. Activa la aceleración por hardware (o prueba con Chrome o Edge) para ver el dron.',
+  gpuSlow: 'El 3D se está dibujando sin tarjeta gráfica y puede ir lento. Activa la aceleración por hardware en el navegador.',
   docTitle: 'TwinSight X500 — Gemelo digital del Holybro X500 V2',
   docDesc: 'Gemelo digital interactivo del dron Holybro X500 V2: inspección pieza a pieza, vista explosionada, rayos X, térmico de base física y telemetría PX4. Web app en Three.js y app de escritorio en Unity 6.',
   ctaDesktopSoon: 'Escritorio — próximamente',
@@ -26,6 +28,8 @@ export const ES = {
 };
 
 export const EN = {
+  gpuNone: 'This browser cannot show the 3D view. Turn on hardware acceleration (or try Chrome or Edge) to see the drone.',
+  gpuSlow: 'The 3D view is being drawn without a graphics card and may be slow. Turn on hardware acceleration in your browser.',
   docTitle: 'TwinSight X500 — Digital twin of the Holybro X500 V2',
   docDesc: 'Interactive digital twin of the Holybro X500 V2 drone: part-by-part inspection, exploded view, X-ray, physics-based thermal and PX4 telemetry. Web app in Three.js and desktop app in Unity 6.',
   skip: 'Skip to content',
@@ -51,13 +55,14 @@ export const EN = {
   c4l1: 'Cool', c4l2: 'Hot',
   c4n: 'Illustrative view. The full model runs in the app.',
   c5k: 'Telemetry', c5a: 'Real data,', c5b: 'honestly labelled.',
-  c5p: 'PX4 telemetry over WebSocket. Every reading says whether it is measured, estimated or simulated.',
-  c5m1t: 'Digital shadow', c5m1p: 'A real flight, replayed 24/7.',
+  c5p: 'PX4 telemetry: a real flight replayed, or PX4 SITL live. Every reading says whether it is measured, estimated or simulated.',
+  c5m1t: 'Digital shadow', c5m1p: 'A real PX4 flight, replayed on a loop.',
   c5m2t: 'SITL digital twin', c5m2p: 'PX4 and Gazebo, flown from the browser.',
+  c5m3t: 'HITL digital twin', c5m3p: 'The real flight controller, connected by telemetry to the physics simulation.',
   hudBadge: 'Real flight, replayed', hudAlt: 'Altitude', hudSpd: 'Speed', hudRoll: 'Roll', hudPitch: 'Pitch', hudBat: '4S battery', hudMot: 'Motors',
   hudSrc: '60 s · 10 Hz · PX4 v1.15.4',
-  lane1: 'Digital shadow', lane2: 'SITL digital twin', l2c: 'MAVLink bridge',
-  sinkA: 'Web app', sinkAs: 'integrated', sinkB: 'Desktop', sinkBs: 'in progress',
+  lane1: 'Digital shadow', l1c: 'In-browser replay', lane2: 'SITL and HITL digital twin', l2a: 'PX4 SITL or real controller', l2b: 'Physics simulation', l2c: 'MAVLink bridge',
+  sinkA: 'Web app', sinkAs: 'integrated', sinkB: 'Desktop', sinkBs: 'v0.0.4 · download',
   c6k: 'Apps', c6a: 'Two clients,', c6b: 'one system.',
   appWebT: 'Web', appWebP: 'In any browser, nothing to install.',
   appDeskT: 'Desktop', appDeskP: 'The technical inspector, at maximum graphics quality.',
@@ -101,7 +106,7 @@ export const EN = {
   cx1k: 'Simulator', cxD1s: 'Simulated X500', cx2k: 'Real autopilot', cxD3k: 'Connection', cxD3t: 'Bridge',
   cxD4k: 'Web app', cxD4t: 'SITL digital twin', cxD4s: 'Shows and controls',
   cxFlow: 'Gazebo simulates the drone, PX4 SITL is the real autopilot running on a computer, and a MAVLink bridge feeds the app.',
-  cxNote: 'SITL digital twin: a simulated drone that uses the real PX4 autopilot. No physical drone is connected.',
+  cxNote: 'SITL digital twin: a simulated drone that uses the real PX4 autopilot. In HITL mode, the real flight controller connects by telemetry to the same physics simulation. No real drone flies in any mode.',
   cxCtaT: 'The live connection is not a public demo', cxCtaP: 'The live connection with PX4 and Gazebo is shown in real time in a session scheduled with the author. Book your appointment.', cxCtaB: 'Book a demo',
   a_fc: 'Pixhawk 6C Autopilot', a_fc_c: 'Avionics',
   a_gps: 'Holybro M10 GPS Module', a_gps_c: 'Sensors & comms',
