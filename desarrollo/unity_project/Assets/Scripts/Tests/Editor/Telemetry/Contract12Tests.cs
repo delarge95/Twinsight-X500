@@ -90,7 +90,11 @@ namespace WebGL.Telemetry.Tests
             var level = ChartSpec.All.First(x => x.Id == "level");
             Assert.AreEqual(ReadingOrigin.Estimated, altitude.Origin(replay, SourceClassification.Replay));
             Assert.AreEqual(ReadingOrigin.Estimated, speed.Origin(replay, SourceClassification.Replay));
-            Assert.AreEqual(ReadingOrigin.Measured, level.Origin(replay, SourceClassification.Replay));
+            // the remaining charge is PX4's own estimate: never «medido» on the real flight, simulated on SITL and in the simulator
+            Assert.AreEqual(ReadingOrigin.Estimated, level.Origin(replay, SourceClassification.Replay));
+            Assert.AreEqual(ReadingOrigin.Simulated, level.Origin(replay, SourceClassification.Sitl));
+            Assert.AreEqual(ReadingOrigin.Measured, ChartSpec.All.First(x => x.Id == "voltage").Origin(replay, SourceClassification.Replay));
+            Assert.AreEqual(ReadingOrigin.Simulated, FlightOrigins.ForSession(FlightOrigins.BatteryLevel(SourceClassification.Replay), true));
             Assert.AreEqual(ReadingOrigin.Measured, altitude.Origin(inspector, SourceClassification.Replay));
         }
 

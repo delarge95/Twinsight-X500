@@ -1538,3 +1538,9 @@ Mando real (XInput), PX4 SITL real, otra GPU (RTX 5060 Ti), Windows limpio, revi
 
 ### 46.3 NO verificado
 - Windows limpio / otro equipo, SmartScreen y Mark of the Web reales (exe sin firmar); GPU distinta de la RTX 5060 Ti de esta maquina; mando real (XInput); PX4 SITL real; sondas solo a 1280x720 ES sobre el paquete (1904, EN y 150 % se pasaron en la build de desarrollo, §45); ninguna captura revisada a ojo. Sin lector `.ulg` ni parametros/mision PX4 en escritorio (dicho en el LEEME). Release de GitHub y pagina de versiones: pendientes (los hace el usuario).
+
+## 47. Etiquetas de la repeticion: carga estimada y «reproduciendo» (2026-12-22, rama `pc-desktop`, solo PC)
+- **Carga de la bateria: «medido» -> «estimado»** en la repeticion del vuelo real (ficha Vuelo y grafica «Nivel»): es la estimacion de PX4, como ya decian `BatteryHealth.Origins` y las comprobaciones previas. `FlightOrigins.BatteryLevel`. Simulador y SITL siguen «simulado»; tension y corriente siguen «medido».
+- **«en linea» -> «reproduciendo»** en la pastilla de la repeticion y de las sesiones propias, y «Registro: ... Hz» en vez de «Enlace: ... Hz» en la barra de estado: una grabacion no esta en directo.
+- Verificado: EditMode **370/370** (Standalone); build de release `E:\TwinSight_builds\pc_v005a` (0 errores, 183 avisos), puerta OK; textos vistos en el jugador a 1920x1080 ES. **No** pasadas las sondas `-*-capture`, ni EN, ni WebGL.
+- **Sin publicar**: `bundleVersion` sigue 0.0.4. Entraria en la 0.0.5.

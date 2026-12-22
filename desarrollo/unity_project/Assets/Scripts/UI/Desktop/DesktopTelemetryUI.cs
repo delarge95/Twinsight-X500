@@ -354,11 +354,14 @@ namespace WebGL.UI.Desktop
             }
         }
 
+        /// <summary>A recording is on (the real flight or an own session): its frames arrive, but nothing is live.</summary>
+        private static bool IsRecording => DesktopTelemetry.IsLocalReplay || DesktopTelemetry.IsOwnReplay;
+
         private static string LinkText(LinkState s)
         {
             switch (s)
             {
-                case LinkState.Live: return T("link.live");
+                case LinkState.Live: return T(IsRecording ? "link.replay" : "link.live");
                 case LinkState.Connecting: return T("link.connecting");
                 case LinkState.Stale: return T("link.stale");
                 case LinkState.Error: return T("link.offline");
@@ -443,7 +446,7 @@ namespace WebGL.UI.Desktop
                 _statusLink.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
                 if (show && Time.unscaledTime >= _nextSlowTick)
                 {
-                    string txt = T("st.link") + ": " + LinkText(link) + (client.RxHz > 0.5 ? " · " + client.RxHz.ToString("0") + " Hz" : string.Empty);
+                    string txt = T(IsRecording ? "st.log" : "st.link") + ": " + LinkText(link) + (client.RxHz > 0.5 ? " · " + client.RxHz.ToString("0") + " Hz" : string.Empty);
                     if (_statusLink.text != txt) _statusLink.text = txt;
                 }
             }

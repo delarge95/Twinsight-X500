@@ -34,6 +34,9 @@ namespace WebGL.Telemetry
         /// <summary>Origin of the channels without a provenance field: real flight data on a replay, simulator data on SITL.</summary>
         public static ReadingOrigin Base(SourceClassification c) => c == SourceClassification.Sitl ? ReadingOrigin.Simulated : ReadingOrigin.Measured;
 
+        /// <summary>Remaining charge (%): PX4 works it out from voltage and current, so on a real flight it is an estimate (as BatteryHealth.Origins and Preflight say), never a measurement.</summary>
+        public static ReadingOrigin BatteryLevel(SourceClassification c) => c == SourceClassification.Replay ? ReadingOrigin.Estimated : Base(c);
+
         /// <summary>A "measured" value coming from a simulator is simulated; the other origins stay as the source declares them.</summary>
         public static ReadingOrigin Honest(ReadingOrigin o, SourceClassification c) => o == ReadingOrigin.Measured && c == SourceClassification.Sitl ? ReadingOrigin.Simulated : o;
 
@@ -208,6 +211,7 @@ namespace WebGL.Telemetry
 
             // link state (tsw.online, conn.connecting, conn.offline; "datos atrasados": PARIDAD §3.4)
             { "link.live", new[] { "en línea", "online" } },
+            { "link.replay", new[] { "reproduciendo", "playing" } },                                                  // a recording is not «en línea»: nothing is live
             { "link.connecting", new[] { "conectando…", "connecting…" } },
             { "link.offline", new[] { "sin conexión", "offline" } },
             { "link.stale", new[] { "datos atrasados", "stale data" } },
@@ -605,6 +609,7 @@ namespace WebGL.Telemetry
 
             // status bar
             { "st.link", new[] { "Enlace", "Link" } },
+            { "st.log", new[] { "Registro", "Log" } },
 
             // Lote 1b: top-down map (tool 1), pre-flight checklist (tool 3) and battery health (tool 8). Copied by script from the web dictionaries
             // (src/web/i18n/es.ts and en.ts, commit a8664fa): same keys, same wording. The honest ones are marked [APROBADO 2026-11-13] there.

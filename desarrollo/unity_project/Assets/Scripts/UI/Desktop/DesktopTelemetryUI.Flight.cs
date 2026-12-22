@@ -388,7 +388,8 @@ namespace WebGL.UI.Desktop
 
             // battery
             int cells = h != null && h.batteryCells > 0 ? h.batteryCells : 4;
-            Set(_rBatLevel, (f.bat.rem * 100).ToString("0", CultureInfo.InvariantCulture) + " %", baseOrigin, baseTag);
+            ReadingOrigin levelOrigin = FlightOrigins.ForSession(FlightOrigins.BatteryLevel(cls), sim);
+            Set(_rBatLevel, (f.bat.rem * 100).ToString("0", CultureInfo.InvariantCulture) + " %", levelOrigin, FlightOrigins.Text(levelOrigin, lang, labels));
             float fill = (float)Vitals.BatteryFill(f.bat.rem);
             _batFill.style.width = Length.Percent(fill * 100f);
             BatteryClass bc = Vitals.ClassOf(f.bat.rem);
