@@ -13,7 +13,7 @@ const types = {
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8', '.pdf': 'application/pdf',
-  '.wasm': 'application/wasm', '.br': 'application/octet-stream',
+  '.wasm': 'application/wasm', '.br': 'application/octet-stream', '.mp4': 'video/mp4', '.webm': 'video/webm', '.vtt': 'text/vtt; charset=utf-8',
 };
 http.createServer((req, res) => {
   // POST /__tools/save?name=x.png guarda una captura del lienzo en desarrollo/landing/.tmp/ (solo en local)
@@ -38,7 +38,15 @@ http.createServer((req, res) => {
   if (!file.startsWith(base)) { res.writeHead(403).end(); return; }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain' }).end('404'); return; }
-    res.writeHead(200, { 'content-type': types[path.extname(file).toLowerCase()] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+    const head = { 'content-type': types[path.extname(file).toLowerCase()] ?? 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes' };
+    const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? ''); // el vídeo se pide por trozos, como en GitHub Pages
+    if (m && +m[1] < st.size) {
+      const start = +m[1], end = Math.min(m[2] ? +m[2] : st.size - 1, st.size - 1);
+      res.writeHead(206, { ...head, 'content-range': `bytes ${start}-${end}/${st.size}`, 'content-length': end - start + 1 });
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, head);
     fs.createReadStream(file).pipe(res);
   });
 }).listen(port, '127.0.0.1', () => console.log(`landing en http://127.0.0.1:${port}/`));

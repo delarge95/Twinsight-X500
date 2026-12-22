@@ -352,6 +352,14 @@
           <h2 class="title"><span class="ln"><span data-i18n="c6a">Dos clientes,</span></span><span class="ln"><span data-i18n="c6b">un sistema.</span></span></h2>
         </header>
 
+        <!-- vídeo de presentación: landing/js/video.js elige idioma y tamaño, y lo descarga solo al acercarse -->
+        <video class="demo" id="demoVideo" controls muted playsinline preload="none" width="1920" height="1080" aria-label="Vídeo de presentación de TwinSight" data-i18n-aria="demoVideo">
+          <source src="media/video/twinsight-es-720.mp4" type="video/mp4">
+          <track kind="captions" srclang="es" label="Español" src="media/video/twinsight.es.vtt">
+          <track kind="captions" srclang="en" label="English" src="media/video/twinsight.en.vtt">
+        </video>
+        <p class="demo__label" id="demoLabel" aria-hidden="true"></p>
+
         <div class="apps">
           <article class="app" data-reveal>
             <div class="app__top">

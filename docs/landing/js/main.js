@@ -632,6 +632,8 @@ if (gzSection) {
     if (new URLSearchParams(location.search).has('gzdebug')) window.twinsightGazebo = gazebo; // para afinar el efecto desde la consola
   }).catch((err) => console.warn('TwinSight: sin sección Gazebo', err));
 }
+const demo = $('#demoVideo');
+if (demo) import('./video.js').then(({ createDemoVideo }) => createDemoVideo(demo, { reduced })).catch((err) => console.warn('TwinSight: sin vídeo', err));
 // ⓘ: el texto largo aparece al pasar el cursor o con el foco; en táctil, al tocar. Escape o un toque fuera lo cierran.
 document.addEventListener('click', (e) => {
   const btn = e.target.closest?.('.tip__btn');

@@ -1,0 +1,38 @@
+WEBVTT
+
+00:00:00.450 --> 00:00:02.781 line:80%
+Este dron es simulado.
+
+00:00:02.781 --> 00:00:08.080 line:80%
+El piloto automático que lo vuela es el real: PX4.
+
+00:00:10.450 --> 00:00:17.554 line:80%
+Esto es TwinSight: el Holybro X500 V2 en 3D, pieza por pieza.
+
+00:00:19.450 --> 00:00:23.477 line:80%
+Toca una pieza y verás su ficha técnica.
+
+00:00:23.477 --> 00:00:27.202 line:80%
+Míralo también por dentro, a rayos X.
+
+00:00:28.450 --> 00:00:32.984 line:80%
+También repite un vuelo real, grabado por PX4.
+
+00:00:32.984 --> 00:00:37.123 line:80%
+Cada lectura dice si es medida o estimada.
+
+00:00:40.450 --> 00:00:43.194 line:80%
+En el simulador lo pilotas tú.
+
+00:00:43.194 --> 00:00:47.128 line:80%
+Y puedes cortar un motor para ver qué pasa.
+
+00:00:51.450 --> 00:00:57.972 line:80%
+Con PX4 y Gazebo, un clic en el suelo es una orden de vuelo.
+
+00:00:57.972 --> 00:01:00.907 line:80%
+PX4 la acepta y el dron va.
+
+00:01:04.450 --> 00:01:09.395 line:80%
+Ábrelo. Desármalo. Vuélalo.
+
