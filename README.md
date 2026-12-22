@@ -19,7 +19,7 @@ Interactive 3D inspection of the Holybro X500 V2 drone, extended after the thesi
 
 - Landing, web app and documentation: <https://twinsight.alexwoodcock.me/>
 - Repository: <https://github.com/delarge95/Twinsight-X500>
-- Desktop app for Windows (Unity, v0.0.4): [Releases](https://github.com/delarge95/Twinsight-X500/releases/latest)
+- Desktop app for Windows (Unity, v0.0.5): [Releases](https://github.com/delarge95/Twinsight-X500/releases/latest)
 - Thesis WebGL build (Unity, frozen for the defense): [`docs/Build/`](docs/Build/)
 - Final report: [`Informe_final/informe_final.pdf`](Informe_final/informe_final.pdf)
 - Published report copy: [`docs/manuals/informe_final.pdf`](docs/manuals/informe_final.pdf)
@@ -34,7 +34,7 @@ TwinSight has three parts that share the same optimized model of the drone:
 | --- | --- | --- |
 | Landing | `docs/index.html`, `docs/landing/` | Scroll-driven 3D presentation in Three.js. |
 | Web app | `docs/app/` (built from a separate private repository) | Three.js / React Three Fiber viewer with inspection, analysis modes and telemetry. |
-| Desktop app | [Releases](https://github.com/delarge95/Twinsight-X500/releases) | Unity app for Windows with the thesis features plus telemetry (v0.0.4, November 2026). |
+| Desktop app | [Releases](https://github.com/delarge95/Twinsight-X500/releases) | Unity app for Windows with the thesis features plus telemetry (v0.0.5, December 2026). |
 
 Each telemetry view is labelled by what it really is:
 

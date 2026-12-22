@@ -66,7 +66,7 @@ export const EN = {
   hudBadge: 'Real flight, replayed', hudAlt: 'Altitude', hudSpd: 'Speed', hudRoll: 'Roll', hudPitch: 'Pitch', hudBat: '4S battery', hudMot: 'Motors',
   hudSrc: '60 s · 10 Hz · PX4 v1.15.4',
   lane1: 'Digital shadow', l1c: 'In-browser replay', lane2: 'SITL digital twin', l2c: 'MAVLink bridge',
-  sinkA: 'Web app', sinkAs: 'integrated', sinkB: 'Desktop', sinkBs: 'v0.0.4',
+  sinkA: 'Web app', sinkAs: 'integrated', sinkB: 'Desktop', sinkBs: 'v0.0.5',
   c6k: 'Apps', c6a: 'Two clients,', c6b: 'one system.',
   appWebT: 'Web', appWebP: 'In any browser, nothing to install.',
   appDeskT: 'Desktop', appDeskP: 'The technical inspector, at maximum graphics quality.',
