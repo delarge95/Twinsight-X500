@@ -167,13 +167,13 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.8;
+  scene.environmentIntensity = 1.15; // subido de 0,8: las patas y las piezas de carbono se perdían sobre el fondo
   pmrem.dispose();
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 120);
   const key = new DirectionalLight(0xffffff, 3.0); key.position.set(3, 5, 4);
   const rim = new DirectionalLight(ACCENT, 3.2); rim.position.set(-4, 1.5, -4);
-  scene.add(key, rim, new HemisphereLight(0xcfe3ff, 0x1a2230, 0.85));
+  scene.add(key, rim, new HemisphereLight(0xcfe3ff, 0x3a4656, 1.5));
 
   // ---- uniforms compartidos ----
   const clipNormal = new Vector3(0.93, 0.31, 0.2).normalize();
@@ -725,7 +725,8 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
 
     // calidad adaptativa: por tandas de 90 cuadros (ignorando los 30 de arranque, que cargan sombreadores), si más
     // del 40 % va lento baja la resolución un escalón (2 → 1,5 → 1 → 0,75). Nunca sube, para no oscilar.
-    if (dt > 0) {
+    // No mide mientras se abre la app (aim > 0): cargarla roba cuadros y dejaría la landing borrosa al volver.
+    if (dt > 0 && cur.aim < 0.01) {
       measured++;
       if (measured > 30) {
         if (dt > 0.034) slowFrames++;

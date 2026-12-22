@@ -87,13 +87,30 @@ async function open(id, push) {
     if (!res.ok) throw new Error(res.status);
     const md = await res.text();
     if (current !== id) return;
-    article.innerHTML = marked.parse(md, { gfm: true });
+    article.innerHTML = marked.parse(fixLists(md), { gfm: true });
     polish();
     if (push) scrollTo({ top: 0, behavior: 'instant' });
   } catch (err) {
     article.innerHTML = `<p class="reader__loading">${TEXT[lang].error}</p>`;
     console.warn(err);
   }
+}
+
+// Los manuales convertidos desde LaTeX traen las listas con 4 espacios de sangría y Markdown las toma por bloques de código.
+// Se quita esa sangría a cada lista de primer nivel (y a lo que cuelga de ella); el código entre ``` no se toca.
+function fixLists(md) {
+  let fence = false, inList = false, prevBlank = true;
+  return md.split(/\r?\n/).map((line) => {
+    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; inList = false; return line; }
+    if (fence) return line;
+    const blank = !line.trim();
+    if (!blank) {
+      if (/^ {4}([*+-]|\d+[.)]) /.test(line) && (inList || prevBlank)) inList = true;
+      else if (!/^ {4}/.test(line)) inList = false;
+    }
+    prevBlank = blank;
+    return inList ? line.replace(/^ {4}/, '') : line;
+  }).join('\n');
 }
 
 function polish() {
@@ -126,7 +143,7 @@ function polish() {
 async function renderMermaid(blocks) {
   try {
     const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs');
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict', themeVariables: { background: '#0b0d11', primaryColor: '#12151b', primaryBorderColor: '#46afff', lineColor: '#8b95a3', fontFamily: 'Space Grotesk, system-ui, sans-serif' } });
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict', themeVariables: { background: '#111315', primaryColor: '#1F2327', primaryBorderColor: '#4A5158', primaryTextColor: '#E6E8EA', lineColor: '#858C94', fontFamily: 'IBM Plex Sans, system-ui, sans-serif' } });
     for (const code of blocks) {
       const div = document.createElement('div');
       div.className = 'mermaid';

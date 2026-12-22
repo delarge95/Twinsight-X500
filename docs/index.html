@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="landing/css/landing.css">
   <link rel="modulepreload" href="landing/js/main.js">
   <script>document.documentElement.classList.add('js', 'is-intro');</script>
+  <link rel="modulepreload" href="landing/js/i18n.js">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -68,7 +69,7 @@
       <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M28 28 72 72M72 28 28 72"/><circle cx="24" cy="24" r="15"/><circle cx="76" cy="24" r="15"/><circle cx="24" cy="76" r="15"/><circle cx="76" cy="76" r="15"/></g><rect x="40" y="38" width="20" height="26" rx="6" fill="currentColor"/><path class="brand__nose" d="M50 24 43 38h14Z"/></svg>
       <span class="brand__name">TwinSight <b>X500</b></span>
     </a>
-    <nav class="nav__links" aria-label="Secciones">
+    <nav class="nav__links" id="navLinks" aria-label="Secciones" data-i18n-aria="navAria">
       <a href="#producto" data-i18n="navProduct">Producto</a>
       <a href="#telemetria" data-i18n="navTelemetry">Telemetría</a>
       <a href="#gazebo" data-i18n="navGazebo">Gazebo</a>
@@ -82,6 +83,7 @@
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
       <button class="btn btn--primary btn--sm" type="button" data-open="app"><span data-i18n="ctaShort">Abrir</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+      <button class="nav__menu" id="navMenu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menú" data-i18n-aria="navMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <div class="nav__progress" aria-hidden="true"><i id="progress"></i></div>
   </header>
@@ -90,8 +92,8 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="labels" id="labels" aria-hidden="true"></div>
 
-  <div class="dock" id="dock" hidden>
-    <div class="dock__seg" role="group" aria-label="Modo de visualización">
+  <div class="dock" id="dock" hidden role="region" aria-label="Modelo 3D" data-i18n-aria="dockRegion">
+    <div class="dock__seg" role="group" aria-label="Modo de visualización" data-i18n-aria="dockAria">
       <button type="button" data-mode="solid" aria-pressed="true" data-i18n="modeSolid">Sólido</button>
       <button type="button" data-mode="wire" aria-pressed="false" data-i18n="modeWire">Malla</button>
       <button type="button" data-mode="xray" aria-pressed="false" data-i18n="modeXray">Rayos X</button>
@@ -203,13 +205,13 @@
           </ul>
         </div>
 
-        <aside class="hud" id="hud" data-reveal aria-label="Telemetría reproducida">
+        <aside class="hud" id="hud" data-reveal aria-label="Telemetría reproducida" data-i18n-aria="hudAria">
           <header>
             <span class="badge"><i class="dot dot--ok"></i><span data-i18n="hudBadge">Vuelo real reproducido</span></span>
             <span class="hud__t" id="hudT">00:00</span>
           </header>
           <div class="hud__main">
-            <svg class="hud__map" id="hudMap" viewBox="0 0 100 100" role="img" aria-label="Trayectoria vista desde arriba">
+            <svg class="hud__map" id="hudMap" viewBox="0 0 100 100" role="img" aria-label="Trayectoria vista desde arriba" data-i18n-aria="mapAria">
               <path id="hudPath" class="hud__path"/>
               <path id="hudDone" class="hud__done"/>
               <circle id="hudDot" r="3.2"/>
@@ -227,7 +229,7 @@
               <b id="hBat">—</b><i>V</i>
               <div class="bar"><i id="hBatBar"></i></div>
             </div>
-            <div class="motors" aria-label="Motores">
+            <div class="motors" role="group" aria-label="Motores" data-i18n-aria="hudMot">
               <span data-i18n="hudMot">Motores</span>
               <div class="motors__x">
                 <i data-m="2" title="M3"></i><i data-m="0" title="M1"></i><i data-m="1" title="M2"></i><i data-m="3" title="M4"></i>
@@ -255,7 +257,7 @@
             <div class="sink">
               <span class="sink__ws">WebSocket</span>
               <div class="sink__node"><b data-i18n="sinkA">Web app</b><span data-i18n="sinkAs">integrada</span></div>
-              <div class="sink__node"><b data-i18n="sinkB">Escritorio</b><span data-i18n="sinkBs">v0.0.4 · descargable</span></div>
+              <div class="sink__node"><b data-i18n="sinkB">Escritorio</b><span data-i18n="sinkBs">v0.0.4</span></div>
             </div>
           </div>
         </div>
@@ -434,7 +436,7 @@
         </header>
         <div class="bento">
           <article class="cell cell--wide" data-reveal>
-            <p class="cell__nums"><b>+1 100</b><span>Vitest</span><b>+130</b><span>pytest</span></p>
+            <p class="cell__nums"><b>+<span data-num="1800">1 800</span></b><span>Vitest</span><b>+200</b><span>pytest</span></p>
             <h3 data-i18n="g1t">Pruebas en cada push</h3>
           </article>
           <article class="cell" data-reveal>
@@ -460,7 +462,7 @@
             <p data-i18n="g6">Táctil a 44 px, foco visible, movimiento reducido, ES / EN.</p>
           </article>
         </div>
-        <ul class="stack" data-reveal aria-label="Tecnologías">
+        <ul class="stack" data-reveal aria-label="Tecnologías" data-i18n-aria="stackAria">
           <li>Three.js</li><li>React Three Fiber</li><li>TypeScript</li><li>GLSL</li><li>Unity 6</li><li>URP</li><li>C#</li><li>HLSL</li><li>Blender</li><li>PX4</li><li>MAVLink</li><li>Gazebo</li><li>Python</li><li>Cloudflare Workers</li><li>GitHub Actions</li>
         </ul>
       </div>
@@ -529,6 +531,7 @@
   </footer>
 
   <noscript><style>.intro,.dock,.rail,.portal{display:none!important}.hero{background:url("landing/img/poster.webp") center/cover no-repeat}</style></noscript>
-  <script type="module" src="landing/js/main.js"></script>
+  <!-- si el módulo no carga, se quita la intro y las animaciones de entrada: la página se lee igual -->
+  <script type="module" src="landing/js/main.js" onerror="document.documentElement.classList.remove('js', 'is-intro')"></script>
 </body>
 </html>

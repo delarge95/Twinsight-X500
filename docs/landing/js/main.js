@@ -98,6 +98,7 @@ const MOBILE = { // el dron sube y el texto queda abajo
   pipeline: { sy: -0.2 }, explode: { sy: -0.2, dist: 1.7 }, xray: { sy: -0.2 },
   thermal: { sy: -0.2 }, flight: { sy: -0.26, dist: 1.3 }, apps: { sy: -0.2 }, outro: { sy: -0.22, dist: 1.05 },
 };
+const LOW = { hero: { sx: 0.24, sy: 0.02, dist: 1.1 }, explode: { sx: -0.24, sy: 0.02, dist: 1.5 }, pipeline: { sx: 0.24, dist: 1.0 }, xray: { sx: 0.24, dist: 1.0 }, thermal: { sx: -0.24 }, flight: { sx: 0.28, sy: 0 } }; // móvil tumbado
 const DOCK_CHAPTERS = new Set(['pipeline', 'explode', 'xray', 'thermal']);
 const MODES = {
   solid: { sweep: 0, thermal: 0, explode: 0, labels: 0 },
@@ -141,13 +142,16 @@ const dock = $('#dock');
 const nav = $('#nav');
 const progress = $('#progress');
 
+/** Pantalla baja y apaisada (móvil tumbado): texto a un lado y dron al otro, como en escritorio. Misma condición en landing.css. */
+const isLow = () => innerHeight <= 500 && innerWidth > innerHeight;
 function keyFor(name, mobile) {
-  return { ...BASE, ...KEYS[name], ...(mobile ? { sx: 0, ...MOBILE[name] } : null) };
+  return { ...BASE, ...KEYS[name], ...(mobile ? { sx: 0, ...MOBILE[name] } : isLow() ? LOW[name] : null) };
 }
 
 function compute() {
   const vh = innerHeight;
-  const mobile = innerWidth <= 860;
+  const max = root.scrollHeight - vh; // se lee antes de escribir estilos: leerlo al final obligaba a maquetar dos veces
+  const mobile = innerWidth <= 860 && !isLow();
   const s = keyFor('hero', mobile);
   let kind = 'wire';
   let current = 0;
@@ -177,16 +181,15 @@ function compute() {
   const mode = s.thermal > 0.5 ? 'thermal' : s.sweep > 0.5 ? kind : s.explode > 0.5 ? 'explode' : 'solid';
   for (const b of $$('button', dock)) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
 
-  // la luz de fondo sigue al dron: es lo que lo separa del negro
-  root.style.setProperty('--gx', ((0.5 + s.sx) * 100).toFixed(1) + '%');
-  root.style.setProperty('--gy', ((0.5 + s.sy) * 100).toFixed(1) + '%');
-  root.style.setProperty('--go', s.o.toFixed(3));
   stage.style.setProperty('--stage-o', s.o.toFixed(3));
   flightOn = s.flight > 0.02;
-  if (twin) { twin.setState(s); twin.setVisible(s.o > 0.01 && !portal.covered); }
+  if (twin) {
+    const seen = s.o > 0.01 && !portal.covered;
+    twin.setState(s); twin.setVisible(seen);
+    if (!seen) placeTags(null, 0); // sin dron el bucle se detiene: sin esto los rótulos se quedaban pegados al saltar de capítulo
+  }
   applySelection();
 
-  const max = root.scrollHeight - vh;
   progress.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max) : 0})`;
   nav.classList.toggle('is-stuck', scrollY > 24);
 }
@@ -454,7 +457,13 @@ function introProgress() {
   introPct.textContent = String(Math.round(loadShown * 100)).padStart(3, '0');
   requestAnimationFrame(introProgress);
 }
+// Con conexión lenta la intro no retiene la página: a los INTRO_MAX ms se entra y el dron aparece cuando termine de cargar.
+const INTRO_MAX = 7000;
+let introDone = false;
+setTimeout(() => endIntro(false), INTRO_MAX);
 async function endIntro(has3d) {
+  if (introDone) { introT = 1; compute(); return; }
+  introDone = true;
   loading = false;
   introBar.style.transform = 'scaleX(1)';
   introPct.textContent = '100';
@@ -483,6 +492,8 @@ let appReady = null; // resuelve la promesa de «la app ya dibujó»
 addEventListener('message', (e) => {
   if (e.origin === location.origin && e.source === portal.frame.contentWindow && e.data?.type === 'twinsight:ready') appReady?.();
 });
+// con la app abierta, el teclado y el lector de pantalla no entran en la landing que queda detrás
+function setBehindInert(on) { for (const el of [$('main'), $('.foot'), nav, dock]) if (el) el.inert = on; }
 async function openPortal(kind, push = true) {
   if (portal.open || !LINKS[kind]) return;
   const token = ++portal.token;
@@ -498,6 +509,7 @@ async function openPortal(kind, push = true) {
   if (push) history.pushState({ portal: kind }, '', '#' + kind);
   launching = true;
   root.classList.add('is-launching', 'is-portal');
+  setBehindInert(true);
   compute();
   const slow = setTimeout(() => { if (token === portal.token) portal.el.classList.add('is-slow'); }, 1600);
   // La web app avisa cuando ha dibujado; la versión legacy (Unity) no, así que basta con que cargue su página.
@@ -526,11 +538,17 @@ async function closePortal(pop = false) {
   if (token !== portal.token) return;
   launching = false;
   root.classList.remove('is-launching', 'is-portal');
+  setBehindInert(false);
   compute();
   portal.opener?.focus?.({ preventScroll: true });
   await wait(200);
   if (token !== portal.token) return;
-  portal.frame.src = 'about:blank'; // libera la GPU de la app
+  // Se cambia el iframe por uno nuevo: libera la GPU de la app y no deja entradas en el historial (navegarlo a about:blank
+  // borraba el «Adelante» del navegador y obligaba a pulsar «Atrás» de más).
+  const fresh = portal.frame.cloneNode(false);
+  fresh.removeAttribute('src');
+  portal.frame.replaceWith(fresh);
+  portal.frame = fresh;
   portal.el.hidden = true;
   portal.el.classList.remove('is-ready', 'is-closing', 'is-slow');
 }
@@ -544,6 +562,12 @@ document.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && portal.open) closePortal(); });
 
 // ───────────── interacción ─────────────
+// menú de secciones en pantallas estrechas
+const navMenu = $('#navMenu');
+function toggleMenu(on) { nav.classList.toggle('is-open', on); navMenu.setAttribute('aria-expanded', String(on)); }
+navMenu.addEventListener('click', () => toggleMenu(!nav.classList.contains('is-open')));
+document.addEventListener('click', (e) => { if (nav.classList.contains('is-open') && (e.target.closest('.nav__links a') || !e.target.closest('.nav'))) toggleMenu(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { toggleMenu(false); navMenu.focus(); } });
 for (const b of $$('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 for (const b of $$('button', dock)) b.addEventListener('click', () => { override = b.dataset.mode; overrideAt = active; compute(); });
 addEventListener('scroll', schedule, { passive: true });
@@ -637,8 +661,10 @@ function showGpuNote(key) {
   p.setAttribute('role', 'status');
   p.dataset.i18n = key;
   p.textContent = t(key);
-  hero.append(p);
+  $('.hero__body', hero).append(p);
 }
+
+function hasWebgl() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
 
 async function boot3d() {
   try {
@@ -662,7 +688,7 @@ async function boot3d() {
   } catch (err) {
     console.warn('TwinSight: sin 3D', err);
     root.classList.add('no-3d');
-    showGpuNote('gpuNone');
+    showGpuNote(hasWebgl() ? 'gpuNet' : 'gpuNone');
     introT = 1;
     endIntro(false);
   }

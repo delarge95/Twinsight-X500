@@ -20,19 +20,19 @@
   <link rel="stylesheet" href="landing/css/docs.css">
   <style>
     .ver { max-width: 860px; margin: 0 auto; padding: calc(var(--nav-h) + 40px) var(--gutter) 120px; }
-    .ver h1 { margin: 0 0 12px; font: 500 clamp(32px, 4.4vw, 56px)/1.04 var(--display); letter-spacing: -0.035em; color: #fff; }
+    .ver h1 { margin: 0 0 12px; font: 500 clamp(32px, 4.4vw, 56px)/1.04 var(--display); letter-spacing: -0.035em; color: var(--text); }
     .ver__lead { margin: 0 0 40px; color: var(--text-2); max-width: 66ch; line-height: 1.65; }
-    .rel { margin: 0 0 28px; padding: 24px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); }
+    .rel { margin: 0 0 28px; padding: 24px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); }
     .rel__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 18px; margin-bottom: 6px; }
-    .rel__num { font: 500 28px/1 var(--display); color: #fff; letter-spacing: -0.02em; }
-    .rel__tag { font: 500 11px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--highlight); padding: 5px 9px; border-radius: 999px; background: rgba(70, 175, 255, .14); }
+    .rel__num { font: 500 28px/1 var(--display); color: var(--text); letter-spacing: -0.02em; }
+    .rel__tag { font: 500 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); padding: 5px 9px; border: 1px solid var(--line-strong); border-radius: 2px; }
     .rel__date { color: var(--muted); font-size: 14px; }
-    .rel h3 { margin: 22px 0 8px; font: 500 12px/1.3 var(--display); letter-spacing: .13em; text-transform: uppercase; color: var(--text-2); }
+    .rel h3 { margin: 22px 0 8px; font: 500 12px/1.3 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
     .rel ul { margin: 0; padding-left: 22px; list-style: disc; line-height: 1.6; color: var(--text); }
     .rel li { margin: 5px 0; } .rel li::marker { color: var(--accent); }
     .rel__dl { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
-    .rel__hash { margin-top: 14px; font: 400 12.5px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
-    .rel__note { margin-top: 16px; padding: 12px 14px; border-left: 2px solid var(--warn); border-radius: 6px; background: rgba(255, 255, 255, .03); font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
+    .rel__hash { margin-top: 14px; font: 400 12.5px/1.5 var(--ts-font-data); color: var(--muted); overflow-wrap: anywhere; }
+    .rel__note { margin-top: 16px; padding: 12px 14px; border-left: 2px solid var(--warn); border-radius: 0; background: var(--ts-color-surface-2); font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
     [data-en] { display: none; }
     html[lang="en"] [data-es] { display: none; }
     html[lang="en"] [data-en] { display: revert; }

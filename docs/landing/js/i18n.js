@@ -4,6 +4,8 @@
 
 export const ES = {
   gpuNone: 'Este navegador no puede mostrar el 3D. Activa la aceleración por hardware (o prueba con Chrome o Edge) para ver el dron.',
+  gpuNet: 'No se pudo descargar el modelo 3D. Revisa la conexión y recarga la página.',
+  navMenu: 'Menú', navAria: 'Secciones', dockAria: 'Modo de visualización', dockRegion: 'Modelo 3D', hudAria: 'Telemetría reproducida', mapAria: 'Trayectoria vista desde arriba', stackAria: 'Tecnologías',
   gpuSlow: 'El 3D se está dibujando sin tarjeta gráfica y puede ir lento. Activa la aceleración por hardware en el navegador.',
   docTitle: 'TwinSight X500 — Gemelo digital del Holybro X500 V2',
   docDesc: 'Gemelo digital interactivo del dron Holybro X500 V2: inspección pieza a pieza, vista explosionada, rayos X, térmico de base física y telemetría PX4. Web app en Three.js y app de escritorio en Unity 6.',
@@ -29,6 +31,8 @@ export const ES = {
 
 export const EN = {
   gpuNone: 'This browser cannot show the 3D view. Turn on hardware acceleration (or try Chrome or Edge) to see the drone.',
+  gpuNet: 'The 3D model could not be downloaded. Check your connection and reload the page.',
+  navMenu: 'Menu', navAria: 'Sections', dockAria: 'View mode', dockRegion: '3D model', hudAria: 'Replayed telemetry', mapAria: 'Flight path seen from above', stackAria: 'Technologies',
   gpuSlow: 'The 3D view is being drawn without a graphics card and may be slow. Turn on hardware acceleration in your browser.',
   docTitle: 'TwinSight X500 — Digital twin of the Holybro X500 V2',
   docDesc: 'Interactive digital twin of the Holybro X500 V2 drone: part-by-part inspection, exploded view, X-ray, physics-based thermal and PX4 telemetry. Web app in Three.js and desktop app in Unity 6.',
@@ -62,7 +66,7 @@ export const EN = {
   hudBadge: 'Real flight, replayed', hudAlt: 'Altitude', hudSpd: 'Speed', hudRoll: 'Roll', hudPitch: 'Pitch', hudBat: '4S battery', hudMot: 'Motors',
   hudSrc: '60 s · 10 Hz · PX4 v1.15.4',
   lane1: 'Digital shadow', l1c: 'In-browser replay', lane2: 'SITL and HITL digital twin', l2a: 'PX4 SITL or real controller', l2b: 'Physics simulation', l2c: 'MAVLink bridge',
-  sinkA: 'Web app', sinkAs: 'integrated', sinkB: 'Desktop', sinkBs: 'v0.0.4 · download',
+  sinkA: 'Web app', sinkAs: 'integrated', sinkB: 'Desktop', sinkBs: 'v0.0.4',
   c6k: 'Apps', c6a: 'Two clients,', c6b: 'one system.',
   appWebT: 'Web', appWebP: 'In any browser, nothing to install.',
   appDeskT: 'Desktop', appDeskP: 'The technical inspector, at maximum graphics quality.',
