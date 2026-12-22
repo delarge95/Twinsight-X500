@@ -20,6 +20,10 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="TwinSight X500: el dron Holybro X500 V2 en 3D, mitad en rayos X y mitad sólido, sobre fondo oscuro.">
+  <meta property="og:video" content="https://twinsight.alexwoodcock.me/media/video/twinsight-es-720.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1280">
+  <meta property="og:video:height" content="720">
   <meta property="og:locale" content="es_CO">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
@@ -51,6 +55,19 @@
     "url": "https://twinsight.alexwoodcock.me/",
     "image": "https://twinsight.alexwoodcock.me/og.jpg",
     "author": { "@type": "Person", "name": "Alexander Woodcock Salomón", "url": "https://github.com/delarge95" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "TwinSight X500: vídeo de presentación",
+    "description": "El dron Holybro X500 V2 en 3D, un vuelo real repetido, el simulador de vuelo y PX4 con Gazebo, en 71 segundos.",
+    "thumbnailUrl": "https://twinsight.alexwoodcock.me/media/video/twinsight-poster.webp",
+    "uploadDate": "2026-12-22T00:00:00-05:00",
+    "duration": "PT1M11S",
+    "contentUrl": "https://twinsight.alexwoodcock.me/media/video/twinsight-es-1080.mp4",
+    "inLanguage": "es"
   }
   </script>
 </head>
@@ -353,7 +370,7 @@
         </header>
 
         <!-- vídeo de presentación: landing/js/video.js elige idioma y tamaño, y lo descarga solo al acercarse -->
-        <video class="demo" id="demoVideo" controls muted playsinline preload="none" width="1920" height="1080" aria-label="Vídeo de presentación de TwinSight" data-i18n-aria="demoVideo">
+        <video class="demo" id="demoVideo" controls muted playsinline preload="none" poster="media/video/twinsight-poster.webp" width="1920" height="1080" aria-label="Vídeo de presentación de TwinSight" data-i18n-aria="demoVideo">
           <source src="media/video/twinsight-es-720.mp4" type="video/mp4">
           <track kind="captions" srclang="es" label="Español" src="media/video/twinsight.es.vtt">
           <track kind="captions" srclang="en" label="English" src="media/video/twinsight.en.vtt">

@@ -222,13 +222,10 @@ svg { display: block; }
 .block { position: relative; padding: clamp(96px, 18vh, 200px) 0; }
 .block__head { margin-bottom: clamp(40px, 7vh, 80px); }
 
-.demo { display: block; width: min(100%, calc((100vh - var(--nav-h) - 48px) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; margin: 0 auto 16px; border: 1px solid var(--ts-color-line-subtle); background: var(--ts-color-surface-canvas); }
-.demo__label { display: none; }
-@media (max-width: 860px) {
-  .demo { margin-bottom: 0; }
-  .demo__label { display: block; min-height: 40px; margin: 8px 0 16px; padding-left: 14px; font: var(--ts-font-weight-medium) 13px/20px var(--ts-font-ui); color: var(--ts-color-text-primary); }
-  .demo__label:not(:empty)::before { content: ""; float: left; width: var(--ts-size-indicator); height: var(--ts-size-indicator); margin: 7px 0 0 -14px; background: var(--ts-color-accent-interact); }
-}
+.demo { display: block; width: min(100%, calc((100vh - var(--nav-h) - 48px) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; margin: 0 auto; border: 1px solid var(--ts-color-line-subtle); background: var(--ts-color-surface-canvas); }
+.demo__label { min-height: 20px; width: min(100%, calc((100vh - var(--nav-h) - 48px) * 16 / 9)); margin: 8px auto 16px; padding-left: 14px; font: var(--ts-font-weight-medium) 13px/20px var(--ts-font-ui); color: var(--ts-color-text-primary); }
+.demo__label:not(:empty)::before { content: ""; float: left; width: var(--ts-size-indicator); height: var(--ts-size-indicator); margin: 7px 0 0 -14px; background: var(--ts-color-accent-interact); }
+@media (max-width: 860px) { .demo__label { min-height: 40px; } }
 .demo::cue { font-family: var(--ts-font-ui); color: var(--ts-color-text-primary); background: rgba(12, 13, 14, 0.86); }
 .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .app { position: relative; display: flex; flex-direction: column; padding: clamp(24px, 3vw, 40px); border: 1px solid var(--ts-color-line-subtle); border-radius: var(--ts-radius-none); background: var(--ts-color-surface-1); overflow: hidden; transition: border-color var(--t); }
