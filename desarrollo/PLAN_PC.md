@@ -1544,3 +1544,12 @@ Mando real (XInput), PX4 SITL real, otra GPU (RTX 5060 Ti), Windows limpio, revi
 - **«en linea» -> «reproduciendo»** en la pastilla de la repeticion y de las sesiones propias, y «Registro: ... Hz» en vez de «Enlace: ... Hz» en la barra de estado: una grabacion no esta en directo.
 - Verificado: EditMode **370/370** (Standalone); build de release `E:\TwinSight_builds\pc_v005a` (0 errores, 183 avisos), puerta OK; textos vistos en el jugador a 1920x1080 ES. **No** pasadas las sondas `-*-capture`, ni EN, ni WebGL.
 - **Sin publicar**: `bundleVersion` sigue 0.0.4. Entraria en la 0.0.5.
+
+## 48. Version 0.0.5 preparada, SIN publicar (2026-12-22, rama `pc-desktop`, solo PC)
+- Contenido: §47 (carga «estimado», «reproduciendo»), licencias confirmadas (`release_next` -> `tools/release_0.0.5/`), y el LEEME corrige la posicion en el mapa («estimado» en la repeticion, desde 0.0.2 decia «medido»).
+- Build de release `E:\TwinSight_builds\pc_v005` (0 errores, 20 avisos, 96 s). EditMode **370/370** (Standalone) y **352/352** (WebGL).
+- **Zip** `E:\TwinSight_builds\release\TwinSightX500_PC_v0.0.5.zip`, 84 857 857 bytes, 214 entradas, 192 archivos (los mismos que la 0.0.4), **SHA-256 `4af48039a8ce07c47ec51730dbe81631b84a4021696701a24623fa6988986524`**. Exe estampado 0.0.5.
+- Sobre el exe extraido del zip (1280x720 ES; `release\probe_v005`), a la primera: puerta OK, `-mvp` 133/133, `-ux` 503/503, `-fix1` 156/156, `-fix2` 67/67 (tambien 67/67 en EN). El zip se rehizo despues solo con otro LEEME (los demas archivos, mismo hash).
+- Borradores para publicar: `E:\TwinSight_coord\release_0.0.5\` (`nota_github.md`, `aplica_landing.py`).
+- Fallo previo visto, sin tocar: la barra superior puede quedarse compactada («X500» sin «TwinSight») aunque sobre ancho, si desborda un instante al cargar (`DesktopChrome.UpdateBarLevel`, `_barExtra` no baja hasta que cambia el ancho).
+- NO verificado: lo mismo que §46.3 (Windows limpio, SmartScreen, otra GPU, mando real, PX4 SITL real).
