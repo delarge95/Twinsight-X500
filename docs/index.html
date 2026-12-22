@@ -201,7 +201,6 @@
           <ul class="modes" data-reveal>
             <li><i class="dot dot--ok"></i><b data-i18n="c5m1t">Sombra digital</b><span data-i18n="c5m1p">Un vuelo real de PX4, reproducido en bucle.</span></li>
             <li><i class="dot dot--sim"></i><b data-i18n="c5m2t">Gemelo digital SITL</b><span data-i18n="c5m2p">PX4 y Gazebo, al mando desde el navegador.</span></li>
-            <li><i class="dot dot--sim"></i><b data-i18n="c5m3t">Gemelo digital HITL</b><span data-i18n="c5m3p">El controlador de vuelo real, conectado por telemetría a la simulación física.</span></li>
           </ul>
         </div>
 
@@ -251,8 +250,8 @@
               <ol><li><b>ULog</b></li><li><b>.twf · 20 Hz</b></li><li><b data-i18n="l1c">Reproducción en el navegador</b></li></ol>
             </div>
             <div class="lane">
-              <span class="lane__tag"><i class="dot dot--sim"></i><span data-i18n="lane2">Gemelo digital SITL y HITL</span></span>
-              <ol><li><b data-i18n="l2a">PX4 SITL o controlador real</b></li><li><b data-i18n="l2b">Simulación física</b></li><li><b data-i18n="l2c">Puente MAVLink</b></li></ol>
+              <span class="lane__tag"><i class="dot dot--sim"></i><span data-i18n="lane2">Gemelo digital SITL</span></span>
+              <ol><li><b>PX4 SITL</b></li><li><b>Gazebo Harmonic</b></li><li><b data-i18n="l2c">Puente MAVLink</b></li></ol>
             </div>
             <div class="sink">
               <span class="sink__ws">WebSocket</span>
@@ -305,7 +304,7 @@
         </figure>
 
         <p class="sitl__flow" data-reveal data-i18n="cxFlow">Gazebo simula el dron, PX4 SITL es el piloto automático real corriendo en un computador y un puente MAVLink alimenta la app.</p>
-        <p class="fine" data-reveal data-i18n="cxNote">Gemelo digital SITL: un dron simulado que usa el piloto automático real PX4. En modo HITL, el controlador de vuelo real se conecta por telemetría a la misma simulación física. En ningún modo vuela un dron real.</p>
+        <p class="fine" data-reveal data-i18n="cxNote">Gemelo digital SITL: un dron simulado que usa el piloto automático real PX4. Ningún dron físico está conectado.</p>
 
         <div class="sitl__cta" data-reveal>
           <div>

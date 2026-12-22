@@ -7,7 +7,7 @@ actualizado: 2026-12-17
 
 # TwinSight X500
 
-Interactive 3D inspection of the Holybro X500 V2 drone, extended after the thesis with PX4 telemetry: a digital shadow of a real flight log and a two-way digital twin of a simulated X500, flown by the PX4 autopilot in software (SITL) or by the real flight controller (HITL).
+Interactive 3D inspection of the Holybro X500 V2 drone, extended after the thesis with PX4 telemetry: a digital shadow of a real flight log and a two-way digital twin of a simulated X500, flown by the PX4 autopilot in software (SITL).
 
 [![Unity](https://img.shields.io/badge/Unity-6000.6.5f1-black?logo=unity)](https://unity.com/)
 [![WebGL](https://img.shields.io/badge/WebGL-2.0-blue)](https://www.khronos.org/webgl/)
@@ -40,7 +40,6 @@ Each telemetry view is labelled by what it really is:
 
 - **Digital shadow:** a real flight recorded by PX4 (a public log from PX4 Flight Review, not the author's own drone) is replayed on the model. Data flows one way, from the log to the model. The published web app replays it locally in the browser.
 - **SITL digital twin:** a simulated X500 flies in Gazebo with the real PX4 autopilot software (software in the loop). A MAVLink bridge streams its telemetry to the app over WebSocket and sends commands back, so data flows both ways. This runs on a local computer, not on the public site.
-- **HITL digital twin (hardware in the loop):** the drone's real flight controller is connected by telemetry to a physics simulation of the X500. The controller hardware is real; the aircraft, its motion and its environment are simulated. The bridge reads real ESC feedback only in this mode (`--esc-telemetry`). This runs on a local computer, not on the public site.
 - **Flight simulator:** the in-browser practice simulator. It is neither PX4 nor a real drone.
 
 No drone flies in any of these modes. TwinSight is not presented as the digital twin of a drone in flight, and readings say whether they are measured, estimated or simulated. Thermal views are a simplified simulation for teaching, not a calibrated measurement.
