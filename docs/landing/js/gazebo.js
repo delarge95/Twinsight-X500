@@ -170,6 +170,14 @@ export function createGazebo({ section, video, frame, fail, reduced, onState }) 
     p?.catch?.(() => { /* autoplay bloqueado: se queda en el póster y el gemelo quieto */ });
   }
 
+  // Si el navegador bloquea el arranque (iPhone en ahorro de batería), se reintenta con el primer toque, clic o tecla.
+  const retry = () => {
+    if (st.started) { for (const e of GESTOS) removeEventListener(e, retry); return; }
+    if (loaded && st.inView) play();
+  };
+  const GESTOS = ['pointerup', 'touchend', 'keydown'];
+  for (const e of GESTOS) addEventListener(e, retry, { passive: true });
+
   // ───── carga perezosa y pausa fuera de vista ─────
   let loaded = false, twinRef = null;
   async function load() {
@@ -210,7 +218,7 @@ export function createGazebo({ section, video, frame, fail, reduced, onState }) 
     cropTexture(tex);
     img.onload = () => { tex.needsUpdate = true; st.posterReady = true; };
     img.onerror = () => { st.posterReady = false; };
-    img.src = C.poster;
+    img.src = reduced ? C.poster : C.posterInicio; // el mismo instante en el que está el gemelo quieto
     st.posterTex = tex;
     return tex;
   }
@@ -228,7 +236,12 @@ export function createGazebo({ section, video, frame, fail, reduced, onState }) 
   function texture() {
     if (st.failed) return null;               // sin vídeo: solo el gemelo (y el marco)
     if (!reduced && st.hasFrame || (!reduced && !hasRvfc && st.started)) {
-      if (!st.videoTex) { st.videoTex = new VideoTexture(video); st.videoTex.colorSpace = SRGBColorSpace; cropTexture(st.videoTex); }
+      if (!st.videoTex) {
+        st.videoTex = new VideoTexture(video);
+        st.videoTex.colorSpace = SRGBColorSpace;
+        cropTexture(st.videoTex);
+        st.videoTex.needsUpdate = true; // el primer fotograma ya pasó: sin esto, en pausa (arranque bloqueado) la ventana queda negra
+      }
       return st.videoTex;
     }
     const p = posterTexture();
