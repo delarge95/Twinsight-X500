@@ -153,16 +153,28 @@ function keyFor(name, mobile) {
   return { ...BASE, ...KEYS[name], ...(mobile ? { sx: 0, ...MOBILE[name] } : isLow() ? LOW[name] : null) };
 }
 
+// Posición de cada sección: se mide solo cuando cambia la maquetación (idioma, fuentes, ficha abierta, tamaño), nunca al bajar.
+const layout = { tops: sections.map(() => 0), max: 0, textLeft: 0, gz: [0, 0] };
+function measureLayout() {
+  const y = scrollY;
+  layout.tops = sections.map((sec) => sec.getBoundingClientRect().top + y);
+  layout.max = root.scrollHeight - innerHeight;
+  layout.textLeft = explodeText.getBoundingClientRect().left;
+  layout.gz = [$('#gazebo').getBoundingClientRect().top + y, $('#gzFrame').getBoundingClientRect().bottom + y];
+}
+measureLayout();
+new ResizeObserver(() => { measureLayout(); schedule(); }).observe($('main'));
+
 function compute() {
-  const vh = innerHeight;
-  const max = root.scrollHeight - vh; // se lee antes de escribir estilos: leerlo al final obligaba a maquetar dos veces
+  const vh = innerHeight, y = scrollY;
+  const max = layout.max;
   const mobile = innerWidth <= 860 && !isLow();
   const s = keyFor('hero', mobile);
   let p = 0;
   let current = 0, outro = 0;
   sections.forEach((sec, i) => {
     if (i === 0) return;
-    const top = sec.getBoundingClientRect().top;
+    const top = layout.tops[i] - y;
     const k = ease(clamp((vh * 0.92 - top) / (vh * 0.66)));
     if (k <= 0) return;
     const key = keyFor(sec.dataset.chapter, mobile);
@@ -172,6 +184,8 @@ function compute() {
     if (ch === 'outro') outro = k;
     if (top < vh * 0.55) current = i;
   });
+  // mientras la ventana de Gazebo se vea, está entera: las secciones vecinas son opacas y ya la tapan al entrar y al salir
+  if (layout.gz[0] < y + vh && layout.gz[1] > y + nav.offsetHeight) { s.gz = 1; s.o = 1; }
   if (current !== active) {
     active = current;
     for (const a of $$('#rail a')) a.classList.toggle('is-active', +a.dataset.i === active);
@@ -200,8 +214,8 @@ function compute() {
   }
   applySelection();
 
-  progress.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max) : 0})`;
-  nav.classList.toggle('is-stuck', scrollY > 24);
+  progress.style.transform = `scaleX(${max > 0 ? clamp(y / max) : 0})`;
+  nav.classList.toggle('is-stuck', y > 24);
 }
 
 const NAV_ORDER = ['producto', 'telemetria', 'gazebo', 'apps', 'evidencia', 'docs'];
@@ -256,8 +270,8 @@ function placeTags(list, alpha) {
     if (!off) shown.push({ a, tag });
   }
   if (!shown.length) return;
-  const text = mobile ? null : explodeText.getBoundingClientRect(); // los rótulos no entran en la columna de texto
-  const maxX = text ? text.left - 28 : innerWidth - 8, maxY = innerHeight - (mobile ? 48 : 104);
+  const maxX = mobile ? innerWidth - 8 : layout.textLeft - 28, // los rótulos no entran en la columna de texto
+    maxY = innerHeight - (mobile ? 48 : 104);
   const cx = shown.reduce((n, s) => n + s.a.x, 0) / shown.length;
   for (const side of [-1, 1]) {
     const group = shown.filter((s) => (s.a.x < cx ? -1 : 1) === side).sort((p, q) => p.a.y - q.a.y);
@@ -494,7 +508,7 @@ async function endIntro(has3d) {
     };
     requestAnimationFrame(step);
   } else { introT = 1; compute(); }
-  await wait(assemble ? 1100 : 150);
+  await wait(assemble ? 250 : 150); // el nombre y el botón no esperan a que el dron se monte
   for (const el of heroReveals) el.classList.add('is-in');
   if (location.hash === '#app' || location.hash === '#legacy') openPortal(location.hash.slice(1), false);
 }
@@ -586,7 +600,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.con
 for (const b of $$('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 for (const b of $$('button', dock)) b.addEventListener('click', () => { override = b.dataset.mode; overrideAt = active; compute(); });
 addEventListener('scroll', schedule, { passive: true });
-addEventListener('resize', () => { twin?.resize(); for (const tag of tags.values()) tag.w = undefined; schedule(); });
+addEventListener('resize', () => { measureLayout(); twin?.resize(); for (const tag of tags.values()) tag.w = undefined; schedule(); });
 addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return;
   twin?.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);

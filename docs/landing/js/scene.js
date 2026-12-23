@@ -6,7 +6,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Color, Vector3, Vector4, Box3, MathUtils,
   PMREMGenerator, Quaternion, DirectionalLight, HemisphereLight, ShaderMaterial, PlaneGeometry, BufferGeometry,
   BufferAttribute, MeshBasicMaterial, AdditiveBlending, DoubleSide, SRGBColorSpace, Vector2, Matrix4, Line, LineBasicMaterial, Euler,
-  ACESFilmicToneMapping, GLTFLoader, MeshoptDecoder, RoomEnvironment,
+  ACESFilmicToneMapping, Texture, VideoTexture, GLTFLoader, MeshoptDecoder, RoomEnvironment,
 } from '../vendor/three.bundle.js';
 
 const ACCENT = new Color('#46afff');
@@ -152,6 +152,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.22;
+  renderer.debug.checkShaderErrors = false; // leer el registro de errores espera a la tarjeta gráfica y congela la página
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
@@ -482,7 +483,10 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     gzBack.position.set(gzWin.W * 0.03, -gzWin.H * 0.045, -0.12);
     gzBuilt = true;
   }
-  function applyGazebo(g, dt) {
+  // La sección anterior y la siguiente tapan la escena, así que al entrar en Gazebo la cámara ya está en su sitio y la ventana solo se
+  // funde, clavada a su recuadro. La mezcla de cámaras queda para cuando la app se abre desde aquí (target.aim): allí el dron no se corta.
+  function applyGazebo(gz, dt) {
+    const g = target.aim > 0.5 ? gz : 1, fade = target.aim > 0.5 ? gz : MathUtils.smoothstep(gz, 0.05, 0.6);
     const s = gzLayer.sample(dt);
     if (!s) { gazeboOff(); return; }
     gzOn = true;
@@ -521,11 +525,11 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     const tex = L.texture();
     if (gzPlane.material.map !== tex) { gzPlane.material.map = tex; gzPlane.material.needsUpdate = true; }
     gzPlane.visible = !!tex;
-    gzPlane.material.opacity = g;
-    gzPlane.material.transparent = g < 0.999;
-    gzChrome.material.opacity = g;
-    gzChrome.material.transparent = g < 0.999;
-    gzBack.material.opacity = 0.55 * g;
+    gzPlane.material.opacity = fade;
+    gzPlane.material.transparent = fade < 0.999;
+    gzChrome.material.opacity = fade;
+    gzChrome.material.transparent = fade < 0.999;
+    gzBack.material.opacity = 0.55 * fade;
 
     // ── gemelo ── posición en pantalla a partir de la del dron en el vídeo (gazebo-config.js → gemelo), tamaño según la cercanía.
     const KX = 0.9, KY = 0.55; // silueta aproximada: media anchura 0,9·r, media altura 0,55·r (el dron es ancho y bajo)
@@ -564,7 +568,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     u.g = g; u.z = z; u.rPx = rPx; u.rE = rE; u.xe = xe; u.ye = ye; u.sx = sx; u.sy = sy; u.kx = KX; u.ky = KY; u.dVis = dVis;
     u.video = [vidL, vidT, vidW, vidH]; u.frame = ok ? [r.left, r.top, r.width, r.height] : null;
 
-    const gIn = MathUtils.smoothstep(g, 0.85, 1), gOut = 1 - MathUtils.smoothstep(g, 0, 0.4);
+    const gIn = target.aim > 0.5 ? MathUtils.smoothstep(g, 0.85, 1) : MathUtils.smoothstep(gz, 0.4, 0.9), gOut = 1 - MathUtils.smoothstep(g, 0, 0.4);
 
 
     // gemelo en el espacio de la cámara de Gazebo, delante de la ventana. En la transición no viaja entre las dos poses (la cámara
@@ -789,8 +793,43 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     } else if (onAnchors) onAnchors(null, 0);
   }
 
+  // Calentamiento, con el lienzo aún invisible: se compila en paralelo todo lo que saldrá al bajar (rayos X, dron semitransparente y
+  // ventana de Gazebo) y se dibuja una vez cada aspecto. Sin esto, la primera vez que aparecía cada uno la página se paraba (hasta 1,6 s).
+  const nextFrame = () => new Promise((ok) => { const t = setTimeout(ok, 120); requestAnimationFrame(() => { clearTimeout(t); ok(); }); }); // con la pestaña oculta no hay cuadros
+  async function warmUp() {
+    const t0 = performance.now();
+    const warm = new Group(), quad = new PlaneGeometry(1, 1), kinds = new Set();
+    warm.visible = false;
+    const add = (geo, mat) => warm.add(new Mesh(geo, mat));
+    add(meshes[0].geometry, xrayMat);
+    for (const m of meshes) {
+      const o = m.material, kind = [o.side, !!o.map, !!o.normalMap, !!o.roughnessMap, !!o.metalnessMap, !!o.aoMap, !!o.emissiveMap, o.vertexColors, o.type, Object.keys(m.geometry.attributes)].join();
+      if (kinds.has(kind)) continue;
+      kinds.add(kind);
+      const c = patchMaterial(o.clone());
+      c.transparent = true; c.forceSinglePass = true;
+      add(m.geometry, c);
+    }
+    for (const Tex of [Texture, VideoTexture]) for (const transparent of [true, false]) {
+      const map = new Tex(Tex === VideoTexture ? document.createElement('video') : undefined);
+      map.colorSpace = SRGBColorSpace;
+      add(quad, new MeshBasicMaterial({ map, transparent, toneMapped: false }));
+    }
+    scene.add(warm);
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((ok) => setTimeout(ok, 1500))]);
+    const spare = () => performance.now() - t0 < 1500; // en un equipo lento la portada no espera: lo que falte se prepara al aparecer
+    if (!software) {
+      const keep = segments;
+      for (const look of ['paper', 'xray', 'wire', 'thermal']) { if (!spare()) break; await nextFrame(); segments = [{ x0: 0, x1: 1, look }]; update(0); }
+      if (spare()) { await nextFrame(); setTwinAlpha(0.5); renderSegments(); setTwinAlpha(1); }
+      if (spare()) { await nextFrame(); trail.visible = true; renderSegments(); trail.visible = false; }
+      segments = keep;
+    }
+    scene.remove(warm); // los materiales no se liberan: sus programas quedan listos para los de verdad
+  }
+
   resize();
-  renderer.compile(scene, camera);
+  await warmUp();
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   return {

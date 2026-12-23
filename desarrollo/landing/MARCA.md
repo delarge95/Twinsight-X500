@@ -10,8 +10,8 @@
 | Papel `#D8DCDF` | El dron, lo medido y lo escrito. |
 | Tinta `#0C0D0E` | El gemelo digital y las herramientas. |
 | Naranja `#FF6A1A` | La línea y la acción principal. Nada más. |
-| Celeste `#46AFFF` | Rayos X y datos dentro del producto. No es color de marca. |
-| Texto | IBM Plex Sans; IBM Plex Mono solo en lecturas. |
+| Celeste `#46AFFF` | Rayos X y datos dentro del producto. No es color de marca. Nunca en menús, botones ni enlaces de la landing: lo activo y lo elegido van en claro sobre oscuro (o tinta sobre papel). |
+| Texto | IBM Plex Sans; IBM Plex Mono solo en lecturas. Nada por debajo de 12 px. |
 | Movimiento | Un cambio de vista es la línea cruzando la pantalla. Sin fundidos entre vistas. |
 
 - No usar: sombras, degradados, brillos, el dron de cuatro círculos anterior ni «TwinSight» en Space Grotesk.

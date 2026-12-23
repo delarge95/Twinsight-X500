@@ -20,13 +20,16 @@ export function createSight({ reduced, grips, onSegments }) {
   const paper = document.querySelector('#paper');
   const lines = [...document.querySelectorAll('.sight')];
   const st = { p: 0, pT: 0, h: 0, hT: 0.5, load: 0, loading: true, outro: 0, over: null, y: 1, touched: false };
-  let key = '';
+  let key = '', cutPx = '';
+  // --cut solo se escribe donde se usa: en la raíz obligaba a recalcular los estilos de toda la página en cada cuadro
+  const cutters = [...document.querySelectorAll('.nav, .hero, .outro')];
 
   // textos sobre las dos mitades: cada uno necesita saber dónde empieza (--x) para partir su color justo en la línea
   const duo = [...document.querySelectorAll('.duo')];
   const word = document.querySelector('.wm');
   function measure() {
-    for (const el of duo) el.style.setProperty('--x', el.getBoundingClientRect().left.toFixed(1) + 'px');
+    const lefts = duo.map((el) => el.getBoundingClientRect().left); // primero se lee todo y luego se escribe: una sola maquetación
+    duo.forEach((el, i) => el.style.setProperty('--x', lefts[i].toFixed(1) + 'px'));
     if (st.touched || !word) return;
     // reposo: la línea cae justo entre TWIN y SIGHT (en móvil van en dos renglones: en el centro)
     const [a, b] = [...word.children].map((n) => n.getBoundingClientRect());
@@ -66,7 +69,8 @@ export function createSight({ reduced, grips, onSegments }) {
     const cut = segs[0].look === 'paper' ? segs[0].x1 : 0;
     const sheet = segs.find((s) => s.look === 'paper');
     paper.style.transform = sheet ? `translate3d(${(sheet.x0 * w).toFixed(1)}px,0,0) scaleX(${(sheet.x1 - sheet.x0).toFixed(5)})` : 'scaleX(0)';
-    root.style.setProperty('--cut', (cut * w).toFixed(1) + 'px');
+    const px = (cut * w).toFixed(1) + 'px';
+    if (px !== cutPx) { cutPx = px; for (const el of cutters) el.style.setProperty('--cut', px); }
     root.classList.toggle('on-paper', cut * w > 120);
     lines.forEach((el, i) => { // las líneas son los bordes entre franjas
       const x = segs[i + 1]?.x0;
