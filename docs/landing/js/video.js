@@ -1,16 +1,16 @@
 // Vídeo de presentación (sección Apps). Se descarga solo al acercarse, arranca sin sonido y con subtítulos, y se detiene al salir
 // de pantalla o al abrir la app. Si el visitante lo pausa, no vuelve a arrancar solo. La voz es en español; en inglés cambian los
-// rótulos grabados en la imagen y los subtítulos. Archivos: media/video/ (montaje en TwinSight_coord/video_demo/montar_corto.py).
+// rótulos grabados en la imagen y los subtítulos. Archivos: media/video/ (montaje en TwinSight_coord/video_demo/montar_marca.py).
 const BASE = 'media/video/twinsight-';
 // Los rótulos de procedencia van grabados en la imagen; en un móvil no se leen y en ordenador los tapan los controles, así que se
 // repiten debajo: [desde (s), es, en]
 const SITL = ['Gemelo digital SITL · el dron es simulado', 'SITL digital twin · the drone is simulated'];
 const LABELS = [
-  [0, ...SITL], [10, '', ''],
+  [0, '', ''],
   [28, 'Sombra digital · vuelo real repetido (no es en directo)', 'Digital shadow · real flight, replayed (not live)'],
   [40, 'Simulador de vuelo · no es PX4 ni un dron real', 'Flight simulator · not PX4, not a real drone'],
-  [51, 'Gemelo digital SITL · PX4 y Gazebo en este equipo (el dron es simulado)', 'SITL digital twin · PX4 and Gazebo on this computer (the drone is simulated)'],
-  [64, ...SITL],
+  [50, 'Gemelo digital SITL · PX4 y Gazebo en este equipo (el dron es simulado)', 'SITL digital twin · PX4 and Gazebo on this computer (the drone is simulated)'],
+  [63, ...SITL],
 ];
 
 export function createDemoVideo(v, { reduced }) {

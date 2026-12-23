@@ -1,38 +1,38 @@
 WEBVTT
 
-00:00:00.550 --> 00:00:02.810 line:80%
-This drone is simulated.
+00:00:00.550 --> 00:00:07.520 line:66%
+This is TwinSight: the digital twin of a drone, the Holybro X500 V2.
 
-00:00:02.810 --> 00:00:07.240 line:80%
-The autopilot flying it is the real one: PX4.
+00:00:07.520 --> 00:00:11.030 line:66%
+Get to know it and fly it without touching the real one.
 
-00:00:10.550 --> 00:00:16.690 line:80%
-This is TwinSight: the Holybro X500 V2 in 3D, part by part.
+00:00:12.590 --> 00:00:15.710 line:66%
+Take it apart and see how it is built.
 
-00:00:19.590 --> 00:00:23.150 line:80%
-Touch a part to see its technical sheet.
+00:00:19.590 --> 00:00:22.730 line:66%
+Touch one to learn what it is and what it does.
 
-00:00:23.150 --> 00:00:26.310 line:80%
-Look inside it too, in X-ray.
+00:00:22.730 --> 00:00:26.570 line:66%
+With X-ray you see inside, without dismantling anything.
 
-00:00:28.590 --> 00:00:33.460 line:80%
-It also replays a real flight, recorded by PX4.
+00:00:28.560 --> 00:00:35.370 line:66%
+Replay a real flight recorded by PX4, an open-source autopilot.
 
-00:00:33.460 --> 00:00:36.280 line:80%
-Every reading says whether it is measured or estimated.
+00:00:35.370 --> 00:00:38.030 line:66%
+Every value says whether it was measured or estimated.
 
-00:00:40.560 --> 00:00:43.380 line:80%
-In the simulator, you are the pilot.
+00:00:40.590 --> 00:00:43.240 line:66%
+You can fly it yourself, too.
 
-00:00:43.380 --> 00:00:46.270 line:80%
-And you can cut a motor to see what happens.
+00:00:43.240 --> 00:00:46.920 line:66%
+Cut a motor and watch it fall, without breaking anything.
 
-00:00:51.580 --> 00:00:57.460 line:80%
-With PX4 and Gazebo, a click on the ground is a flight command.
+00:00:50.560 --> 00:00:56.530 line:66%
+And with PX4 connected, the real autopilot is in charge.
 
-00:00:57.460 --> 00:01:00.040 line:80%
-PX4 accepts it and the drone goes.
+00:00:56.530 --> 00:01:00.020 line:66%
+Click on the ground and the simulated drone goes there.
 
-00:01:04.550 --> 00:01:08.540 line:80%
-Open it. Take it apart. Fly it.
+00:01:03.550 --> 00:01:08.780 line:66%
+Open it in your browser, with nothing to install, or download it for Windows.
 

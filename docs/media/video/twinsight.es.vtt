@@ -1,38 +1,38 @@
 WEBVTT
 
-00:00:00.550 --> 00:00:02.810 line:80%
-Este dron es simulado.
+00:00:00.550 --> 00:00:07.520 line:66%
+Esto es TwinSight: el gemelo digital de un dron, el Holybro X500 V2.
 
-00:00:02.810 --> 00:00:07.240 line:80%
-El piloto automático que lo vuela es el real: PX4.
+00:00:07.520 --> 00:00:11.030 line:66%
+Sirve para conocerlo y volarlo sin tocar el de verdad.
 
-00:00:10.550 --> 00:00:16.690 line:80%
-Esto es TwinSight: el Holybro X500 V2 en 3D, pieza por pieza.
+00:00:12.590 --> 00:00:15.710 line:66%
+Sepáralo en piezas y mira cómo está armado.
 
-00:00:19.590 --> 00:00:23.150 line:80%
-Toca una pieza y verás su ficha técnica.
+00:00:19.590 --> 00:00:22.730 line:66%
+Toca una y sabrás qué es y qué hace.
 
-00:00:23.150 --> 00:00:26.310 line:80%
-Míralo también por dentro, a rayos X.
+00:00:22.730 --> 00:00:26.570 line:66%
+Con rayos X lo ves por dentro, sin desmontar nada.
 
-00:00:28.590 --> 00:00:33.460 line:80%
-También repite un vuelo real, grabado por PX4.
+00:00:28.560 --> 00:00:35.370 line:66%
+Repite un vuelo real que grabó PX4, un piloto automático de código abierto.
 
-00:00:33.460 --> 00:00:36.280 line:80%
-Cada lectura dice si es medida o estimada.
+00:00:35.370 --> 00:00:38.030 line:66%
+Cada dato dice si se midió o se estimó.
 
-00:00:40.560 --> 00:00:43.380 line:80%
-En el simulador lo pilotas tú.
+00:00:40.590 --> 00:00:43.240 line:66%
+También puedes pilotarlo tú.
 
-00:00:43.380 --> 00:00:46.270 line:80%
-Y puedes cortar un motor para ver qué pasa.
+00:00:43.240 --> 00:00:46.920 line:66%
+Corta un motor y mira cómo cae, sin romper nada.
 
-00:00:51.580 --> 00:00:57.460 line:80%
-Con PX4 y Gazebo, un clic en el suelo es una orden de vuelo.
+00:00:50.560 --> 00:00:56.530 line:66%
+Y con PX4 conectado, al mando va el piloto automático de verdad.
 
-00:00:57.460 --> 00:01:00.040 line:80%
-PX4 la acepta y el dron va.
+00:00:56.530 --> 00:01:00.020 line:66%
+Haces clic en el suelo y el dron simulado va hasta allí.
 
-00:01:04.550 --> 00:01:08.540 line:80%
-Ábrelo. Desármalo. Vuélalo.
+00:01:03.550 --> 00:01:08.780 line:66%
+Ábrelo en el navegador, sin instalar nada, o descárgalo para Windows.
 
