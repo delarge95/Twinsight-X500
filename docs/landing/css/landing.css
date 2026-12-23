@@ -447,6 +447,7 @@ main, .foot, .rail, .labels { transition: opacity 0.55s var(--ts-motion-easing-s
 .is-portal body { overflow: hidden; }
 .portal { position: fixed; inset: 0; z-index: 70; }
 .portal[hidden] { display: none; }
+[data-theme="light"] .portal { --ts-color-surface-0: #111315; --ts-color-surface-1: #171A1D; --ts-color-surface-2: #1F2327; --ts-color-line-strong: #4A5158; --ts-color-text-primary: #E6E8EA; --ts-color-text-secondary: #A9AFB6; --ts-color-state-warn: #F2B33D; color: var(--ts-color-text-primary); } /* la app es oscura: su aviso y su pestaña también */
 .portal iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 0.85s var(--ts-motion-easing-standard); }
 .portal.is-ready iframe { opacity: 1; }
 .portal.is-closing iframe { opacity: 0; transition-duration: 0.5s; }
