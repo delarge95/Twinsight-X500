@@ -472,3 +472,12 @@ p {
   from { width: 0; }
   to { width: 100%; }
 }
+
+/* AVISO DE VERSIÓN ANTERIOR: estas páginas se conservan, pero sus datos no están vigentes */
+.archived-note { position: fixed; top: 0; left: 0; right: 0; z-index: 95; min-height: 2.25rem; padding: 0.5rem 1rem; background: #FF6A1A; color: #0C0D0E; font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; text-align: center; }
+.archived-note strong { font-weight: 600; }
+.archived-note a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.archived-note a:focus-visible { outline: 2px solid #0C0D0E; outline-offset: 2px; }
+.is-archived .floating-header { top: 3.5rem; }
+@media (max-width: 480px) { .archived-note { font-size: 0.8125rem; padding-inline: 0.5rem; } }
+@media (max-width: 1024px) { .is-archived .scrolly-scroll-col { padding-top: 8rem; } }
