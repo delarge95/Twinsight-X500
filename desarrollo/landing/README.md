@@ -66,7 +66,7 @@ node desarrollo/landing/serve.mjs        # http://127.0.0.1:4340/
 node desarrollo/landing/build-vendor.mjs     # three.bundle.js (three + GLTFLoader + meshopt + RoomEnvironment)
 node desarrollo/landing/export-flight.mjs    # flight.json desde data/x500v2_flight.twf de twinsight-web-twin
 node desarrollo/landing/make-images.mjs      # favicon.ico, apple-touch-icon e iconos PWA
-node desarrollo/landing/make-images.mjs --og # además og.jpg y el póster (ver los dos pasos dentro del script)
+node desarrollo/landing/make-og.mjs          # og.jpg: captura de la portada (con el servidor local en marcha)
 ```
 
 Las dependencias (`three`, `esbuild`, `sharp`, `vite`) se toman de `E:/twinsight-web-twin/node_modules`.

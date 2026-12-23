@@ -1,6 +1,7 @@
 // Escena 3D de la landing de TwinSight X500.
 // Un solo modelo (el GLB optimizado de la app web) y un estado numérico que el scroll interpola:
-// cámara, explosión, barrido de escáner (malla / rayos X), térmico ilustrativo y vuelo reproducido.
+// cámara, explosión y vuelo reproducido. El modo de dibujo no se funde: la pantalla se parte en franjas verticales («la línea», sight.js)
+// y cada franja se pinta con su aspecto: papel (macizo sobre claro), macizo, malla, rayos X o térmico.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Color, Vector3, Vector4, Box3, MathUtils,
   PMREMGenerator, Quaternion, DirectionalLight, HemisphereLight, ShaderMaterial, PlaneGeometry, BufferGeometry,
@@ -18,7 +19,7 @@ const TRAIL_LENGTH = 2.1;      // longitud máxima de la estela, en unidades de 
 
 export const DEFAULT_STATE = {
   az: 0.7, el: 0.38, dist: 1, sx: 0, sy: 0,
-  explode: 0, sweep: 0, thermal: 0, flight: 0,
+  explode: 0, flight: 0,
   grid: 0.5, sway: 0.2, spin: 1, labels: 0,
   fov: 28, // campo de visión vertical, en grados; se anima para igualar la cámara de la web app al abrirla
   aim: 0,  // 0 = la cámara mira al centro del modelo; 1 = a su origen, como hace la web app
@@ -61,7 +62,7 @@ const OVERLAY_FRAG = /* glsl */ `
     float edge = smoothstep(0.07, 0.0, uClip.w - s);
     float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
     vec3 col; float a = 1.0;
-    if (uMode < 0.5) { col = uColor * (0.07 + 1.15 * f); }            // rayos X (aditivo)
+    if (uMode < 0.5) { col = uColor * (0.04 + 0.95 * f); }            // rayos X (aditivo)
     else if (uMode < 1.5) { col = mix(uColor, uHot, 0.45); a = 0.3; }  // malla
     else { col = vec3(0.027, 0.039, 0.058) * (0.7 + 0.6 * (1.0 - f)); } // relleno bajo la malla
     col += uHot * edge * (uMode > 1.5 ? 0.25 : 0.9);
@@ -70,7 +71,7 @@ const OVERLAY_FRAG = /* glsl */ `
 
 const THERMAL_HEAD = /* glsl */ `
   varying vec3 vTwinW;
-  uniform vec4 uClip; uniform float uThermal; uniform float uRim;
+  uniform vec4 uClip; uniform float uThermal; uniform float uRim; uniform float uPaper;
   uniform vec4 uHeat[${HEAT_COUNT}]; uniform float uHeatSigma[${HEAT_COUNT}];
   uniform vec2 uSel; // selección de pieza: x = atenuar, y = resaltar (uno por material, ver patchMaterial)
   vec3 twinRamp(float t) {
@@ -105,6 +106,7 @@ const THERMAL_MIX = /* glsl */ `
     float lumS = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
     float rimS = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.0);
     vec3 dimmed = mix(gl_FragColor.rgb, vec3(lumS), 0.75) * 0.3 + vec3(0.012, 0.024, 0.038); // sin color: los rojos y azules del modelo no compiten con la pieza
+    dimmed = mix(dimmed, vec3(0.74, 0.76, 0.78), uPaper * 0.8); // sobre papel, lo no elegido se aclara
     vec3 lit = mix(gl_FragColor.rgb, vec3(0.275, 0.686, 1.0) * (0.34 + 0.95 * lumS), 0.55) + vec3(0.30, 0.70, 1.0) * rimS * 0.6;
     gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, dimmed, uSel.x), lit, uSel.y);
   }`;
@@ -122,19 +124,6 @@ const GRID_FRAG = /* glsl */ `
     float g = gridLine(p * 2.0) * 0.35 + gridLine(p * 0.5) * 0.65;
     // v3 Instrumento: rejilla gris plana sobre el lienzo Grafito; sin charco de luz azul bajo el dron
     gl_FragColor = vec4(uColor, g * fade * uAlpha);
-  }`;
-
-const SHEET_FRAG = /* glsl */ `
-  uniform float uAlpha; uniform vec3 uColor;
-  varying vec2 vUv;
-  void main() {
-    vec2 c = vUv - 0.5;
-    float r = length(c) * 2.0;
-    float fade = smoothstep(1.0, 0.35, r);
-    vec2 b = min(vUv, 1.0 - vUv);
-    float lines = step(fract(vUv.y * 46.0), 0.06) * 0.5;
-    float a = (0.035 + lines * 0.05) * fade + smoothstep(0.012, 0.0, min(b.x, b.y)) * 0.25 * fade;
-    gl_FragColor = vec4(uColor, a * uAlpha);
   }`;
 
 const QUALITY_STEPS = [1.5, 1, 0.75];
@@ -182,6 +171,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     uClip: { value: clip },
     uThermal: { value: 0 },
     uRim: { value: 0.55 },
+    uPaper: { value: 0 },
     uHeat: { value: Array.from({ length: HEAT_COUNT }, () => new Vector4(0, 0, 0, 0)) },
     uHeatSigma: { value: new Array(HEAT_COUNT).fill(0.3) },
   };
@@ -343,19 +333,6 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   grid.renderOrder = -1;
   scene.add(grid);
 
-  const sheet = new Mesh(
-    new PlaneGeometry(3.2, 3.2),
-    new ShaderMaterial({
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: SHEET_FRAG,
-      uniforms: { uAlpha: { value: 0 }, uColor: { value: HIGHLIGHT } },
-      transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
-    }),
-  );
-  sheet.lookAt(clipNormal);
-  sheet.renderOrder = 3;
-  scene.add(sheet);
-
   const trailPts = Array.from({ length: TRAIL_POINTS }, () => new Vector3());
   const trailPos = new Float32Array(TRAIL_POINTS * 2 * 3);
   const trailCol = new Float32Array(TRAIL_POINTS * 2 * 3);
@@ -374,9 +351,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   // ---- estado ----
   const target = { ...DEFAULT_STATE };
   const cur = { ...DEFAULT_STATE };
-  let kind = 'wire';
-  let kindTarget = 'wire';
-  let sweep = 0;
+  let segments = [{ x0: 0, x1: 1, look: 'solid' }]; // franjas de pantalla (0…1) y su aspecto
   let lastExplode = -1;
   let pointer = { x: 0, y: 0 };
   const pcur = { x: 0, y: 0 };
@@ -643,9 +618,28 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     }
   }
 
-  function applyOverlayKind() {
-    const mat = kind === 'xray' ? xrayMat : wireMat;
-    for (const o of overlays) { o.ov.material = mat; }
+  const INK = new Color('#0C0D0E'), GRID_GREY = new Color('#858C94');
+  /** Prepara los materiales para un aspecto. El corte de los sombreadores hace el cambio: con w = −9 solo se ve el macizo; con 9, solo la capa. */
+  function applyLook(look) {
+    const over = look === 'wire' || look === 'xray';
+    clip.w = over ? 9 : -9;
+    for (const o of overlays) { o.ov.visible = over; o.fill.visible = look === 'wire'; if (over) o.ov.material = look === 'xray' ? xrayMat : wireMat; }
+    shared.uThermal.value = look === 'thermal' ? 1 : 0;
+    shared.uRim.value = look === 'paper' ? 0 : 0.55; // la luz de contorno celeste solo hace falta sobre negro
+    shared.uPaper.value = look === 'paper' ? 1 : 0;
+    rim.intensity = look === 'paper' ? 0.6 : 3.2;
+    grid.material.uniforms.uColor.value = look === 'paper' ? INK : GRID_GREY;
+  }
+  function renderSegments() {
+    const pr = renderer.getPixelRatio(), snap = (x) => Math.round(x * width * pr) / pr; // el corte cae en un píxel entero
+    const many = segments.length > 1;
+    renderer.setScissorTest(many);
+    for (const g of segments) {
+      if (many) { const a = snap(g.x0), b = snap(g.x1); if (b - a <= 0) continue; renderer.setScissor(a, 0, b - a, height); }
+      applyLook(g.look);
+      renderer.render(scene, camera);
+    }
+    renderer.setScissorTest(false);
   }
 
   function updateFlight(w, dt, time) {
@@ -716,8 +710,14 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!visible || document.hidden) return;
-    update(dt);
+    if (document.hidden) return;
+    if (visible) update(dt); else settle(dt); // tapada por un bloque opaco: no se dibuja, pero la cámara llega a su sitio
+  }
+  // La cámara siempre sigue al scroll con suavizado: sin él, con «reducir movimiento» activo en el sistema, cada
+  // paso de la rueda del ratón era un salto (el scroll «no se veía continuo»). Con movimiento reducido solo es más rápido.
+  function settle(dt) {
+    const k = 1 - Math.exp(-dt * (reducedMotion ? 9 : 5.5));
+    for (const name in cur) cur[name] += (target[name] - cur[name]) * k;
   }
 
   function update(dt) {
@@ -738,36 +738,22 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
       }
     }
 
-    // La cámara siempre sigue al scroll con suavizado: sin él, con «reducir movimiento» activo en el sistema, cada
-    // paso de la rueda del ratón era un salto (el scroll «no se veía continuo»). Con movimiento reducido solo es más rápido.
-    const k = 1 - Math.exp(-dt * (reducedMotion ? 9 : 5.5));
-    for (const name in cur) cur[name] += (target[name] - cur[name]) * k;
+    settle(dt);
     pcur.x += (pointer.x - pcur.x) * (reducedMotion ? 0 : 1 - Math.exp(-dt * 3));
     pcur.y += (pointer.y - pcur.y) * (reducedMotion ? 0 : 1 - Math.exp(-dt * 3));
     if (!dragging) { userAz += userVel; userVel *= 0.92; userAz *= 0.988; }
 
-    // barrido: para cambiar de tipo (malla ↔ rayos X) primero se retira el actual
-    const sweepGoal = kind !== kindTarget ? 0 : cur.sweep;
-    sweep += (sweepGoal - sweep) * (1 - Math.exp(-dt * (reducedMotion ? 12 : 7)));
-    if (kind !== kindTarget && sweep < 0.02) { kind = kindTarget; applyOverlayKind(); }
-    const on = sweep > 0.004;
-    const cut = MathUtils.lerp(-1.25, 1.25, sweep);
-    clip.w = on ? cut : -9;
-    for (const o of overlays) { o.ov.visible = on; o.fill.visible = on && kind === 'wire'; }
-    sheet.material.uniforms.uAlpha.value = on ? Math.min(1, 4 * sweep * (1 - sweep) * 1.6) : 0;
-    sheet.visible = on && sweep < 0.996;
-    sheet.position.copy(clipNormal).multiplyScalar(cut);
+    const thermal = segments.some((g) => g.look === 'thermal');
 
     applyExplode(cur.explode);
     updateSelection(dt);
     updateFlight(cur.flight, dt, time);
 
-    const spin = (reducedMotion ? 0.35 : 1) * (cur.spin * 1.6 + cur.flight * 38 + cur.thermal * 9) * (1 - smooth(cur.explode * 1.6));
+    const spin = (reducedMotion ? 0.35 : 1) * (cur.spin * 1.6 + cur.flight * 38 + (thermal ? 9 : 0)) * (1 - smooth(cur.explode * 1.6));
     propAngle += spin * dt;
     for (const p of props) p.pivot.rotation.y = propAngle * p.dir;
 
-    shared.uThermal.value = cur.thermal;
-    if (cur.thermal > 0.001) {
+    if (thermal) {
       heat.forEach((h, i) => {
         v.copy(h.p.localCenter); h.p.node.localToWorld(v);
         const pulse = 0.86 + 0.14 * Math.sin(time * 0.9 + h.phase);
@@ -792,7 +778,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     const gzs = gzLayer && cur.gz > 0.002 ? applyGazebo(Math.min(1, cur.gz), dt) : (gazeboOff(), null);
     if (gzs) { propAngle += gzs.u * gzLayer.spin * cur.gz * dt; for (const p of props) p.pivot.rotation.y = propAngle * p.dir; }
 
-    renderer.render(scene, camera);
+    renderSegments();
 
     if (onAnchors && cur.labels > 0.02) {
       const out = anchors.map((a) => {
@@ -804,19 +790,17 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   }
 
   resize();
-  applyOverlayKind();
   renderer.compile(scene, camera);
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   return {
     resize,
     setState(next) {
-      for (const name in next) {
-        if (name === 'kind') kindTarget = next.kind;
-        else if (name in target) target[name] = next[name];
-      }
+      for (const name in next) if (name in target) target[name] = next[name];
     },
-    snap() { Object.assign(cur, target); sweep = target.sweep; kind = kindTarget; applyOverlayKind(); },
+    snap() { Object.assign(cur, target); },
+    /** Franjas de la pantalla: [{ x0, x1, look }] con look = paper | solid | wire | xray | thermal. */
+    setSegments(list) { segments = list; },
     setPointer(x, y) { pointer = { x, y }; },
     drag(dx, active) { dragging = active; if (active) { userAz += dx; userVel = dx; } },
     setFlight(frames) { flight = { frames, index: 0 }; },

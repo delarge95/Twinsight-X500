@@ -38,12 +38,12 @@
 
   <link rel="preload" href="landing/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="landing/fonts/IBMPlexSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="landing/fonts/SpaceGrotesk-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="landing/css/tokens.css">
   <link rel="stylesheet" href="landing/css/landing.css">
   <link rel="modulepreload" href="landing/js/main.js">
-  <script>document.documentElement.classList.add('js', 'is-intro');</script>
+  <script>document.documentElement.classList.add('js', 'is-intro', 'has-line');</script>
   <link rel="modulepreload" href="landing/js/i18n.js">
+  <link rel="modulepreload" href="landing/js/sight.js">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -74,25 +74,22 @@
 <body>
   <a class="skip" href="#producto" data-i18n="skip">Saltar al contenido</a>
 
-  <!-- INTRO: se muestra mientras carga el modelo; al terminar, el dron se ensambla en el héroe -->
-  <div class="intro" id="intro" aria-hidden="true">
-    <svg class="intro__mark" viewBox="0 0 100 100"><g fill="none" stroke-linecap="round"><circle pathLength="1" cx="24" cy="24" r="15"/><circle pathLength="1" cx="76" cy="24" r="15"/><circle pathLength="1" cx="24" cy="76" r="15"/><circle pathLength="1" cx="76" cy="76" r="15"/><path pathLength="1" d="M28 28 72 72"/><path pathLength="1" d="M72 28 28 72"/><rect pathLength="1" x="40" y="38" width="20" height="26" rx="6"/><path class="intro__nose" pathLength="1" d="M50 24 43 38h14Z"/></g></svg>
-    <div class="intro__bar"><i id="introBar"></i></div>
-    <div class="intro__meta"><span>TwinSight X500</span><b id="introPct">000</b></div>
-  </div>
+  <!-- LA LÍNEA: papel a la izquierda (el dron), oscuro a la derecha (su gemelo). Durante la carga es la barra de progreso (landing/js/sight.js) -->
+  <div id="paper" aria-hidden="true"></div>
+  <i class="sight" aria-hidden="true"></i><i class="sight" aria-hidden="true"></i><i class="sight" aria-hidden="true"></i>
 
   <header class="nav" id="nav">
     <a class="brand" href="#top" aria-label="TwinSight X500">
-      <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M28 28 72 72M72 28 28 72"/><circle cx="24" cy="24" r="15"/><circle cx="76" cy="24" r="15"/><circle cx="24" cy="76" r="15"/><circle cx="76" cy="76" r="15"/></g><rect x="40" y="38" width="20" height="26" rx="6" fill="currentColor"/><path class="brand__nose" d="M50 24 43 38h14Z"/></svg>
-      <span class="brand__name">TwinSight <b>X500</b></span>
+      <img class="brand__mark" src="landing/img/simbolo.svg" width="24" height="24" alt="">
+      <span class="brand__name duo-mask" aria-hidden="true"></span>
     </a>
     <nav class="nav__links" id="navLinks" aria-label="Secciones" data-i18n-aria="navAria">
-      <a href="#producto" data-i18n="navProduct">Producto</a>
-      <a href="#telemetria" data-i18n="navTelemetry">Telemetría</a>
-      <a href="#gazebo" data-i18n="navGazebo">Gazebo</a>
-      <a href="#apps" data-i18n="navApps">Apps</a>
-      <a href="#evidencia" data-i18n="navEvidence">Evidencia</a>
-      <a href="#docs" data-i18n="navDocs">Docs</a>
+      <a class="duo" href="#producto" data-i18n="navProduct">Producto</a>
+      <a class="duo" href="#telemetria" data-i18n="navTelemetry">Telemetría</a>
+      <a class="duo" href="#gazebo" data-i18n="navGazebo">Gazebo</a>
+      <a class="duo" href="#apps" data-i18n="navApps">Apps</a>
+      <a class="duo" href="#evidencia" data-i18n="navEvidence">Evidencia</a>
+      <a class="duo" href="#docs" data-i18n="navDocs">Docs</a>
     </nav>
     <div class="nav__end">
       <div class="lang" role="group" aria-label="Idioma / Language">
@@ -106,7 +103,6 @@
   </header>
 
   <canvas id="stage" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
   <div class="labels" id="labels" aria-hidden="true"></div>
 
   <div class="dock" id="dock" hidden role="region" aria-label="Modelo 3D" data-i18n-aria="dockRegion">
@@ -131,27 +127,28 @@
   <main>
     <!-- 00 · HERO -->
     <section class="hero" id="top" data-chapter="hero">
-      <div class="wrap hero__body">
-        <p class="kicker kicker--center" data-reveal><span data-i18n="heroKicker">Gemelo digital · Holybro X500 V2</span></p>
-        <h1 class="hero__title"><span class="ln"><span>TwinSight <em>X500</em></span></span></h1>
-        <p class="hero__tag" data-reveal data-i18n="heroTag">Ábrelo. Desármalo. Vuélalo.</p>
+      <h1 class="sr">TwinSight X500</h1>
+      <div class="wrap hero__top"><div class="wm" aria-hidden="true"><span class="wm__w wm__w--a duo"><svg class="wm__solid" viewBox="0 0 420 130"><path d="M0 0H96V24H60V130H36V24H0ZM104 0H129L147 92L168 0H196L217 92L235 0H260L232 130H204L182 36L160 130H132ZM272 0H296V130H272ZM316 0H343L396 88V0H420V130H393L340 42V130H316Z"/></svg><svg class="wm__line" viewBox="0 0 420 130"><path d="M0 0H96V24H60V130H36V24H0ZM104 0H129L147 92L168 0H196L217 92L235 0H260L232 130H204L182 36L160 130H132ZM272 0H296V130H272ZM316 0H343L396 88V0H420V130H393L340 42V130H316Z"/></svg></span><span class="wm__w wm__w--b duo"><svg class="wm__solid" viewBox="0 0 485 130"><path d="M98 44V38A38 38 0 0 0 60 0H38A38 38 0 0 0 0 38V39A38 38 0 0 0 38 77H60A14 14 0 0 1 74 91V92A14 14 0 0 1 60 106H38A14 14 0 0 1 24 92V86H0V92A38 38 0 0 0 38 130H60A38 38 0 0 0 98 92V91A38 38 0 0 0 60 53H38A14 14 0 0 1 24 39V38A14 14 0 0 1 38 24H60A14 14 0 0 1 74 38V44ZM115 0H139V130H115ZM259 44V38A38 38 0 0 0 221 0H195A38 38 0 0 0 157 38V92A38 38 0 0 0 195 130H221A38 38 0 0 0 259 92V60H211V83H235V92A14 14 0 0 1 221 106H195A14 14 0 0 1 181 92V38A14 14 0 0 1 195 24H221A14 14 0 0 1 235 38V44ZM277 0H301V53H353V0H377V130H353V77H301V130H277ZM389 0H485V24H449V130H425V24H389Z"/></svg><svg class="wm__line" viewBox="0 0 485 130"><path d="M98 44V38A38 38 0 0 0 60 0H38A38 38 0 0 0 0 38V39A38 38 0 0 0 38 77H60A14 14 0 0 1 74 91V92A14 14 0 0 1 60 106H38A14 14 0 0 1 24 92V86H0V92A38 38 0 0 0 38 130H60A38 38 0 0 0 98 92V91A38 38 0 0 0 60 53H38A14 14 0 0 1 24 39V38A14 14 0 0 1 38 24H60A14 14 0 0 1 74 38V44ZM115 0H139V130H115ZM259 44V38A38 38 0 0 0 221 0H195A38 38 0 0 0 157 38V92A38 38 0 0 0 195 130H221A38 38 0 0 0 259 92V60H211V83H235V92A14 14 0 0 1 221 106H195A14 14 0 0 1 181 92V38A14 14 0 0 1 195 24H221A14 14 0 0 1 235 38V44ZM277 0H301V53H353V0H377V130H353V77H301V130H277ZM389 0H485V24H449V130H425V24H389Z"/></svg></span></div></div>
+      <p class="sides" data-reveal><span data-i18n="sideReal">Holybro X500 V2</span><span data-i18n="sideTwin">Gemelo digital</span></p>
+      <b class="load" id="introPct" aria-hidden="true">000</b>
+      <div class="grip" role="slider" tabindex="0" aria-label="Comparar el dron y su gemelo" data-i18n-aria="gripAria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+      <div class="wrap hero__end">
+        <p class="hero__tag duo" data-reveal data-i18n="heroTag">Ábrelo. Desármalo. Vuélalo.</p>
         <div class="hero__cta" data-reveal>
           <button class="btn btn--primary btn--lg" type="button" data-open="app"><span data-i18n="cta">Abrir TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+          <p class="hero__alt">
+            <button class="duo" type="button" data-open="legacy" data-i18n="ctaLegacy">Versión legacy</button>
+            <a data-link="desktop" href="#apps"><span class="duo" data-i18n="ctaDesktop">Descargar escritorio</span></a>
+          </p>
         </div>
-        <p class="hero__alt" data-reveal>
-          <button type="button" data-open="legacy" data-i18n="ctaLegacy">Versión legacy</button>
-          <span aria-hidden="true">·</span>
-          <a data-link="desktop" href="#apps"><span data-i18n="ctaDesktop">Descargar escritorio</span></a>
-        </p>
       </div>
-      <a class="scrollhint" href="#producto" data-reveal><span data-i18n="scroll">Desliza</span><i></i></a>
     </section>
 
     <!-- 01 · PIPELINE -->
     <section class="chapter chapter--left" id="producto" data-chapter="pipeline">
       <div class="wrap">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><b>01</b><span data-i18n="c1k">Pipeline 3D</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c1k">Pipeline 3D</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c1a">De CAD pesado</span></span><span class="ln"><span data-i18n="c1b">a tiempo real.</span></span></h2>
           <p class="body" data-reveal data-i18n="c1p">Un ensamblaje de 6,5 millones de triángulos, convertido en un modelo que cualquier navegador mueve con fluidez.</p>
           <div class="flow" data-reveal>
@@ -167,7 +164,7 @@
     <section class="chapter chapter--right" data-chapter="explode">
       <div class="wrap">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><b>02</b><span data-i18n="c2k">Taxonomía</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c2k">Taxonomía</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c2a">Cada pieza</span></span><span class="ln"><span data-i18n="c2b">sabe qué es.</span></span></h2>
           <p class="body" data-reveal data-i18n="c2p">Toca una pieza: la app la reconoce, la resalta y abre su ficha técnica.</p>
           <div class="flow" data-reveal>
@@ -186,7 +183,7 @@
     <section class="chapter chapter--left" data-chapter="xray">
       <div class="wrap">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><b>03</b><span data-i18n="c3k">Modos de análisis</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c3k">Modos de análisis</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c3a">Ver dentro</span></span><span class="ln"><span data-i18n="c3b">sin desmontar.</span></span></h2>
           <p class="body" data-reveal data-i18n="c3p">Rayos X, plano técnico, corte y explosión: cuatro lecturas del mismo ensamblaje.</p>
         </div>
@@ -197,7 +194,7 @@
     <section class="chapter chapter--right" data-chapter="thermal">
       <div class="wrap">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><b>04</b><span data-i18n="c4k">Térmico</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c4k">Térmico</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c4a">Calor estimado</span></span><span class="ln"><span data-i18n="c4b">con base física.</span></span></h2>
           <p class="body" data-reveal data-i18n="c4p">Motores y batería se calientan con la carga, y el calor fluye a las piezas vecinas. Un modelo simplificado, rotulado como tal.</p>
           <div class="legend" data-reveal>
@@ -212,7 +209,7 @@
     <section class="chapter chapter--left chapter--tall" id="telemetria" data-chapter="flight">
       <div class="wrap chapter__grid">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><b>05</b><span data-i18n="c5k">Telemetría</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c5k">Telemetría</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c5a">Datos reales,</span></span><span class="ln"><span data-i18n="c5b">bien rotulados.</span></span></h2>
           <p class="body" data-reveal data-i18n="c5p">Telemetría de PX4: un vuelo real reproducido o PX4 SITL en vivo. Cada lectura dice si es medida, estimada o simulada.</p>
           <ul class="modes" data-reveal>
@@ -258,33 +255,13 @@
           </footer>
         </aside>
       </div>
-
-      <div class="wrap">
-        <div class="arch" data-reveal>
-          <div class="arch__lanes">
-            <div class="lane">
-              <span class="lane__tag"><i class="dot dot--ok"></i><span data-i18n="lane1">Sombra digital</span></span>
-              <ol><li><b>ULog</b></li><li><b>.twf · 20 Hz</b></li><li><b data-i18n="l1c">Reproducción en el navegador</b></li></ol>
-            </div>
-            <div class="lane">
-              <span class="lane__tag"><i class="dot dot--sim"></i><span data-i18n="lane2">Gemelo digital SITL</span></span>
-              <ol><li><b>PX4 SITL</b></li><li><b>Gazebo Harmonic</b></li><li><b data-i18n="l2c">Puente MAVLink</b></li></ol>
-            </div>
-            <div class="sink">
-              <span class="sink__ws">WebSocket</span>
-              <div class="sink__node"><b data-i18n="sinkA">Web app</b><span data-i18n="sinkAs">integrada</span></div>
-              <div class="sink__node"><b data-i18n="sinkB">Escritorio</b><span data-i18n="sinkBs">v0.0.5</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- 06 · CONEXIÓN CON EL GEMELO DIGITAL -->
-    <section class="block" id="conexion" data-chapter="connect">
+    <section class="block block--solid" id="conexion" data-chapter="connect">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><b>06</b><span data-i18n="c10k">Conexión</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c10k">Conexión</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c10a">Conexión con el</span></span><span class="ln"><span data-i18n="c10b">gemelo digital SITL.</span></span></h2>
         </header>
 
@@ -339,7 +316,7 @@
     <section class="block gz" id="gazebo" data-chapter="gazebo" aria-labelledby="gzTitle">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><b>07</b><span data-i18n="gzK">Gazebo</span></p>
+          <p class="kicker" data-reveal><span data-i18n="gzK">Gazebo</span></p>
           <h2 class="title" id="gzTitle"><span class="ln"><span data-i18n="gzA">Del simulador</span></span><span class="ln"><span data-i18n="gzB">a tu pantalla.</span></span></h2>
         </header>
         <figure class="gz__win">
@@ -362,10 +339,10 @@
     </section>
 
     <!-- 08 · APPS -->
-    <section class="block" id="apps" data-chapter="apps">
+    <section class="block block--solid" id="apps" data-chapter="apps">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><b>08</b><span data-i18n="c6k">Apps</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c6k">Apps</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c6a">Dos clientes,</span></span><span class="ln"><span data-i18n="c6b">un sistema.</span></span></h2>
         </header>
 
@@ -412,16 +389,17 @@
     </section>
 
     <!-- 09 · EVIDENCIA -->
-    <section class="block" id="evidencia" data-chapter="evidence">
+    <section class="block block--solid paper" id="evidencia" data-chapter="evidence">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><b>09</b><span data-i18n="c7k">Evidencia</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c7k">Evidencia</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c7a">Validado con</span></span><span class="ln"><span data-i18n="c7b">usuarios reales.</span></span></h2>
         </header>
         <div class="evidence">
           <article class="tile tile--big" data-reveal>
             <b class="num" data-num="91.88" data-dec="2" data-count>91,88</b>
             <h3 data-i18n="e1">SUS · usabilidad sobre 100</h3>
+            <div class="ruler" aria-hidden="true"><i style="--v:91.88%"></i><span>0</span><span>50</span><span>100</span></div>
           </article>
           <article class="tile" data-reveal>
             <h3 data-i18n="e2t">Carga de trabajo · NASA-TLX</h3>
@@ -442,7 +420,6 @@
             <h3 data-i18n="e4">Escritorio · Chrome</h3>
           </article>
           <article class="tile tile--merit" data-reveal>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.500" r="5.500"/><path d="M8.500 14 7 21l5-2.500 5 2.500-1.500-7"/></svg>
             <h3 data-i18n="e5t">Mención meritoria</h3>
             <p data-i18n="e5">Ingeniería Multimedia · UNAD · 2026</p>
           </article>
@@ -452,10 +429,10 @@
     </section>
 
     <!-- 10 · INGENIERÍA -->
-    <section class="block" data-chapter="engineering">
+    <section class="block block--solid" data-chapter="engineering">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><b>10</b><span data-i18n="c8k">Ingeniería</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c8k">Ingeniería</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c8a">Construido para</span></span><span class="ln"><span data-i18n="c8b">mantenerse.</span></span></h2>
         </header>
         <div class="bento">
@@ -493,10 +470,10 @@
     </section>
 
     <!-- 11 · DOCS -->
-    <section class="block" id="docs" data-chapter="docs">
+    <section class="block block--solid paper" id="docs" data-chapter="docs">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><b>11</b><span data-i18n="c9k">Documentación</span></p>
+          <p class="kicker" data-reveal><span data-i18n="c9k">Documentación</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c9a">Todo queda</span></span><span class="ln"><span data-i18n="c9b">por escrito.</span></span></h2>
         </header>
         <div class="docs" data-reveal>
@@ -522,13 +499,16 @@
 
     <!-- CIERRE -->
     <section class="outro" id="contacto" data-chapter="outro">
+      <div class="outro__stage">
+      <div class="grip" role="slider" tabindex="0" aria-label="Comparar el dron y su gemelo" data-i18n-aria="gripAria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
       <div class="wrap outro__body">
-        <h2 class="outro__title"><span class="ln"><span data-i18n="oa">Tu turno.</span></span></h2>
+        <h2 class="outro__title duo" data-i18n="oa">Tu turno.</h2>
         <div class="hero__cta" data-reveal>
           <button class="btn btn--primary btn--lg" type="button" data-open="app"><span data-i18n="cta">Abrir TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
         </div>
       </div>
-      <div class="wrap">
+      </div>
+      <div class="wrap author__wrap">
         <div class="author" data-reveal>
           <div>
             <p class="author__name">Alexander Woodcock Salomón</p>
@@ -554,8 +534,8 @@
     </div>
   </footer>
 
-  <noscript><style>.intro,.dock,.rail,.portal{display:none!important}.hero{background:url("landing/img/poster.webp") center/cover no-repeat}</style></noscript>
+  <noscript><style>.dock,.rail,.portal{display:none!important}.hero{background:url("landing/img/poster.webp") center/cover no-repeat}</style></noscript>
   <!-- si el módulo no carga, se quita la intro y las animaciones de entrada: la página se lee igual -->
-  <script type="module" src="landing/js/main.js" onerror="document.documentElement.classList.remove('js', 'is-intro')"></script>
+  <script type="module" src="landing/js/main.js" onerror="document.documentElement.classList.remove('js', 'is-intro', 'has-line')"></script>
 </body>
 </html>

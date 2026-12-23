@@ -1,0 +1,21 @@
+# Marca TwinSight: «la línea»
+
+**Idea.** TwinSight pone un dron junto a su gemelo digital. La marca es la línea que los separa: a un lado, macizo; al otro, por dentro.
+
+| Pieza | Regla |
+|---|---|
+| Línea | Vertical, naranja, de borde a borde. Siempre separa dos vistas de lo mismo. Nunca es un adorno. |
+| Nombre | TWINSIGHT, dibujado a mano (no es una fuente). TWIN macizo, SIGHT en contorno, la línea en medio. |
+| Símbolo | El X500 desde arriba, partido: brazos macizos y brazos huecos. Sin esquinas redondeadas. |
+| Papel `#D8DCDF` | El dron, lo medido y lo escrito. |
+| Tinta `#0C0D0E` | El gemelo digital y las herramientas. |
+| Naranja `#FF6A1A` | La línea y la acción principal. Nada más. |
+| Celeste `#46AFFF` | Rayos X y datos dentro del producto. No es color de marca. |
+| Texto | IBM Plex Sans; IBM Plex Mono solo en lecturas. |
+| Movimiento | Un cambio de vista es la línea cruzando la pantalla. Sin fundidos entre vistas. |
+
+- No usar: sombras, degradados, brillos, el dron de cuatro círculos anterior ni «TwinSight» en Space Grotesk.
+- Tamaño mínimo: símbolo 16 px; nombre 90 px de ancho.
+- El rótulo de procedencia («Sombra digital», «Gemelo digital SITL»…) no lo sustituye ningún color.
+
+**Archivos.** Todo sale de `marca.mjs` con `node desarrollo/landing/make-images.mjs`: `docs/landing/img/` (`simbolo.svg`, `nombre.svg`, `logo-tinta.svg` para fondo claro, `logo-papel.svg` para fondo oscuro), favicon e iconos. `og.jpg` sale de `make-og.mjs`.

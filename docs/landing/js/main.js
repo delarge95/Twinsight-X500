@@ -1,6 +1,7 @@
 // Landing de TwinSight X500: intro, idioma, scroll → estado 3D, rótulos, telemetría reproducida
 // y el «portal» que abre la app dentro de la propia página.
 import { ES, EN } from './i18n.js';
+import { createSight, lookAt, AT, LAST } from './sight.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ENLACES DE PRODUCTO
@@ -72,40 +73,42 @@ function setLang(next, persist = true) {
   for (const a of $$('#rail a')) a.textContent = t('rail_' + a.dataset.ch);
   for (const [id, tag] of tags) { $('b', tag.el).textContent = t('a_' + id); $('i', tag.el).textContent = t('a_' + id + '_c'); tag.w = undefined; }
   paintPieces();
+  sight?.measure();
   if (persist) store.set('twinsight.lang', lang); // la web app lee esta misma clave
 }
 
 // ───────────── capítulos ─────────────
 const sections = $$('[data-chapter]');
-const BASE = { az: 2.27, el: 0.3, dist: 1.12, sx: 0, sy: 0.26, explode: 0, sweep: 0, thermal: 0, flight: 0, grid: 0.55, sway: 0.22, spin: 1, labels: 0, o: 1, fov: 28, aim: 0, gz: 0 };
+// Qué aspecto tiene el dron en cada capítulo (papel, malla, rayos X, térmico…) lo decide la línea: ver sight.js.
+const BASE = { az: 2.27, el: 0.34, dist: 0.98, sx: 0, sy: 0.07, explode: 0, flight: 0, grid: 0.55, sway: 0.1, spin: 1, labels: 0, o: 1, fov: 28, aim: 0, gz: 0 };
 const KEYS = {
   hero: {},
-  pipeline: { az: 2.05, el: 0.52, dist: 0.98, sx: 0.2, sy: 0, sweep: 1, kind: 'wire', sway: 0.12, grid: 0.7 },
-  explode: { az: -0.55, el: 0.42, dist: 1.62, sx: -0.2, sy: 0.04, explode: 1, labels: 1, sway: 0.08, spin: 0, grid: 0.2 },
-  xray: { az: 0.35, el: 0.22, dist: 0.92, sx: 0.2, sy: 0, sweep: 1, kind: 'xray', sway: 0.16, grid: 0.3 },
-  thermal: { az: -0.95, el: 0.78, dist: 1.02, sx: -0.2, sy: 0, thermal: 1, sway: 0.1 },
-  flight: { az: 2.6, el: 0.2, dist: 1.34, sx: 0.1, sy: -0.1, flight: 1, grid: 1, sway: 0.05 },
-  connect: { az: 1.3, el: 0.3, dist: 1.7, sx: 0, sy: -0.04, o: 0.12, sway: 0.1 },
+  pipeline: { az: 2.05, el: 0.52, dist: 0.92, sx: 0.2, sy: 0, sway: 0.12, grid: 0.7 },
+  explode: { az: -0.55, el: 0.42, dist: 1.62, sx: -0.19, sy: 0.02, explode: 1, labels: 1, sway: 0.05, spin: 0, grid: 0.2 },
+  xray: { az: 0.35, el: 0.22, dist: 0.86, sx: 0.2, sy: 0, sway: 0.16, grid: 0.3 },
+  thermal: { az: -0.95, el: 0.78, dist: 0.96, sx: -0.2, sy: 0, sway: 0.1 },
+  flight: { az: 2.6, el: 0.2, dist: 1.95, sx: 0.2, sy: -0.27, flight: 1, grid: 1, sway: 0.05 },
+  connect: { az: 1.3, el: 0.3, dist: 1.7, sx: 0, sy: -0.04, o: 0, sway: 0.1 },
   gazebo: { az: 1.3, el: 0.3, dist: 1.7, gz: 1, o: 1, grid: 0, sway: 0, spin: 0 }, // con gz = 1 la cámara y el dron los pone gazebo.js
-  apps: { az: 0.9, el: 0.3, dist: 1.7, sx: 0, sy: -0.08, o: 0.14, sway: 0.1 },
+  apps: { az: 0.9, el: 0.3, dist: 1.7, sx: 0, sy: -0.08, o: 0, sway: 0.1 },
   evidence: { az: 0.4, el: 0.3, dist: 1.7, sx: 0, sy: 0, o: 0 },
   engineering: { az: 0.4, el: 0.3, dist: 1.7, sx: 0, sy: 0, o: 0 },
-  docs: { az: 0.2, el: 0.3, dist: 1.5, sx: 0.2, sy: 0, o: 0 },
-  outro: { az: 0.45, el: 0.3, dist: 1.02, sx: 0.2, sy: -0.04, o: 1, sway: 0.25 },
+  docs: { az: 0.2, el: 0.3, dist: 1.2, sx: 0, sy: 0, o: 0 },
+  outro: { az: 0.7, el: 0.95, dist: 0.95, sx: 0, sy: 0, o: 1, sway: 0.2 },
 };
 const MOBILE = { // el dron sube y el texto queda abajo
-  hero: { sy: 0.21, dist: 1.16 },
+  hero: { sy: 0.08, dist: 1.02 },
   pipeline: { sy: -0.2 }, explode: { sy: -0.2, dist: 1.7 }, xray: { sy: -0.2 },
-  thermal: { sy: -0.2 }, flight: { sy: -0.26, dist: 1.3 }, apps: { sy: -0.2 }, outro: { sy: -0.22, dist: 1.05 },
+  thermal: { sy: -0.2 }, flight: { sy: -0.26, dist: 1.3 }, apps: { sy: -0.2 }, outro: { sy: -0.06, dist: 1.05 },
 };
-const LOW = { hero: { sx: 0.24, sy: 0.02, dist: 1.1 }, explode: { sx: -0.24, sy: 0.02, dist: 1.5 }, pipeline: { sx: 0.24, dist: 1.0 }, xray: { sx: 0.24, dist: 1.0 }, thermal: { sx: -0.24 }, flight: { sx: 0.28, sy: 0 } }; // móvil tumbado
+const LOW = { hero: { sy: 0.06, dist: 1.0 }, explode: { sx: -0.24, sy: 0.02, dist: 1.5 }, pipeline: { sx: 0.24, dist: 1.0 }, xray: { sx: 0.24, dist: 1.0 }, thermal: { sx: -0.24 }, flight: { sx: 0.28, sy: 0 } }; // móvil tumbado
 const DOCK_CHAPTERS = new Set(['pipeline', 'explode', 'xray', 'thermal']);
 const MODES = {
-  solid: { sweep: 0, thermal: 0, explode: 0, labels: 0 },
-  wire: { sweep: 1, kind: 'wire', thermal: 0, explode: 0, labels: 0 },
-  xray: { sweep: 1, kind: 'xray', thermal: 0, explode: 0, labels: 0 },
-  thermal: { sweep: 0, thermal: 1, explode: 0, labels: 0 },
-  explode: { sweep: 0, thermal: 0, explode: 1, labels: 1, spin: 0 },
+  solid: { look: 'solid', explode: 0, labels: 0 },
+  wire: { look: 'wire', explode: 0, labels: 0 },
+  xray: { look: 'xray', explode: 0, labels: 0 },
+  thermal: { look: 'thermal', explode: 0, labels: 0 },
+  explode: { look: 'solid', explode: 1, labels: 1, spin: 0 },
 };
 // Intro: el dron llega desarmado y se ensambla. Lanzamiento: la cámara entra en el dron antes de abrir la app.
 const INTRO_FROM = { az: 0.8, el: 0.95, dist: 2.3, sx: 0, sy: 0.06, explode: 1, sway: 0, spin: 0, grid: 0 };
@@ -114,7 +117,7 @@ const INTRO_FROM = { az: 0.8, el: 0.95, dist: 2.3, sx: 0, sy: 0.06, explode: 1, 
 //   src/web/App.tsx            fov 45
 //   src/shared/camera.ts       defaultView(): la distancia que encuadra el modelo (CAM.DEFAULT_VIEW_*)
 const APP_CAMERA = { dir: [1.1, 0.6, 1.3], fov: 45, padding: 1.85, dominant: 2.8, minRatio: 0.18 };
-const LAUNCH_BASE = { sx: 0, sy: 0, explode: 0, sweep: 0, thermal: 0, flight: 0, labels: 0, sway: 0, spin: 0, grid: 0.35, o: 1, aim: 1 };
+const LAUNCH_BASE = { sx: 0, sy: 0, explode: 0, flight: 0, labels: 0, sway: 0, spin: 0, grid: 0.35, o: 1, aim: 1 };
 /** El estado de la escena que reproduce esa vista: mismo ángulo, mismo campo de visión, misma distancia y mismo punto de mira. */
 function launchPose() {
   const c = APP_CAMERA;
@@ -137,10 +140,12 @@ let override = null, overrideAt = -1;
 let flightOn = false;
 let introT = 1;     // 0 → dron desarmado; 1 → estado normal
 let launching = false;
+let sight = null;   // «la línea» (sight.js); se crea en el arranque
 const stage = $('#stage');
 const dock = $('#dock');
 const nav = $('#nav');
 const progress = $('#progress');
+const explodeText = $('[data-chapter="explode"] .chapter__text');
 
 /** Pantalla baja y apaisada (móvil tumbado): texto a un lado y dron al otro, como en escritorio. Misma condición en landing.css. */
 const isLow = () => innerHeight <= 500 && innerWidth > innerHeight;
@@ -153,8 +158,8 @@ function compute() {
   const max = root.scrollHeight - vh; // se lee antes de escribir estilos: leerlo al final obligaba a maquetar dos veces
   const mobile = innerWidth <= 860 && !isLow();
   const s = keyFor('hero', mobile);
-  let kind = 'wire';
-  let current = 0;
+  let p = 0;
+  let current = 0, outro = 0;
   sections.forEach((sec, i) => {
     if (i === 0) return;
     const top = sec.getBoundingClientRect().top;
@@ -162,7 +167,9 @@ function compute() {
     if (k <= 0) return;
     const key = keyFor(sec.dataset.chapter, mobile);
     for (const name in s) s[name] = lerp(s[name], key[name], k);
-    if (key.kind) kind = key.kind;
+    const ch = sec.dataset.chapter;
+    p = lerp(p, AT[ch] ?? LAST, k);
+    if (ch === 'outro') outro = k;
     if (top < vh * 0.55) current = i;
   });
   if (current !== active) {
@@ -172,13 +179,16 @@ function compute() {
   }
   if (override && overrideAt !== active) override = null;
   const chapter = sections[active].dataset.chapter;
-  if (override) { Object.assign(s, MODES[override]); if (MODES[override].kind) kind = MODES[override].kind; }
+  const { look, ...pose } = MODES[override] ?? {};
+  Object.assign(s, pose);
   if (introT < 1) { const k = 1 - Math.pow(1 - introT, 3); for (const name in INTRO_FROM) s[name] = lerp(INTRO_FROM[name], s[name], k); }
   if (launching) Object.assign(s, launchPose());
-  s.kind = kind;
+  explodeText.closest('.wrap').classList.toggle('blend', p > 2 && p < 4); // sobre papel u oscuro: el texto se invierte solo
+  sight?.goTo(p); sight?.outro(outro); sight?.force(launching ? 'solid' : look);
 
   dock.classList.toggle('is-on', DOCK_CHAPTERS.has(chapter) && !!twin && !launching);
-  const mode = s.thermal > 0.5 ? 'thermal' : s.sweep > 0.5 ? kind : s.explode > 0.5 ? 'explode' : 'solid';
+  const shown = look ?? lookAt(p);
+  const mode = s.explode > 0.5 ? 'explode' : shown === 'paper' ? 'solid' : shown;
   for (const b of $$('button', dock)) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
 
   stage.style.setProperty('--stage-o', s.o.toFixed(3));
@@ -246,16 +256,19 @@ function placeTags(list, alpha) {
     if (!off) shown.push({ a, tag });
   }
   if (!shown.length) return;
+  const text = mobile ? null : explodeText.getBoundingClientRect(); // los rótulos no entran en la columna de texto
+  const maxX = text ? text.left - 28 : innerWidth - 8, maxY = innerHeight - (mobile ? 48 : 104);
   const cx = shown.reduce((n, s) => n + s.a.x, 0) / shown.length;
   for (const side of [-1, 1]) {
     const group = shown.filter((s) => (s.a.x < cx ? -1 : 1) === side).sort((p, q) => p.a.y - q.a.y);
     let prev = -Infinity;
-    for (const { a, tag } of group) {
-      const y = Math.min(innerHeight - 48, Math.max(a.y - 14, prev + pitch, 90));
-      prev = y;
+    for (const g of group) prev = g.y = Math.max(g.a.y - 14, prev + pitch, 90);
+    let next = maxY; // si se pasan por abajo, se recolocan hacia arriba guardando la separación
+    for (const g of [...group].reverse()) { g.y = Math.min(g.y, next); next = g.y - pitch; }
+    for (const { a, tag, y } of group) {
       const w = (tag.w ??= tag.el.offsetWidth);
       let x = a.x + side * gap;
-      x = side < 0 ? Math.max(x, w + 8) : Math.min(x, innerWidth - w - 8); // la caja no se sale de la pantalla
+      x = side < 0 ? Math.max(x, w + 8) : Math.min(x, maxX - w); // la caja no se sale de la pantalla
       tag.el.classList.toggle('tag--flip', side < 0);
       tag.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${side < 0 ? '-100%' : '0'}, -50%)`;
       tag.line.setAttribute('x1', a.x.toFixed(1)); tag.line.setAttribute('y1', a.y.toFixed(1));
@@ -408,6 +421,7 @@ function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(0.1, (now - lastTick) / 1000);
   lastTick = now;
+  if (!document.hidden) sight.update(dt); // va antes que el cuadro 3D: la línea y las franjas coinciden
   if (!flight || !flightOn || document.hidden || portal.open) return;
   flightIdx = (flightIdx + dt * flight.rate_hz) % flight.frames.length; // son datos, no adorno: corre también con movimiento reducido
   twin?.setFlightIndex(flightIdx);
@@ -418,7 +432,7 @@ function tick(now) {
 // ───────────── entradas y contadores ─────────────
 const heroReveals = [];
 function setupReveals() {
-  for (const title of $$('.title, .hero__title, .outro__title')) $$('.ln > span', title).forEach((s, i) => s.style.setProperty('--l', i));
+  for (const title of $$('.title')) $$('.ln > span', title).forEach((s, i) => s.style.setProperty('--l', i));
   for (const parent of new Set($$('[data-reveal]').map((e) => e.parentElement))) {
     [...parent.children].filter((c) => c.hasAttribute('data-reveal')).forEach((c, i) => c.style.setProperty('--i', i));
   }
@@ -430,7 +444,7 @@ function setupReveals() {
       io.unobserve(e.target);
     }
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-  for (const el of $$('[data-reveal], .title, .hero__title, .outro__title')) {
+  for (const el of $$('[data-reveal], .title')) {
     if (el.closest('.hero')) heroReveals.push(el); else io.observe(el); // el héroe entra cuando termina la intro
   }
 }
@@ -447,13 +461,13 @@ function countUp(el) {
 }
 
 // ───────────── intro ─────────────
-const introBar = $('#introBar'), introPct = $('#introPct');
+const introPct = $('#introPct');
 let loadShown = 0, loadReal = 0, loading = true;
 function introProgress() {
   if (!loading) return;
   // avanza con la descarga real y, si el servidor no informa del tamaño, con un avance suave que no llega al final
   loadShown = Math.max(loadShown + (0.9 - loadShown) * 0.012, loadReal * 0.96);
-  introBar.style.transform = `scaleX(${loadShown.toFixed(3)})`;
+  sight.load(loadShown); // la línea es la barra de progreso
   introPct.textContent = String(Math.round(loadShown * 100)).padStart(3, '0');
   requestAnimationFrame(introProgress);
 }
@@ -465,11 +479,12 @@ async function endIntro(has3d) {
   if (introDone) { introT = 1; compute(); return; }
   introDone = true;
   loading = false;
-  introBar.style.transform = 'scaleX(1)';
+  sight.load(1);
   introPct.textContent = '100';
-  await wait(Math.max(350, 1500 - (performance.now() - bootTime))); // deja terminar el trazo del isotipo
+  await wait(Math.max(350, 900 - (performance.now() - bootTime))); // la línea termina de cruzar
   const assemble = has3d && !reduced && scrollY < 40;
   root.classList.remove('is-intro');
+  sight.ready();
   if (assemble) {
     const start = performance.now(), dur = 2600;
     const step = (now) => {
@@ -579,11 +594,22 @@ addEventListener('pointermove', (e) => {
   if (card) { const r = card.getBoundingClientRect(); card.style.setProperty('--mx', e.clientX - r.left + 'px'); card.style.setProperty('--my', e.clientY - r.top + 'px'); }
 }, { passive: true });
 
+// la línea: en la portada y en el cierre sigue al ratón; con el dedo, arrastrando en horizontal
+for (const sec of [$('#top'), $('#contacto')]) {
+  let start = null;
+  sec.addEventListener('pointerdown', (e) => { start = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY]; });
+  sec.addEventListener('pointermove', (e) => {
+    if (root.classList.contains('is-intro') || portal.open) return;
+    if (e.pointerType !== 'mouse' && !(start && Math.abs(e.clientX - start[0]) > Math.max(12, Math.abs(e.clientY - start[1])))) return;
+    sight.setCut(e.clientX / root.clientWidth);
+  }, { passive: true });
+}
+
 // arrastrar con el ratón sobre zonas vacías gira el modelo
 let dragX = null;
 addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || !twin || portal.open) return;
-  if (e.target.closest('a, button, p, h1, h2, h3, li, dl, aside, article, header, footer, .arch')) return;
+  if (e.target.closest('a, button, p, h1, h2, h3, li, dl, aside, article, header, footer, .grip')) return;
   dragX = e.clientX; root.style.cursor = 'grabbing'; e.preventDefault();
 });
 addEventListener('pointermove', (e) => { if (dragX !== null) { twin.drag((dragX - e.clientX) * 0.006, true); dragX = e.clientX; } });
@@ -591,7 +617,7 @@ addEventListener('pointerup', () => { if (dragX !== null) { dragX = null; twin.d
 
 // Elegir una pieza tocando el modelo: solo en el capítulo «Taxonomía» y fuera de textos y botones. El rayo se lanza al soltar
 // (un toque, sin arrastre) y, con el ratón, como máximo cada 90 ms para la vista previa; nunca por cuadro.
-const INERT = 'a, button, p, h1, h2, h3, li, dl, aside, article, header, footer, .arch, .pieza, .flow, .dock';
+const INERT = 'a, button, p, h1, h2, h3, li, dl, aside, article, header, footer, .grip, .pieza, .flow, .dock';
 const canPick = (e) => !!twin?.canSelect && !!pz.data && !portal.open && sections[active].dataset.chapter === 'explode' && !e.target.closest?.(INERT);
 const tap = { id: -1, x: 0, y: 0, t: 0 };
 addEventListener('pointerdown', (e) => {
@@ -648,8 +674,11 @@ applyLinks();
 setLang(query || store.get('twinsight.lang') || (/^es/i.test(navigator.language || 'es') ? 'es' : 'en'), !!query);
 setupReveals();
 partsReq.then(initPieces);
+let segments = [{ x0: 0, x1: 1, look: 'solid' }];
+sight = createSight({ reduced, grips: $$('.grip'), onSegments: (list) => { segments = list; twin?.setSegments(list); } });
 introT = reduced || scrollY >= 40 ? 1 : 0;
 compute();
+if (scrollY >= 40) sight.jump();
 requestAnimationFrame(tick);
 requestAnimationFrame(introProgress);
 new IntersectionObserver((entries, io) => { if (entries.some((e) => e.isIntersecting)) { loadFlight(); io.disconnect(); } }, { rootMargin: '150% 0px' }).observe($('#telemetria'));
@@ -663,7 +692,7 @@ function showGpuNote(key) {
   p.setAttribute('role', 'status');
   p.dataset.i18n = key;
   p.textContent = t(key);
-  $('.hero__body', hero).append(p);
+  $('.hero__end', hero).prepend(p);
 }
 
 function hasWebgl() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
@@ -683,6 +712,7 @@ async function boot3d() {
     gazebo?.attach(twin);
     compute();
     twin.snap();
+    twin.setSegments(segments);
     stage.classList.add('is-ready');
     root.classList.add('has-3d');
     if (twin.software) showGpuNote('gpuSlow');

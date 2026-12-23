@@ -19,7 +19,7 @@
   --ts-color-accent-interact: #46AFFF;
   --ts-color-accent-on: #06121C;
   --ts-color-accent-highlight: #BFEAFF;
-  --ts-color-brand: #FF8A2A;
+  --ts-color-brand: #FF6A1A; /* marca «la línea» (antes #FF8A2A; pendiente de llevar a tokens.ts.json) */
   --ts-color-state-ok: #3FBF8A;
   --ts-color-state-warn: #F2B33D;
   --ts-color-state-crit: #FF5A4F;
@@ -31,7 +31,6 @@
   /* font */
   --ts-font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --ts-font-data: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  --ts-font-logo: "Space Grotesk";
   --ts-font-weight-regular: 400;
   --ts-font-weight-medium: 500;
   --ts-font-weight-semibold: 600;

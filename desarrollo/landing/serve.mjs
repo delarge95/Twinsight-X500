@@ -31,7 +31,7 @@ http.createServer((req, res) => {
   }
   let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (rel.endsWith('/')) rel += 'index.html';
-  // /__tools/* sirve las plantillas de desarrollo (no se publican): og.html, etc.
+  // /__tools/* sirve las plantillas de desarrollo (no se publican).
   const tools = rel.startsWith('/__tools/');
   const base = tools ? here : root;
   const file = path.join(base, tools ? rel.slice('/__tools'.length) : rel);
