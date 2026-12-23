@@ -780,7 +780,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     updateSelection(dt);
     updateFlight(cur.flight, dt, time);
 
-    const spin = (reducedMotion ? 0.35 : 1) * (cur.spin * 1.6 + cur.flight * 38 + (thermal ? 9 : 0)) * (1 - smooth(cur.explode * 1.6));
+    const spin = (reducedMotion ? 0 : 1) * (cur.spin * 1.6 + cur.flight * 38 + (thermal ? 9 : 0)) * (1 - smooth(cur.explode * 1.6));
     propAngle += spin * dt;
     for (const p of props) p.pivot.rotation.y = propAngle * p.dir;
 

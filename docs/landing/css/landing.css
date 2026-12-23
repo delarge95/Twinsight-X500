@@ -124,7 +124,9 @@ svg { display: block; }
 .no-3d .dock, .no-3d .rail, .no-3d .grip { display: none; }
 /* sin WebGL los capítulos se quedaban sobre un fondo vacío: el póster queda fijo y atenuado detrás de todo */
 .no-3d #stage { display: none; }
-.no-3d body { background: linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.72)), url("../img/poster.webp") center / cover no-repeat fixed, var(--ts-color-surface-canvas); }
+.no-3d[data-section]:not([data-section=""]) body { background: linear-gradient(var(--veil), var(--veil)), url("../img/poster.webp") center / cover no-repeat fixed, var(--ts-color-surface-canvas); } /* en la portada no: se vería doble */
+.no-3d { --veil: rgb(0 0 0 / 0.72); }
+.no-3d[data-theme="light"] { --veil: rgb(243 244 245 / 0.86); }
 .gpu-note { margin-top: var(--ts-space-4); padding: 8px 12px; border: 1px solid var(--ts-color-line-strong); background: var(--ts-color-surface-0); font-size: 13px; line-height: 1.5; color: var(--ts-color-text-secondary); }
 .hero .gpu-note { flex: 0 0 100%; margin: 0; }
 
@@ -640,7 +642,6 @@ main, .foot, .rail, .labels { transition: opacity 0.55s var(--ts-motion-easing-s
 [data-theme="light"] .thermal-legend { outline: 1px solid var(--ts-color-line-strong); }
 [data-theme="light"] :is(.grip:focus-visible, .paper :focus-visible) { box-shadow: 0 0 0 2px var(--paper); }
 [data-theme="light"].on-paper .hero :focus-visible { box-shadow: 0 0 0 2px var(--paper); }
-[data-theme="light"].no-3d body { background: linear-gradient(rgb(243 244 245 / 0.86), rgb(243 244 245 / 0.86)), url("../img/poster.webp") center / cover no-repeat fixed, var(--ts-color-surface-canvas); }
 
 /* botón de tema: luna en claro (lleva a oscuro), sol en oscuro (lleva a claro) */
 .theme { display: grid; place-items: center; width: var(--ts-size-control-pointer-large); height: var(--ts-size-control-pointer-large); border: 1px solid var(--ts-color-line-strong); border-radius: var(--ts-radius-control); background: var(--ts-color-surface-0); color: var(--ts-color-text-secondary); transition: color var(--t), border-color var(--t); }
