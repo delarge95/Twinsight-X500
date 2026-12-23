@@ -854,15 +854,25 @@
 .dk-brand {
     font-size: 14px;
     color: var(--ts-color-text-secondary);
-    margin: 0 0 0 6px;
+    margin: 0 10px 0 6px;
 }
 
-.dk-brand--accent {
-    color: var(--ts-color-accent-interact);
-    -unity-font-definition: initial; -unity-font: resource("Fonts/IBMPlexSans/IBMPlexSans-SemiBold"); -unity-font-style: normal;
-    margin-left: 4px;
-    margin-right: 10px;
-}
+/* brand, "la línea" (BrandViews.cs): symbol, name and, on the start screen, paper | line | ink */
+.dk-brand-mark { width: 22px; height: 22px; margin: 0 0 0 8px; flex-shrink: 0; }
+.dk-brand-name { width: 100px; height: 14px; margin: 0 2px 0 8px; flex-shrink: 0; color: var(--ts-color-text-primary); }
+.desktop-ui .dk-hero { background-color: var(--ts-color-surface-canvas); }
+.dk-hero-paper { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background-color: var(--ts-color-brand-paper); }
+.dk-hero-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background-color: var(--ts-color-brand); }
+.desktop-ui .dk-hero .hero-title-container { align-self: flex-start; width: 100%; margin-bottom: 40px; align-items: flex-start; } /* the size comes from Brand.BuildHero */
+.dk-brand-name.dk-brand-name--split { position: absolute; left: 50%; top: 0; margin: 0; }
+.dk-hero-row { flex-direction: row; align-self: stretch; align-items: flex-start; }
+.dk-hero-text { width: 50%; padding-left: 16px; padding-right: 28px; align-items: flex-end; }
+.desktop-ui .dk-hero .dk-hero-menu { width: 50%; margin: 0; padding: 0 0 0 28px; align-items: flex-start; }
+.desktop-ui .dk-hero .dk-hero-menu .btn-wide { align-self: flex-start; margin-left: 0; }
+.desktop-ui .dk-hero .hero-tagline { margin: 0 0 10px 0; font-size: 12px; letter-spacing: 1.5px; color: var(--ts-color-surface-canvas); -unity-text-align: upper-right; white-space: normal; -unity-font-definition: initial; -unity-font: resource("Fonts/IBMPlexSans/IBMPlexSans-Medium"); }
+.desktop-ui .dk-hero .hero-subtitle { margin: 0; font-size: 18px; letter-spacing: 0; color: var(--ts-color-surface-canvas); -unity-text-align: upper-right; white-space: normal; }
+.desktop-ui .dk-hero .hero-submenu { background-color: var(--ts-color-surface-canvas); }
+.desktop-ui .dk-hero .hero-title { font-size: 48px; line-height: 56px; letter-spacing: -0.5px; -unity-font-definition: initial; -unity-font: resource("Fonts/IBMPlexSans/IBMPlexSans-SemiBold"); }
 
 .dk-crumb {
     height: 28px;
@@ -2129,7 +2139,6 @@
 .dk-top .dk-seg { flex-shrink: 0; }
 .dk-narrowbar .dk-crumb { flex-shrink: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dk-bar-l2 .dk-brand-word { display: none; }
-.dk-bar-l2 .dk-brand--accent { margin-left: 8px; }
 .dk-bar-l3 .dk-stchip { max-width: 190px; flex-shrink: 1; }
 .dk-bar-l3 .dk-seg-btn { padding: 0 10px; }
 .dk-bar-l4 .dk-lang-icon { display: none; }

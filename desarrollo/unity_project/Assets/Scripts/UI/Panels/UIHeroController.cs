@@ -77,7 +77,9 @@ namespace WebGL.UI.Panels
             AddCleanup(() => AppLanguageManager.LanguageChanged -= OnLanguageChanged);
             BindButtons();
             UpdateLanguageVisuals();
-            StartGlitchAnimation();
+#if !UNITY_STANDALONE
+            StartGlitchAnimation(); // PC: the title is the brand name (BrandViews.cs), without glitch
+#endif
         }
 
         private void AddCleanup(System.Action action)

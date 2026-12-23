@@ -239,6 +239,8 @@ namespace WebGL.UI.Desktop
                 _root.Q<Button>(n)?.Q<OutlineIcon>()?.SetShape("close");
             }
 
+            Brand.BuildHero(_root);
+
             // hero (PC): button system; icon + text centred as one group
             foreach (string n in new[] { "HeroInfoBtn", "SubmenuBackBtn_Devices", "SubmenuBackBtn_About", "SubmenuBackBtn_Config", "SubmenuBackBtn_Exit" })
             {
@@ -340,12 +342,11 @@ namespace WebGL.UI.Desktop
             home.tooltip = T("Return to menu", "Volver al menú");
             _top.Add(home);
 
-            var brand = new Label("TwinSight") { pickingMode = PickingMode.Ignore };
-            brand.AddToClassList("dk-brand");
+            var brand = new BrandName(false);
             brand.AddToClassList("dk-brand-word");
             var x500 = new Label("X500") { pickingMode = PickingMode.Ignore };
             x500.AddToClassList("dk-brand");
-            x500.AddToClassList("dk-brand--accent");
+            _top.Add(new BrandMark());
             _top.Add(brand);
             _top.Add(x500);
 
@@ -845,7 +846,8 @@ namespace WebGL.UI.Desktop
         private int _barLevel;
         private int _barExtra;
         private float _barLastWidth = -1f;
-        private int _barShown, _barKey, _barKeyPrev = -1, _barWait;
+        private int _barShown, _barKey, _barKeyPrev = -1, _barWait, _barRetry;
+        private bool _barRetried;
 
         /// <summary>How much the top bar has given up (0 = nothing, 6 = everything optional). Read by the probes.</summary>
         public int BarLevel => _barLevel;
@@ -903,24 +905,26 @@ namespace WebGL.UI.Desktop
         }
 
         /// <summary>
-        /// The top bar degrades from the least important item to the most: (1) the "select a part" placeholder, (2) the word "TwinSight"
-        /// (the "X500" mark stays), (3) the status chip gets a shorter box (its text truncates, the dot and the start of the honest label
+        /// The top bar degrades from the least important item to the most: (1) the "select a part" placeholder, (2) the name
+        /// (the symbol and "X500" stay), (3) the status chip gets a shorter box (its text truncates, the dot and the start of the honest label
         /// stay), (4) the globe of the language switch, (5) the pins and isolate buttons (their keys H / I remain) and tighter mode buttons,
         /// (6) the key caps of the mode switch. The mode switch with its keys is therefore the last thing to go. The level comes from the
         /// logical width; if the layout still overflows (UI size 150 %, a long part name, several chips) the bar gives up one more level
-        /// per frame until nothing overlaps, and keeps that until the width changes.
+        /// per frame until nothing overlaps, and keeps that until the width changes (it tries the full bar again once, in case the overflow was
+        /// only the start-up layout).
         /// </summary>
         private static string[] _barLevelClasses;
 
         private void UpdateBarLevel(float logicalWidth)
         {
-            if (Mathf.Abs(logicalWidth - _barLastWidth) > 0.5f) { _barLastWidth = logicalWidth; _barExtra = 0; }
+            if (Mathf.Abs(logicalWidth - _barLastWidth) > 0.5f) { _barLastWidth = logicalWidth; _barExtra = 0; _barRetried = false; }
             int level = 0;
             while (level < BarLevelBelow.Length && logicalWidth < BarLevelBelow[level]) level++;
             bool over = TopBarOverflows();
-            if (_barKey != _barKeyPrev) { _barKeyPrev = _barKey; _barExtra = 0; _barWait = 4; } // a chip came or went, or a part was (de)selected: measure again
+            if (_barKey != _barKeyPrev) { _barKeyPrev = _barKey; _barExtra = 0; _barWait = 4; _barRetried = false; } // a chip came or went, or a part was (de)selected: measure again
             else if (_barWait > 0) _barWait--; // the styles and the layout trail the class change by a few frames: judge the new level only after they caught up
-            else if (over && level + _barExtra < BarLevelBelow.Length) { _barExtra++; _barWait = 4; }
+            else if (over && level + _barExtra < BarLevelBelow.Length) { _barExtra++; _barWait = 4; _barRetry = 90; }
+            else if (_barExtra > 0 && !_barRetried && --_barRetry <= 0) { _barExtra = 0; _barWait = 4; _barRetried = true; }
             _barLevel = Mathf.Min(BarLevelBelow.Length, level + _barExtra);
             _root.EnableInClassList("dk-narrowbar", _barLevel >= 1);
             if (_barLevelClasses == null)

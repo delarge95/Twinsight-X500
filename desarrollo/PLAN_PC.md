@@ -1553,3 +1553,15 @@ Mando real (XInput), PX4 SITL real, otra GPU (RTX 5060 Ti), Windows limpio, revi
 - **Publicada el 2026-12-22**: release `v0.0.5` en GitHub (zip descargado = mismo SHA-256) y landing `693fd18c`. Textos y script: `E:\TwinSight_coord\release_0.0.5\` (`nota_github.md`, `aplica_landing.py`).
 - Fallo previo visto, sin tocar: la barra superior puede quedarse compactada («X500» sin «TwinSight») aunque sobre ancho, si desborda un instante al cargar (`DesktopChrome.UpdateBarLevel`, `_barExtra` no baja hasta que cambia el ancho).
 - NO verificado: lo mismo que §46.3 (Windows limpio, SmartScreen, otra GPU, mando real, PX4 SITL real).
+
+## 49. Version 0.0.6: marca «la linea» (2026-12-22/23, rama `pc-desktop`, solo PC, SIN publicar)
+- Marca de la landing y la web app (`desarrollo/landing/MARCA.md` del repo de la landing): `BrandViews.cs` (simbolo y nombre con Painter2D, inicio partido papel | linea | tinta) y `BrandViews.Data.cs` (letras; lo genera `E:\TwinSight_coord\marca\unity.mjs`). `MainLayout.uxml` y `Theme.uss` no cambian: el titulo con glitch se oculta en PC y su animacion no arranca.
+- Barra superior: simbolo + nombre + «X500» (en el nivel 2 cae el nombre). `TwinSightTokens.uss` al dia (color de marca). Textos sin cambios.
+- Icono del .exe y arranque (fondo tinta, logotipo propio, sin logotipo de Unity): `Assets/UI/Brand/` (los `.png` estan en `.git/info/exclude`: `git add -f`).
+- Arreglado el fallo de §48: `UpdateBarLevel` reintenta una vez la barra completa ~90 fotogramas despues de desbordar.
+- Build de release `E:\TwinSight_builds\pc_v006` (0 errores, 85 avisos, 232 s). EditMode **370/370** (Standalone) y **352/352** (WebGL).
+- **Zip** `E:\TwinSight_builds\release\TwinSightX500_PC_v0.0.6.zip`, 84 748 098 bytes, 214 entradas, 192 archivos (los mismos que la 0.0.5), **SHA-256 `3b5edf5c29f3298a4708490f79846df3a94af1618206f4ce24845c3fae743814`**.
+- Sobre el exe extraido (1280x720 ES; `release\probe_v006`): puerta OK, `-ux` 503/503, `-fix1` 156/156, `-fix2` 67/67. `-mvp`: 132, 132 y **133/133** en tres pasadas; los dos fallos sueltos son los intermitentes ya anotados (raton bloqueado «offset 15.0», §45; pixel del motor caliente, §37.4) y ninguno se repitio.
+- `-hero-gate` ALL PASS en 1280x720 ES, 1904x984 EN y 1280x768 ES. Arranque hasta el inicio, en caliente: 7,0 s (0.0.5: 7,5 s); el hueco vacio tras el logotipo ya existia.
+- Fallo previo visto, sin tocar: en Configuracion del inicio, «Configuration» y «QUALITY PRESET» salen en ingles con la app en espanol (`MainLayout.uxml:454-456`).
+- NO verificado: lo mismo que §46.3.

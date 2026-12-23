@@ -1,4 +1,4 @@
-/* GENERATED from design/tokens.ts.json (sha256 cc3ea8a24627dfd4f685b27a9369a7d3b51deb8ba1d3e54f16040cbf67b92ec2) by tools/design/gen_unity.mjs (npm run design:unity). Do not edit. */
+/* GENERATED from design/tokens.ts.json (sha256 d7cea6ebcd6848c34a17079e1abc3e173333183a582ad4129754221bfe1283a3) by tools/design/gen_unity.mjs (npm run design:unity). Do not edit. */
 /* Same --ts-* names as the web (tokens.css). Dark mode only: USS has no media queries. */
 /* Not emitted (no USS equivalent): font families and weights (-unity-font-definition / -unity-font-style), em lengths, cubic-bezier. See TwinSightTokens.cs. */
 /* Not verified in the Editor yet: var() inside transition-duration, border-radius and font-size (DV2-U2). */
@@ -18,7 +18,8 @@
     --ts-color-accent-interact: #46AFFF;
     --ts-color-accent-on: #06121C;
     --ts-color-accent-highlight: #BFEAFF;
-    --ts-color-brand: #FF8A2A;
+    --ts-color-brand: #FF6A1A;
+    --ts-color-brand-paper: #D8DCDF;
     --ts-color-state-ok: #3FBF8A;
     --ts-color-state-warn: #F2B33D;
     --ts-color-state-crit: #FF5A4F;
