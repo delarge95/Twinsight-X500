@@ -96,7 +96,7 @@ export const EN = {
   d11: 'SUS questionnaire', d12: 'NASA-TLX questionnaire', d13: 'Think Aloud protocol', d14: 'Validation task guide',
   d15: 'Final thesis report (Spanish)', d16: 'GitHub repository',
   oa: 'Your turn.',
-  byRole: 'Multimedia Engineer · real-time 3D. Open to remote roles.', byFolio: 'Portfolio', bySite: 'Website',
+  byRole: 'Multimedia Engineer · real-time 3D. Open to remote roles.', byFolio: 'Portfolio', byQuote: 'Quote tool',
   fLegal: 'Model derived from Holybro’s public CAD; this project is not affiliated with Holybro. Telemetry from a public PX4 Flight Review log.',
   fOld: 'Previous landing', fVers: 'Versions',
   rail_hero: 'Start', rail_pipeline: 'Pipeline', rail_explode: 'Taxonomy', rail_xray: 'X-ray', rail_thermal: 'Thermal',

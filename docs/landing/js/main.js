@@ -190,7 +190,7 @@ function compute() {
   if (introT < 1) { const k = 1 - Math.pow(1 - introT, 3); for (const name in INTRO_FROM) s[name] = lerp(INTRO_FROM[name], s[name], k); }
   if (launching) Object.assign(s, launchPose());
   explodeText.closest('.wrap').classList.toggle('blend', p > 2 && p < 4); // sobre papel u oscuro: el texto se invierte solo
-  sight?.goTo(p); sight?.outro(outro); sight?.force(launching ? (light() ? 'app' : 'solid') : look); // la app es oscura: en claro, la línea trae la hoja oscura antes del fundido
+  sight?.goTo(p); sight?.outro(outro); sight?.force(launching ? (light() && portal.kind === 'legacy' ? 'app' : 'solid') : look); // la app abre en el mismo tema; el visor de Unity es oscuro y, en claro, la línea trae antes la hoja oscura
 
   dock.classList.toggle('is-on', DOCK_CHAPTERS.has(chapter) && !!twin && !launching);
   const shown = look ?? lookAt(p);
@@ -527,7 +527,8 @@ async function openPortal(kind, push = true) {
   const loaded = new Promise((r) => portal.frame.addEventListener('load', r, { once: true }));
   portal.el.hidden = false;
   portal.el.classList.remove('is-ready', 'is-closing', 'is-slow');
-  portal.frame.src = LINKS[kind];
+  portal.el.dataset.kind = root.dataset.portal = kind;
+  portal.frame.src = LINKS[kind] + (kind === 'app' ? twinsightTheme.pass() : ''); // la app lee la misma elección guardada; pass() solo añade ?theme= si no la encontraría
   if (push) history.pushState({ portal: kind }, '', '#' + kind);
   launching = true;
   root.classList.add('is-launching', 'is-portal');
@@ -560,6 +561,7 @@ async function closePortal(pop = false) {
   if (token !== portal.token) return;
   launching = false;
   root.classList.remove('is-launching', 'is-portal');
+  delete root.dataset.portal;
   setBehindInert(false);
   compute();
   portal.opener?.focus?.({ preventScroll: true });

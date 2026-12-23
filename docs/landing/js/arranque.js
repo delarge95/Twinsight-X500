@@ -65,7 +65,8 @@
   }
   apply(forced || saved() || (system.matches ? 'light' : 'dark'));
   system.addEventListener('change', function () { if (!forced && !saved()) apply(system.matches ? 'light' : 'dark'); });
-  addEventListener('storage', function (e) { if (e.key === THEME && !forced && saved()) apply(saved()); }); // otra pestaña abierta
+  // otra pestaña abierta, o la app dentro de la página: su botón cambia también la landing (sin valor = seguir al sistema)
+  addEventListener('storage', function (e) { if (e.key !== THEME) return; forced = null; apply(saved() || (system.matches ? 'light' : 'dark')); });
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-theme-toggle]')) { toggle(); return; }
     var link = e.target.closest('a[data-lang]');
@@ -80,5 +81,8 @@
   document.addEventListener('DOMContentLoaded', paint);
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['lang'] }); // docs.html cambia de idioma sin recargar
 
-  window.twinsightTheme = { get: current, toggle: toggle };
+  // pass(): lo que hay que añadir a la dirección de la app para que abra en el tema que se ve. Casi siempre nada (comparten la elección guardada y el
+  // sistema); hace falta si el tema viene de ?theme= o si el navegador no deja guardar.
+  function pass() { return current() === (saved() || (system.matches ? 'light' : 'dark')) ? '' : '&theme=' + current(); }
+  window.twinsightTheme = { get: current, toggle: toggle, pass: pass };
 })();

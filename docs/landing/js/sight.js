@@ -2,7 +2,7 @@
 //   · En la portada y en el cierre la mueve el visitante (ratón, dedo o flechas).
 //   · Al bajar, cada cambio de modo es la misma línea cruzando la pantalla de derecha a izquierda.
 //   · Durante la carga, la línea es la barra de progreso: avanza desde el borde hasta su sitio.
-// En tema claro el gemelo también va sobre claro (tinta azul); la única hoja oscura es «app» (#night), la que se cruza al abrir la app.
+// En tema claro el gemelo también va sobre claro (tinta azul); la única hoja oscura es «app» (#night), la que se cruza al abrir el visor de Unity (la app nueva abre en el mismo tema y no la necesita).
 // Aquí solo se calculan las franjas; la escena las pinta (scene.js → setSegments) y el DOM sigue a --cut (borde derecho del papel, en px).
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const width = () => document.documentElement.clientWidth; // sin la barra de desplazamiento: lo mismo que mide el lienzo

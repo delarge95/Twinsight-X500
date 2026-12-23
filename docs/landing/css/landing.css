@@ -347,7 +347,7 @@ html.reduced-motion { scroll-behavior: auto; }
 
 /* ══════════ v4 · «la línea» ══════════ */
 #paper, #night { position: fixed; inset: 0; z-index: 0; background: var(--paper); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; will-change: transform; }
-#night { background: var(--ink); } /* hoja oscura: solo en tema claro, al abrir la app (que es oscura), para que el fundido no dé un salto de luz */
+#night { background: var(--ink); } /* hoja oscura: solo en tema claro, al abrir el visor de Unity (que es oscuro), para que el fundido no dé un salto de luz */
 .sight { position: fixed; left: -1px; top: 0; bottom: 0; z-index: 1; width: 2px; background: var(--line-c); opacity: 0; pointer-events: none; will-change: transform; }
 .sight.is-on { opacity: 1; }
 .is-portal .sight { transition: opacity 0.4s; }
@@ -447,7 +447,9 @@ main, .foot, .rail, .labels { transition: opacity 0.55s var(--ts-motion-easing-s
 .is-portal body { overflow: hidden; }
 .portal { position: fixed; inset: 0; z-index: 70; }
 .portal[hidden] { display: none; }
-[data-theme="light"] .portal { --ts-color-surface-0: #111315; --ts-color-surface-1: #171A1D; --ts-color-surface-2: #1F2327; --ts-color-line-strong: #4A5158; --ts-color-text-primary: #E6E8EA; --ts-color-text-secondary: #A9AFB6; --ts-color-state-warn: #F2B33D; color: var(--ts-color-text-primary); } /* la app es oscura: su aviso y su pestaña también */
+[data-theme="light"] .portal[data-kind="legacy"] { --ts-color-surface-0: #111315; --ts-color-surface-1: #171A1D; --ts-color-surface-2: #1F2327; --ts-color-line-strong: #4A5158; --ts-color-text-primary: #E6E8EA; --ts-color-text-secondary: #A9AFB6; --ts-color-state-warn: #F2B33D; color: var(--ts-color-text-primary); } /* el visor de Unity es oscuro: su aviso y su pestaña también */
+[data-theme="light"] body { transition: background-color 0.8s var(--ts-motion-easing-standard); }
+[data-theme="light"].is-launching[data-portal="app"] body { background: #E4E6E8; } /* el lienzo claro de la app es un punto más gris: la landing llega a él antes del fundido */
 .portal iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 0.85s var(--ts-motion-easing-standard); }
 .portal.is-ready iframe { opacity: 1; }
 .portal.is-closing iframe { opacity: 0; transition-duration: 0.5s; }

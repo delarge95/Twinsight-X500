@@ -38,8 +38,9 @@ node desarrollo/landing/build-en.mjs --check   # antes de publicar: falla si fal
 ## Tema claro y oscuro
 
 La primera vez manda el sistema; luego, el botón (`twinsight.theme`). `?theme=light|dark` lo fuerza sin guardarlo (capturas, pruebas).
-Los colores están en `landing/css/tokens.css`; la escena 3D los cambia con `twin.setLight()`. La app solo tiene tema oscuro: al abrirla desde
-el tema claro, la línea trae primero la hoja oscura (`#night`) y el fundido sigue sin corte.
+Los colores están en `landing/css/tokens.css`; la escena 3D los cambia con `twin.setLight()`. La app abre en el
+mismo tema (comparten `twinsight.theme`; `twinsightTheme.pass()` añade `?theme=` solo si hace falta) y se funde sin hoja intermedia. El visor de Unity
+solo es oscuro: al abrirlo desde el tema claro, la línea trae primero la hoja oscura (`#night`).
 
 ## Cómo se abre la app («portal»), sin corte
 

@@ -26,4 +26,4 @@
   y rayos X y malla en tinta azul en vez de luz celeste.
 - La línea y la acción principal siguen en naranja `#FF6A1A`, siempre con texto tinta encima. El naranja no se usa como texto sobre claro (no llega a AA).
 - Cambiar de tema es un cambio de vista: la línea cruza la pantalla.
-- La app es oscura: al abrirla desde el tema claro, la línea trae la hoja oscura.
+- La app abre en el mismo tema que la landing. El visor de Unity solo es oscuro: al abrirlo desde el tema claro, la línea trae la hoja oscura.
