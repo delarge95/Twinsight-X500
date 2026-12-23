@@ -4,25 +4,25 @@
 // Estudio y fórmulas: TwinSight_coord/GAZEBO_VIDEO_LANDING_PLAN.md §4.
 
 export const GAZEBO = {
-  // ── archivos (rutas relativas a docs/) ── vídeo recortado y acelerado: sincronia.json con mapaTiempo [[t_vídeo, t_telemetría], …]
+  // ── archivos (rutas relativas a docs/) ── vídeo sin tiempos muertos (TwinSight_coord/gazebo_video/quitar_quietos.py): sincronia.json con mapaTiempo [[t_vídeo, t_telemetría], …]
   // Fuentes del <video>, por orden de preferencia. Solo se listan las que existen (una fuente ausente deja un 404 en la consola).
-  // Para la edición de color: sustituir gazebo_demo.webm / .mp4, poster.png y poster_inicio.webp por archivos del mismo tamaño y duración, sin tocar código.
+  // Para la edición de color: sustituir gazebo_demo.webm / .mp4, poster.png y poster_inicio.webp (y subir ?v=) por archivos del mismo tamaño y duración, sin tocar código.
   video: [
-    { src: 'media/gazebo/gazebo_demo.webm', type: 'video/webm' }, // primero: con la GPU ocupada pierde menos fotogramas que el mp4 (medido)
-    { src: 'media/gazebo/gazebo_demo.mp4', type: 'video/mp4' },
+    { src: 'media/gazebo/gazebo_demo.webm?v=2', type: 'video/webm' }, // primero: con la GPU ocupada pierde menos fotogramas que el mp4 (medido)
+    { src: 'media/gazebo/gazebo_demo.mp4?v=2', type: 'video/mp4' },
   ],
   poster: 'media/gazebo/poster.png',          // sin 3D o con movimiento reducido: fotograma tPoster
-  posterInicio: 'media/gazebo/poster_inicio.webp', // fotograma 0: lo que se ve hasta que arranca, con el gemelo también en 0
+  posterInicio: 'media/gazebo/poster_inicio.webp?v=2', // fotograma 0: lo que se ve hasta que arranca, con el gemelo también en 0
   telemetria: 'media/gazebo/telemetria.json', // JSON compacto de run_demo_flight.py (30 Hz, t_ms, cm, cuaternión ×1e4, u ×1000, flags)
-  sincronia: 'media/gazebo/sincronia.json',   // opcional: { desfase_s, camara: { pose, hfov } }. null = no se pide.
+  sincronia: 'media/gazebo/sincronia.json?v=2',   // opcional: { desfase_s, camara: { pose, hfov } }. null = no se pide.
 
   // ── sincronía ──
   // tiempo de telemetría (s desde t0_lt) = mapaTiempo de sincronia.json (vídeo recortado y acelerado, lineal a tramos) o, si no
   // lo trae, mediaTime del vídeo + desfase (sincronia.json → «record» de los eventos → este valor).
   desfase: 0,
   // Instante del póster (s del vídeo ACTUAL): con movimiento reducido el gemelo se queda quieto en este fotograma.
-  // Vídeo corto: el póster de la grabación es el fotograma 22,53 s (dron grande, cerca de la cámara).
-  tPoster: 22.53,
+  // Vídeo sin tiempos muertos (21,1 s): el póster de la grabación es el instante 7,76 s (dron grande, cerca de la cámara).
+  tPoster: 7.76,
 
   // ── cámara de Gazebo (camara_demo.sdf) ──
   // pose = x y z (ENU, m) roll pitch yaw (rad), como en el SDF. Es la de la captura v2 (8,5 m al norte del despegue de referencia,
