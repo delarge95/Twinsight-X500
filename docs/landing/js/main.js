@@ -12,7 +12,7 @@ import { createSight, lookAt, AT, LAST } from './sight.js';
 const LINKS = {
   app: './app/?embed=1', // embed=1: la app salta su pantalla de inicio y avisa cuando ha dibujado
   legacy: './Build/',
-  desktop: 'https://github.com/delarge95/Twinsight-X500/releases/download/v0.0.5/TwinSightX500_PC_v0.0.5.zip', // v0.0.5; el historial y el SHA-256 están en versiones.html
+  desktop: 'https://github.com/delarge95/Twinsight-X500/releases/download/v0.0.6/TwinSightX500_PC_v0.0.6.zip', // v0.0.6; el historial y el SHA-256 están en versiones.html
 };
 
 const $ = (s, r = document) => r.querySelector(s);
