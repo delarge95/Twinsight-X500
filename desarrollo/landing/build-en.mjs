@@ -14,7 +14,7 @@ const docs = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../d
 const { EN } = await import(pathToFileURL(path.join(docs, 'landing/js/i18n.js')));
 const check = process.argv.includes('--check');
 const SITE = 'https://twinsight.alexwoodcock.me/';
-const read = (f) => fs.readFileSync(path.join(docs, f), 'utf8');
+const read = (f) => fs.readFileSync(path.join(docs, f), 'utf8').replace(/\r\n/g, '\n'); // git puede dejar CRLF en Windows
 const errors = [];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const attr = (s) => esc(s).replace(/"/g, '&quot;');
@@ -121,7 +121,7 @@ for (const [f, html] of Object.entries(out)) {
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 for (const [f, text] of Object.entries(out)) {
   const file = path.join(docs, f);
-  const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text;
+  const same = fs.existsSync(file) && read(f) === text;
   if (check) { if (!same) { console.error(`${f} está atrasado: ejecuta build-en.mjs`); process.exitCode = 1; } continue; }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (!same) fs.writeFileSync(file, text);
