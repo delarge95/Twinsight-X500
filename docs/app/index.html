@@ -6,6 +6,18 @@
     <meta name="description" content="Holybro X500 V2 en 3D con datos de PX4: un ULog real reproducido (sombra digital) y puente local a PX4 SITL (gemelo digital SITL)." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="theme-color" content="#0C0D0E" />
+    <script>
+      // Theme before the first paint (no flash): ?theme= > the demo (dark) > the stored choice (same key as the landing) > the system. Then src/web/theme.ts takes over.
+      (function () {
+        var q = new URLSearchParams(location.search), t = q.get('theme'), ok = function (v) { return v === 'light' || v === 'dark'; };
+        if (!ok(t)) t = q.get('demo') === '1' ? 'dark' : null;
+        if (!t) try { t = localStorage.getItem('twinsight.theme'); } catch (e) {}
+        if (!ok(t)) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+        if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#E4E6E8';
+      })();
+    </script>
+    <style>html{background:#0c0d0e}html[data-theme=light]{background:#e4e6e8}</style>
     <link rel="preload" href="./fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
@@ -14,11 +26,11 @@
     <meta property="og:image" content="https://twinsight.alexwoodcock.me/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>TwinSight · Holybro X500 V2</title>
-    <script type="module" crossorigin src="./assets/index-BQ4zeCC3.js"></script>
+    <script type="module" crossorigin src="./assets/index-Be7VuOUl.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-XKyaHtl9.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-three-CcRZKbeC.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-react-QqbPXDMb.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-OlnCmEoY.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-DxMox0df.css">
   </head>
   <body>
     <div id="root"></div>
