@@ -24,17 +24,17 @@
   --blob2-opacity: 0.2;
 }
 
-body.light-mode {
-  /* Light Theme */
+:root[data-theme="light"] {
+  /* Light Theme (arranque.js pone data-theme en <html> antes de pintar) */
   --bg-canvas: #f5f5f7;
   --bg-panel: rgba(255, 255, 255, 0.8);
   --bg-panel-solid: #ffffff;
   --border-primary: rgba(0, 0, 0, 0.06);
   --border-hover: rgba(0, 0, 0, 0.15);
   --text-main: #1d1d1f;
-  --text-muted: #86868b;
+  --text-muted: #66666b; /* AA sobre #f5f5f7 */
   --text-secondary: #515154;
-  --accent-color: #2563eb;
+  --accent-color: #1f59dc;
   --accent-color-hover: #1d4ed8;
   --accent-glow: rgba(59, 130, 246, 0.06);
   --scrollbar-thumb: rgba(0, 0, 0, 0.15);
@@ -43,6 +43,15 @@ body.light-mode {
   --blob1-opacity: 0.12;
   --blob2-color: #c084fc;
   --blob2-opacity: 0.08;
+}
+
+/* Consolas y visores que son oscuros en los dos temas: dentro, los colores del tema oscuro */
+[data-theme="light"] :is(.compiler-panel, .compiler-console, .console-box, .tech-viewport[style*="#000"], .viewport-container[style*="#09090c"]) {
+  --text-main: #ffffff;
+  --text-muted: #8e8e93;
+  --text-secondary: #c5c5c7;
+  --accent-color: #60a5fa;
+  --border-primary: rgba(255, 255, 255, 0.08);
 }
 
 /* RESET & BASE */
@@ -207,11 +216,11 @@ p {
   opacity: 0;
   transform: rotate(90deg) scale(0.5);
 }
-body.light-mode .icon-sun {
+[data-theme="light"] .icon-sun {
   opacity: 1;
   transform: rotate(0) scale(1);
 }
-body.light-mode .icon-moon {
+[data-theme="light"] .icon-moon {
   opacity: 0;
   transform: rotate(-90deg) scale(0.5);
 }
@@ -313,7 +322,7 @@ body.light-mode .icon-moon {
   transition: border-color var(--transition-duration) var(--transition-ease),
               box-shadow var(--transition-duration) var(--transition-ease);
 }
-body.light-mode .scrolly-stage {
+[data-theme="light"] .scrolly-stage {
   box-shadow: 0 40px 80px rgba(0, 0, 0, 0.04);
 }
 
@@ -420,7 +429,7 @@ body.light-mode .scrolly-stage {
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.05);
 }
-body.light-mode .control-btn.active {
+[data-theme="light"] .control-btn.active {
   background: rgba(0, 0, 0, 0.03);
 }
 

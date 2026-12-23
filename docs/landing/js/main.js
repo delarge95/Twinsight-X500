@@ -138,7 +138,9 @@ const explodeText = $('[data-chapter="explode"] .chapter__text');
 
 /** Pantalla baja y apaisada (móvil tumbado): texto a un lado y dron al otro, como en escritorio. Misma condición en landing.css. */
 const isLow = () => innerHeight <= 500 && innerWidth > innerHeight;
+const WIDE_HERO = { sy: 0.12, dist: 1.06 }; // portátil apaisado (1366×680…): el nombre ocupa más alto y el dron pisaba los rótulos
 function keyFor(name, mobile) {
+  if (name === 'hero' && !mobile && !isLow() && innerWidth / innerHeight > 1.75) return { ...BASE, ...WIDE_HERO };
   return { ...BASE, ...KEYS[name], ...(mobile ? { sx: 0, ...MOBILE[name] } : isLow() ? LOW[name] : null) };
 }
 
@@ -250,7 +252,7 @@ function placeTags(list, alpha) {
   labelLayer.style.opacity = o.toFixed(2);
   if (!list || o === 0) return;
   const mobile = innerWidth <= 860;
-  const gap = mobile ? 20 : 54, pitch = mobile ? 36 : 52;
+  const gap = mobile ? 20 : 54, pitch = mobile || innerHeight <= 760 ? 36 : 52; // en pantallas bajas el rótulo va en una línea (landing.css)
   const shown = [];
   for (const a of list) {
     const tag = tags.get(a.id);
@@ -263,15 +265,21 @@ function placeTags(list, alpha) {
   const maxX = mobile ? innerWidth - 8 : layout.textLeft - 28, // los rótulos no entran en la columna de texto
     maxY = innerHeight - (mobile ? 48 : 104);
   const cx = shown.reduce((n, s) => n + s.a.x, 0) / shown.length;
+  for (const s of shown) s.side = s.a.x < cx ? -1 : 1;
+  const xs = shown.map((s) => s.a.x), edge = { '-1': Math.min(...xs) - gap, 1: Math.max(...xs) + gap }; // columnas de rótulos, fuera del dron
+  if (!mobile) { // reparto parejo: si un lado se llena, sus piezas más centradas pasan al otro
+    const count = (side) => shown.filter((s) => s.side === side).sort((p, q) => (p.a.x - q.a.x) * side);
+    for (const side of [-1, 1]) while (count(side).length > count(-side).length + 1) { const s = count(side)[0]; s.side = -side; s.column = true; }
+  }
   for (const side of [-1, 1]) {
-    const group = shown.filter((s) => (s.a.x < cx ? -1 : 1) === side).sort((p, q) => p.a.y - q.a.y);
+    const group = shown.filter((s) => s.side === side).sort((p, q) => p.a.y - q.a.y);
     let prev = -Infinity;
     for (const g of group) prev = g.y = Math.max(g.a.y - 14, prev + pitch, 90);
     let next = maxY; // si se pasan por abajo, se recolocan hacia arriba guardando la separación
     for (const g of [...group].reverse()) { g.y = Math.min(g.y, next); next = g.y - pitch; }
-    for (const { a, tag, y } of group) {
+    for (const { a, tag, y, column } of group) {
       const w = (tag.w ??= tag.el.offsetWidth);
-      let x = a.x + side * gap;
+      let x = mobile || (side < 0 && !column) ? a.x + side * gap : edge[side];
       x = side < 0 ? Math.max(x, w + 8) : Math.min(x, maxX - w); // la caja no se sale de la pantalla
       tag.el.classList.toggle('tag--flip', side < 0);
       tag.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${side < 0 ? '-100%' : '0'}, -50%)`;

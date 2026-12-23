@@ -113,22 +113,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   // --- 4. DEEP THEME SYNCHRONIZATION ---
-  const body = document.body;
+  // el tema es el mismo de toda la web: lo pone landing/js/arranque.js (data-theme en <html>, clave «twinsight.theme»)
   const themeToggle = document.getElementById("themeToggle");
-
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "light") {
-    body.classList.add("light-mode");
-  } else {
-    body.classList.remove("light-mode");
-  }
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
-      body.classList.toggle("light-mode");
-      const isLight = body.classList.contains("light-mode");
-      localStorage.setItem("theme", isLight ? "light" : "dark");
-      
+      window.twinsightTheme?.toggle();
+
       // Rotate effect
       if (window.gsap) {
         gsap.fromTo(themeToggle, { rotation: 0 }, { rotation: 180, duration: 0.6, ease: "power2.out" });

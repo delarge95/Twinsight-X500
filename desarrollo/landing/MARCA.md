@@ -19,3 +19,11 @@
 - El rótulo de procedencia («Sombra digital», «Gemelo digital SITL»…) no lo sustituye ningún color.
 
 **Archivos.** Todo sale de `marca.mjs` con `node desarrollo/landing/make-images.mjs`: `docs/landing/img/` (`simbolo.svg`, `nombre.svg`, `logo-tinta.svg` para fondo claro, `logo-papel.svg` para fondo oscuro), favicon e iconos. `og.jpg` sale de `make-og.mjs`.
+
+## Tema claro
+
+- No es el oscuro invertido: el gemelo pasa a ser **un plano**. Papel `#D8DCDF` a la izquierda (el dron), hoja casi blanca `#F3F4F5` a la derecha,
+  y rayos X y malla en tinta azul en vez de luz celeste.
+- La línea y la acción principal siguen en naranja `#FF6A1A`, siempre con texto tinta encima. El naranja no se usa como texto sobre claro (no llega a AA).
+- Cambiar de tema es un cambio de vista: la línea cruza la pantalla.
+- La app es oscura: al abrirla desde el tema claro, la línea trae la hoja oscura.
