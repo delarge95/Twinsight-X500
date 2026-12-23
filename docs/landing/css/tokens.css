@@ -80,3 +80,28 @@
   --ts-motion-duration-panel: 200ms;
   --ts-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
 }
+
+/* Tema claro: los valores «light» de los mismos tokens (design/tokens.ts.json → $extensions.twinsight.light), copiados el 2026-12-23.
+   data-theme lo pone landing/js/arranque.js antes de pintar.
+   Dos cambios propios de la landing: el lienzo es #F3F4F5 (en la app, #E4E6E8) y la barra es blanca, porque aquí el lienzo alterna con
+   el papel de la marca (#D8DCDF) y con #E4E6E8 las dos hojas no se distinguían. */
+:root[data-theme="light"] {
+  --ts-color-surface-0: #FFFFFF;
+  --ts-color-surface-1: #FFFFFF;
+  --ts-color-surface-2: #EEF0F2;
+  --ts-color-surface-3: #DFE2E5;
+  --ts-color-surface-canvas: #F3F4F5;
+  --ts-color-line-subtle: #C9CED3;
+  --ts-color-line-strong: #8E959C;
+  --ts-color-text-primary: #15181B;
+  --ts-color-text-secondary: #474D54;
+  --ts-color-text-tertiary: #5F666E;
+  --ts-color-text-disabled: #A3A9AF;
+  --ts-color-accent-interact: #0A64B8;
+  --ts-color-accent-on: #FFFFFF;
+  --ts-color-accent-highlight: #0A64B8;
+  --ts-color-state-ok: #1E7A55;
+  --ts-color-state-warn: #8F5B00;
+  --ts-color-state-crit: #C0281F;
+  --ts-color-data-1: #0A64B8;
+}

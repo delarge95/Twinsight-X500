@@ -1,7 +1,7 @@
 // Vídeo de presentación (sección Apps). Se descarga solo al acercarse, arranca sin sonido y con subtítulos, y se detiene al salir
 // de pantalla o al abrir la app. Si el visitante lo pausa, no vuelve a arrancar solo. La voz es en español; en inglés cambian los
 // rótulos grabados en la imagen y los subtítulos. Archivos: media/video/ (montaje en TwinSight_coord/video_demo/montar_marca.py).
-const BASE = 'media/video/twinsight-';
+const BASE = new URL('../../media/video/twinsight-', import.meta.url).href;
 // Los rótulos de procedencia van grabados en la imagen; en un móvil no se leen y en ordenador los tapan los controles, así que se
 // repiten debajo: [desde (s), es, en]
 const SITL = ['Gemelo digital SITL · el dron es simulado', 'SITL digital twin · the drone is simulated'];
@@ -59,6 +59,5 @@ export function createDemoVideo(v, { reduced }) {
     const r = es.at(-1).intersectionRatio;
     if (r >= 0.5) { visible = true; play(); } else if (r < 0.2) { visible = false; pause(); }
   }, { threshold: [0, 0.2, 0.5] }).observe(v);
-  new MutationObserver(() => { if (loaded) load(); }).observe(root, { attributeFilter: ['lang'] });
   new MutationObserver(() => { if (portal.hidden) play(); else pause(); }).observe(portal, { attributeFilter: ['hidden'] });
 }

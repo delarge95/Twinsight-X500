@@ -9,9 +9,10 @@ import { createSight, lookAt, AT, LAST } from './sight.js';
 //   legacy:  el visor Unity WebGL evaluado con usuarios (docs/Build)
 //   desktop: URL de descarga del escritorio. Vacío → el enlace dice «próximamente» y no lleva a nada.
 // ─────────────────────────────────────────────────────────────────────────────
+const BASE_URL = new URL('../../', import.meta.url).href; // raíz del sitio: la página puede estar en / o en /en/
 const LINKS = {
-  app: './app/?embed=1', // embed=1: la app salta su pantalla de inicio y avisa cuando ha dibujado
-  legacy: './Build/',
+  app: BASE_URL + 'app/?embed=1', // embed=1: la app salta su pantalla de inicio y avisa cuando ha dibujado
+  legacy: BASE_URL + 'Build/',
   desktop: 'https://github.com/delarge95/Twinsight-X500/releases/download/v0.0.6/TwinSightX500_PC_v0.0.6.zip', // v0.0.6; el historial y el SHA-256 están en versiones.html
 };
 
@@ -31,13 +32,12 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
 };
-const bootTime = performance.now();
 
 // ───────────── idioma ─────────────
 const esDom = {};
 for (const el of $$('[data-i18n]')) if (!(el.dataset.i18n in esDom)) esDom[el.dataset.i18n] = el.textContent;
-let lang = 'es';
-const t = (key) => (lang === 'en' ? EN[key] : ES[key] ?? esDom[key]) ?? ES[key] ?? esDom[key] ?? key;
+const lang = root.lang === 'en' ? 'en' : 'es'; // cada idioma es una página: / en español y /en/ en inglés (desarrollo/landing/build-en.mjs)
+const t = (key) => (lang === 'en' ? EN[key] : ES[key] ?? esDom[key]) ?? ES[key] ?? key;
 
 function fmt(value, dec) {
   const [int, frac] = Math.abs(value).toFixed(dec).split('.');
@@ -56,25 +56,12 @@ function applyLinks() {
   if (sd) { sd.dataset.i18n = hasDesk ? 'stLive' : 'stSoon'; sd.classList.toggle('status--ok', hasDesk); }
 }
 
-function setLang(next, persist = true) {
-  lang = next === 'en' ? 'en' : 'es';
-  root.lang = lang;
-  for (const el of $$('[data-i18n]')) el.textContent = el.dataset.i18n ? t(el.dataset.i18n) : '';
-  for (const el of $$('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
-  for (const el of $$('[data-num]')) if (!el.dataset.counting) el.textContent = fmt(+el.dataset.num, +el.dataset.dec || 0);
-  for (const b of $$('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-  document.title = t('docTitle');
-  $('meta[name="description"]')?.setAttribute('content', t('docDesc'));
-  for (const a of $$('.docs a[href^="docs.html"]')) {
-    const u = new URL(a.getAttribute('href'), location.href);
-    u.searchParams.set('lang', lang);
-    a.setAttribute('href', 'docs.html' + u.search);
-  }
+/** Textos que pone el código (índice lateral, rótulos, piezas). El resto ya viene en el HTML de cada idioma. */
+function paintTexts() {
+  for (const el of $$('[data-status][data-i18n], [data-link] [data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const a of $$('#rail a')) a.textContent = t('rail_' + a.dataset.ch);
   for (const [id, tag] of tags) { $('b', tag.el).textContent = t('a_' + id); $('i', tag.el).textContent = t('a_' + id + '_c'); tag.w = undefined; }
   paintPieces();
-  sight?.measure();
-  if (persist) store.set('twinsight.lang', lang); // la web app lee esta misma clave
 }
 
 // ───────────── capítulos ─────────────
@@ -141,6 +128,8 @@ let flightOn = false;
 let introT = 1;     // 0 → dron desarmado; 1 → estado normal
 let launching = false;
 let sight = null;   // «la línea» (sight.js); se crea en el arranque
+const light = () => root.dataset.theme === 'light';
+addEventListener('twinsight:theme', () => { twin?.setLight(light()); gazebo?.setLight(light()); schedule(); });
 const stage = $('#stage');
 const dock = $('#dock');
 const nav = $('#nav');
@@ -181,7 +170,7 @@ function compute() {
     for (const name in s) s[name] = lerp(s[name], key[name], k);
     const ch = sec.dataset.chapter;
     p = lerp(p, AT[ch] ?? LAST, k);
-    if (ch === 'outro') outro = k;
+    if (ch === 'outro') { outro = k; s.sy += Math.min(0, top) / vh * k; } // el dron sube con el cierre: «Tu turno.» no se queda encima de él
     if (top < vh * 0.55) current = i;
   });
   // mientras la ventana de Gazebo se vea, está entera: las secciones vecinas son opacas y ya la tapan al entrar y al salir
@@ -189,6 +178,7 @@ function compute() {
   if (current !== active) {
     active = current;
     for (const a of $$('#rail a')) a.classList.toggle('is-active', +a.dataset.i === active);
+    root.dataset.section = active ? sections[active].id : ''; // el enlace de idioma la conserva (arranque.js)
     for (const a of $$('.nav__links a')) a.classList.toggle('is-active', a.getAttribute('href') === '#' + navTarget(active));
   }
   if (override && overrideAt !== active) override = null;
@@ -198,7 +188,7 @@ function compute() {
   if (introT < 1) { const k = 1 - Math.pow(1 - introT, 3); for (const name in INTRO_FROM) s[name] = lerp(INTRO_FROM[name], s[name], k); }
   if (launching) Object.assign(s, launchPose());
   explodeText.closest('.wrap').classList.toggle('blend', p > 2 && p < 4); // sobre papel u oscuro: el texto se invierte solo
-  sight?.goTo(p); sight?.outro(outro); sight?.force(launching ? 'solid' : look);
+  sight?.goTo(p); sight?.outro(outro); sight?.force(launching ? (light() ? 'app' : 'solid') : look); // la app es oscura: en claro, la línea trae la hoja oscura antes del fundido
 
   dock.classList.toggle('is-on', DOCK_CHAPTERS.has(chapter) && !!twin && !launching);
   const shown = look ?? lookAt(p);
@@ -218,7 +208,7 @@ function compute() {
   nav.classList.toggle('is-stuck', y > 24);
 }
 
-const NAV_ORDER = ['producto', 'telemetria', 'gazebo', 'apps', 'evidencia', 'docs'];
+const NAV_ORDER = ['producto', 'telemetria', 'gazebo', 'apps', 'evidencia', 'docs', 'contacto'];
 function navTarget(index) {
   let id = '';
   for (let i = 0; i <= index; i++) if (NAV_ORDER.includes(sections[i].id)) id = sections[i].id;
@@ -296,7 +286,7 @@ function placeTags(list, alpha) {
 // Se elige una pieza con el ratón, el dedo o la lista de chips; la escena la resalta (celeste de acento) y atenúa el resto, y la
 // tarjeta muestra su ficha. Los datos salen de landing/data/parts.json, generado de las fichas técnicas del proyecto
 // (desarrollo/landing/build-parts.mjs). Lo que la ficha no trae no se muestra.
-const partsReq = fetch('landing/data/parts.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const partsReq = fetch(BASE_URL + 'landing/data/parts.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const pz = { data: null, id: null, hover: null, root: $('#pieza'), chips: $('#piezaChips'), card: $('#pcard'), byId: new Map(), btn: new Map(), applied: '' };
 const loc = (o) => (o ? o[lang] ?? o.es : '');
 function make(tag, cls, text) {
@@ -400,7 +390,7 @@ async function loadFlight() {
   if (flightReq) return;
   flightReq = true;
   try {
-    flight = await (await fetch('landing/data/flight.json')).json();
+    flight = await (await fetch(BASE_URL + 'landing/data/flight.json')).json();
     // trayectoria vista desde arriba (norte arriba, este a la derecha), encajada en el recuadro del HUD
     const f = flight.frames;
     const n = f.map((r) => r[3]), e = f.map((r) => r[4]);
@@ -444,7 +434,6 @@ function tick(now) {
 }
 
 // ───────────── entradas y contadores ─────────────
-const heroReveals = [];
 function setupReveals() {
   for (const title of $$('.title')) $$('.ln > span', title).forEach((s, i) => s.style.setProperty('--l', i));
   for (const parent of new Set($$('[data-reveal]').map((e) => e.parentElement))) {
@@ -459,7 +448,7 @@ function setupReveals() {
     }
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
   for (const el of $$('[data-reveal], .title')) {
-    if (el.closest('.hero')) heroReveals.push(el); else io.observe(el); // el héroe entra cuando termina la intro
+    if (!el.closest('.hero')) io.observe(el); // la portada se ve desde el principio (landing.css)
   }
 }
 function countUp(el) {
@@ -485,32 +474,28 @@ function introProgress() {
   introPct.textContent = String(Math.round(loadShown * 100)).padStart(3, '0');
   requestAnimationFrame(introProgress);
 }
-// Con conexión lenta la intro no retiene la página: a los INTRO_MAX ms se entra y el dron aparece cuando termine de cargar.
+// La intro no retiene nada: el nombre, la frase, el botón y la barra se ven desde el primer momento y la página se puede recorrer.
+// Al terminar la carga (o a los INTRO_MAX ms) la línea se queda en su sitio; cuando el 3D está listo, el dron llega desarmado y se monta.
 const INTRO_MAX = 7000;
 let introDone = false;
 setTimeout(() => endIntro(false), INTRO_MAX);
-async function endIntro(has3d) {
-  if (introDone) { introT = 1; compute(); return; }
-  introDone = true;
-  loading = false;
-  sight.load(1);
-  introPct.textContent = '100';
-  await wait(Math.max(350, 900 - (performance.now() - bootTime))); // la línea termina de cruzar
-  const assemble = has3d && !reduced && scrollY < 40;
-  root.classList.remove('is-intro');
-  sight.ready();
-  if (assemble) {
-    const start = performance.now(), dur = 2600;
-    const step = (now) => {
-      introT = clamp((now - start) / dur);
-      compute();
-      if (introT < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  } else { introT = 1; compute(); }
-  await wait(assemble ? 250 : 150); // el nombre y el botón no esperan a que el dron se monte
-  for (const el of heroReveals) el.classList.add('is-in');
-  if (location.hash === '#app' || location.hash === '#legacy') openPortal(location.hash.slice(1), false);
+function endIntro(has3d) {
+  if (!introDone) {
+    introDone = true;
+    loading = false;
+    sight.load(1);
+    introPct.textContent = '100';
+    root.classList.remove('is-intro');
+    sight.ready();
+  }
+  if (!has3d || reduced || introT > 0 || scrollY >= 40) { introT = 1; compute(); return; }
+  const start = performance.now(), dur = 2200;
+  const step = (now) => {
+    introT = clamp((now - start) / dur, 0.0001);
+    compute();
+    if (introT < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 // ───────────── portal: la app se abre dentro de la página ─────────────
@@ -528,7 +513,7 @@ async function openPortal(kind, push = true) {
   const token = ++portal.token;
   portal.open = true; portal.kind = kind; portal.opener = document.activeElement;
   portal.label.textContent = t(kind === 'app' ? 'portalApp' : 'portalLegacy');
-  if (kind === 'app') store.set('twinsight.lang', lang); // la app lee esta misma clave: abre en el mismo idioma
+  if (kind === 'app') { store.set('twinsight.lang', lang); store.set('partSheetLang', lang); } // «partSheetLang» es la clave de idioma de la app: abre en el mismo idioma
   // Los avisos se escuchan antes de poner la dirección: la app puede terminar de cargar durante la transición.
   const drawn = new Promise((r) => { appReady = r; });
   const loaded = new Promise((r) => portal.frame.addEventListener('load', r, { once: true }));
@@ -597,7 +582,6 @@ function toggleMenu(on) { nav.classList.toggle('is-open', on); navMenu.setAttrib
 navMenu.addEventListener('click', () => toggleMenu(!nav.classList.contains('is-open')));
 document.addEventListener('click', (e) => { if (nav.classList.contains('is-open') && (e.target.closest('.nav__links a') || !e.target.closest('.nav'))) toggleMenu(false); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { toggleMenu(false); navMenu.focus(); } });
-for (const b of $$('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 for (const b of $$('button', dock)) b.addEventListener('click', () => { override = b.dataset.mode; overrideAt = active; compute(); });
 addEventListener('scroll', schedule, { passive: true });
 addEventListener('resize', () => { measureLayout(); twin?.resize(); for (const tag of tags.values()) tag.w = undefined; schedule(); });
@@ -667,7 +651,7 @@ let gazebo = null;
 const gzSection = $('#gazebo');
 if (gzSection) {
   import('./gazebo.js').then(({ createGazebo }) => {
-    gazebo = createGazebo({ section: gzSection, video: $('#gzVideo'), frame: $('#gzFrame'), fail: $('#gzFail'), reduced });
+    gazebo = createGazebo({ section: gzSection, video: $('#gzVideo'), frame: $('#gzFrame'), fail: $('#gzFail'), reduced, light: light() });
     if (twin) gazebo.attach(twin);
     if (new URLSearchParams(location.search).has('gzdebug')) window.twinsightGazebo = gazebo; // para afinar el efecto desde la consola
   }).catch((err) => console.warn('TwinSight: sin sección Gazebo', err));
@@ -683,9 +667,8 @@ document.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => { if (e.key === 'Escape') for (const b of $$('.tip__btn[aria-expanded="true"]')) b.setAttribute('aria-expanded', 'false'); });
 
 // ───────────── arranque ─────────────
-const query = new URLSearchParams(location.search).get('lang');
 applyLinks();
-setLang(query || store.get('twinsight.lang') || (/^es/i.test(navigator.language || 'es') ? 'es' : 'en'), !!query);
+paintTexts();
 setupReveals();
 partsReq.then(initPieces);
 let segments = [{ x0: 0, x1: 1, look: 'solid' }];
@@ -695,6 +678,7 @@ compute();
 if (scrollY >= 40) sight.jump();
 requestAnimationFrame(tick);
 requestAnimationFrame(introProgress);
+if (location.hash === '#app' || location.hash === '#legacy') openPortal(location.hash.slice(1), false);
 new IntersectionObserver((entries, io) => { if (entries.some((e) => e.isIntersecting)) { loadFlight(); io.disconnect(); } }, { rootMargin: '150% 0px' }).observe($('#telemetria'));
 
 // Aviso discreto cuando el 3D no puede ir bien en este equipo (sin WebGL o sin aceleración por hardware).
@@ -712,13 +696,15 @@ function showGpuNote(key) {
 function hasWebgl() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
 
 async function boot3d() {
+  // primero se pinta la portada: crear el contexto 3D ocupa el hilo principal (de 0,3 a 2 s según el equipo)
+  await new Promise((ok) => { setTimeout(ok, 400); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))); });
   try {
     const { createTwin } = await import('./scene.js');
     const parts = await partsReq; // sin estos datos la escena arranca igual, solo que sin selección de piezas
     twin = await createTwin(stage, {
       groups: parts?.nodes,
-      modelUrl: 'models/holybro-x500.glb', // el mismo archivo que usa la web app: se descarga una sola vez
-      reducedMotion: reduced,
+      modelUrl: BASE_URL + 'models/holybro-x500.glb', // el mismo archivo que usa la web app: se descarga una sola vez
+      reducedMotion: reduced, light: light(),
       onProgress: (p) => { loadReal = clamp(p); },
       onAnchors: placeTags,
     });
@@ -735,8 +721,14 @@ async function boot3d() {
     console.warn('TwinSight: sin 3D', err);
     root.classList.add('no-3d');
     showGpuNote(hasWebgl() ? 'gpuNet' : 'gpuNone');
-    introT = 1;
     endIntro(false);
   }
 }
 boot3d();
+
+// A quien navega en otro idioma se le ofrece la versión inglesa; no se redirige (ver arranque.js). Al cerrarlo no vuelve a salir.
+const langHint = $('#langHint');
+if (langHint && lang === 'es' && !store.get('twinsight.lang') && !(navigator.languages ?? [navigator.language]).some((l) => /^es/i.test(l))) {
+  langHint.hidden = false;
+  $('button', langHint).addEventListener('click', () => { langHint.hidden = true; store.set('twinsight.lang', 'es'); });
+}

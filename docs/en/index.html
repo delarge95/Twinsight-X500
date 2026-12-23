@@ -1,0 +1,560 @@
+<!doctype html>
+<!-- GENERADO por desarrollo/landing/build-en.mjs a partir de la página en español. No editar a mano. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TwinSight X500 — Digital twin of the Holybro X500 V2</title>
+  <meta name="description" content="Interactive digital twin of the Holybro X500 V2 drone: part-by-part inspection, exploded view, X-ray, physics-based thermal and PX4 telemetry. Web app in Three.js and desktop app in Unity 6.">
+  <meta name="author" content="Alexander Woodcock Salomón">
+  <meta name="theme-color" content="#0C0D0E">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://twinsight.alexwoodcock.me/en/">
+  <link rel="alternate" hreflang="es" href="https://twinsight.alexwoodcock.me/">
+  <link rel="alternate" hreflang="en" href="https://twinsight.alexwoodcock.me/en/">
+  <link rel="alternate" hreflang="x-default" href="https://twinsight.alexwoodcock.me/en/">
+  <script src="../landing/js/arranque.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TwinSight X500">
+  <meta property="og:url" content="https://twinsight.alexwoodcock.me/en/">
+  <meta property="og:title" content="TwinSight X500 — Digital twin of the Holybro X500 V2">
+  <meta property="og:description" content="A real drone you can open, take apart and fly from the browser. Three.js · Unity 6 · PX4.">
+  <meta property="og:image" content="https://twinsight.alexwoodcock.me/og-en.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TwinSight X500: the Holybro X500 V2 drone in 3D, half X-ray and half solid.">
+  <meta property="og:video" content="https://twinsight.alexwoodcock.me/media/video/twinsight-en-720.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1280">
+  <meta property="og:video:height" content="720">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_CO">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TwinSight X500 — Digital twin of the Holybro X500 V2">
+  <meta name="twitter:description" content="A real drone you can open, take apart and fly from the browser. Three.js · Unity 6 · PX4.">
+  <meta name="twitter:image" content="https://twinsight.alexwoodcock.me/og-en.jpg">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+
+  <link rel="preload" href="../landing/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../landing/fonts/IBMPlexSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../landing/css/tokens.css">
+  <link rel="stylesheet" href="../landing/css/landing.css">
+  <link rel="modulepreload" href="../landing/js/main.js">
+  <script>document.documentElement.classList.add('js', 'is-intro', 'has-line');</script>
+  <link rel="modulepreload" href="../landing/js/i18n.js">
+  <link rel="modulepreload" href="../landing/js/sight.js">
+  <link rel="modulepreload" href="../landing/js/scene.js">
+  <link rel="modulepreload" href="../landing/vendor/three.bundle.js">
+  <link rel="preload" href="../models/holybro-x500.glb" as="fetch" type="model/gltf-binary" crossorigin fetchpriority="low">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TwinSight X500",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "Web, Windows",
+    "description": "Interactive digital twin of the Holybro X500 V2 drone with part-by-part inspection, analysis modes and PX4 telemetry.",
+    "url": "https://twinsight.alexwoodcock.me/en/",
+    "image": "https://twinsight.alexwoodcock.me/og-en.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "Alexander Woodcock Salomón",
+      "url": "https://github.com/delarge95"
+    },
+    "inLanguage": "en"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "TwinSight X500: demo video",
+    "description": "The Holybro X500 V2 drone in 3D, a real flight replayed, the flight simulator and PX4 with Gazebo, in 71 seconds.",
+    "thumbnailUrl": "https://twinsight.alexwoodcock.me/media/video/twinsight-poster.webp",
+    "uploadDate": "2026-12-23T00:00:00-05:00",
+    "duration": "PT1M11S",
+    "contentUrl": "https://twinsight.alexwoodcock.me/media/video/twinsight-en-1080.mp4",
+    "inLanguage": "es"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#producto">Skip to content</a>
+
+  <!-- LA LÍNEA: papel a la izquierda (el dron), oscuro a la derecha (su gemelo). Durante la carga es la barra de progreso (landing/js/sight.js) -->
+  <div id="paper" aria-hidden="true"></div><div id="night" aria-hidden="true"></div>
+  <i class="sight" aria-hidden="true"></i><i class="sight" aria-hidden="true"></i><i class="sight" aria-hidden="true"></i>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="TwinSight X500">
+      <img class="brand__mark" src="../landing/img/simbolo.svg" width="24" height="24" alt="">
+      <span class="brand__name duo-mask" aria-hidden="true"></span>
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Sections">
+      <a class="duo" href="#producto">Product</a>
+      <a class="duo" href="#telemetria">Telemetry</a>
+      <a class="duo" href="#gazebo">Gazebo</a>
+      <a class="duo" href="#apps">Apps</a>
+      <a class="duo" href="#evidencia">Evidence</a>
+      <a class="duo" href="#docs">Docs</a>
+      <a class="duo" href="#contacto">Contact</a>
+    </nav>
+    <div class="nav__end">
+      <div class="lang" role="group" aria-label="Language">
+        <a href="../" hreflang="es" lang="es" data-lang="es" aria-label="Español">ES</a>
+        <a href="./" hreflang="en" lang="en" data-lang="en" aria-current="true" aria-label="English">EN</a>
+      </div>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch theme"><svg class="theme__sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8v8H8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><svg class="theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500Z"/></svg></button>
+      <button class="btn btn--primary btn--sm" type="button" data-open="app"><span>Open</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+      <button class="nav__menu" id="navMenu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <div class="nav__progress" aria-hidden="true"><i id="progress"></i></div>
+  </header>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+
+  <div class="dock" id="dock" hidden role="region" aria-label="3D model">
+    <div class="dock__seg" role="group" aria-label="View mode">
+      <button type="button" data-mode="solid" aria-pressed="true">Solid</button>
+      <button type="button" data-mode="wire" aria-pressed="false">Mesh</button>
+      <button type="button" data-mode="xray" aria-pressed="false">X-ray</button>
+      <button type="button" data-mode="thermal" aria-pressed="false">Thermal</button>
+      <button type="button" data-mode="explode" aria-pressed="false">Explode</button>
+    </div>
+  </div>
+
+  <nav class="rail" id="rail" aria-hidden="true"></nav>
+
+  <!-- PORTAL: la app se abre aquí mismo, sin salir de la página -->
+  <div class="portal" id="portal" hidden>
+    <iframe id="portalFrame" title="TwinSight X500" allow="fullscreen; gamepad; xr-spatial-tracking"></iframe>
+    <div class="portal__wait" id="portalWait" role="status"><i aria-hidden="true"></i><span id="portalLabel"></span></div>
+    <button class="portal__close" id="portalClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span>Back</span></button>
+  </div>
+
+  <main>
+    <!-- 00 · HERO -->
+    <section class="hero" id="top" data-chapter="hero">
+      <h1 class="sr">TwinSight X500</h1>
+      <div class="wrap hero__top"><div class="wm" aria-hidden="true"><span class="wm__w wm__w--a duo"><svg class="wm__solid" viewBox="0 0 420 130"><path d="M0 0H96V24H60V130H36V24H0ZM104 0H129L147 92L168 0H196L217 92L235 0H260L232 130H204L182 36L160 130H132ZM272 0H296V130H272ZM316 0H343L396 88V0H420V130H393L340 42V130H316Z"/></svg><svg class="wm__line" viewBox="0 0 420 130"><path d="M0 0H96V24H60V130H36V24H0ZM104 0H129L147 92L168 0H196L217 92L235 0H260L232 130H204L182 36L160 130H132ZM272 0H296V130H272ZM316 0H343L396 88V0H420V130H393L340 42V130H316Z"/></svg></span><span class="wm__w wm__w--b duo"><svg class="wm__solid" viewBox="0 0 485 130"><path d="M98 44V38A38 38 0 0 0 60 0H38A38 38 0 0 0 0 38V39A38 38 0 0 0 38 77H60A14 14 0 0 1 74 91V92A14 14 0 0 1 60 106H38A14 14 0 0 1 24 92V86H0V92A38 38 0 0 0 38 130H60A38 38 0 0 0 98 92V91A38 38 0 0 0 60 53H38A14 14 0 0 1 24 39V38A14 14 0 0 1 38 24H60A14 14 0 0 1 74 38V44ZM115 0H139V130H115ZM259 44V38A38 38 0 0 0 221 0H195A38 38 0 0 0 157 38V92A38 38 0 0 0 195 130H221A38 38 0 0 0 259 92V60H211V83H235V92A14 14 0 0 1 221 106H195A14 14 0 0 1 181 92V38A14 14 0 0 1 195 24H221A14 14 0 0 1 235 38V44ZM277 0H301V53H353V0H377V130H353V77H301V130H277ZM389 0H485V24H449V130H425V24H389Z"/></svg><svg class="wm__line" viewBox="0 0 485 130"><path d="M98 44V38A38 38 0 0 0 60 0H38A38 38 0 0 0 0 38V39A38 38 0 0 0 38 77H60A14 14 0 0 1 74 91V92A14 14 0 0 1 60 106H38A14 14 0 0 1 24 92V86H0V92A38 38 0 0 0 38 130H60A38 38 0 0 0 98 92V91A38 38 0 0 0 60 53H38A14 14 0 0 1 24 39V38A14 14 0 0 1 38 24H60A14 14 0 0 1 74 38V44ZM115 0H139V130H115ZM259 44V38A38 38 0 0 0 221 0H195A38 38 0 0 0 157 38V92A38 38 0 0 0 195 130H221A38 38 0 0 0 259 92V60H211V83H235V92A14 14 0 0 1 221 106H195A14 14 0 0 1 181 92V38A14 14 0 0 1 195 24H221A14 14 0 0 1 235 38V44ZM277 0H301V53H353V0H377V130H353V77H301V130H277ZM389 0H485V24H449V130H425V24H389Z"/></svg></span></div></div>
+      <p class="sides" data-reveal><span>Holybro X500 V2</span><span>Digital twin</span></p>
+      <b class="load" id="introPct" aria-hidden="true">000</b>
+      <div class="grip" role="slider" tabindex="0" aria-label="Compare the drone and its twin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+      <div class="wrap hero__end">
+        <div class="hero__say">
+          <p class="hero__tag duo" data-reveal>Open it. Take it apart. Fly it.</p>
+          <p class="hero__sub duo" data-reveal>Digital twin of a real drone, in real-time 3D. Academic prototype by Alexander Woodcock.</p>
+        </div>
+        <div class="hero__cta" data-reveal>
+          <button class="btn btn--primary btn--lg" type="button" data-open="app"><span>Open TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+          <p class="hero__alt">
+            <button class="duo" type="button" data-open="legacy">Legacy version</button>
+            <a data-link="desktop" href="#apps"><span class="duo" data-i18n="ctaDesktop">Download for desktop</span></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · PIPELINE -->
+    <section class="chapter chapter--left" id="producto" data-chapter="pipeline">
+      <div class="wrap">
+        <div class="chapter__text">
+          <p class="kicker" data-reveal><span>3D pipeline</span></p>
+          <h2 class="title"><span class="ln"><span>From heavy CAD</span></span><span class="ln"><span>to real time.</span></span></h2>
+          <p class="body" data-reveal>A 6.5-million-triangle assembly, turned into a model that runs smoothly in any browser.</p>
+          <div class="flow" data-reveal>
+            <div class="stat"><b><span data-num="6.5" data-dec="1">6.5</span> M</b><span>CAD triangles</span></div>
+            <svg class="flow__arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h42M36 5l8 7-8 7"/></svg>
+            <div class="stat"><b data-num="78974" data-dec="0">78,974</b><span>on the web · 1.9 MB</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · TAXONOMÍA -->
+    <section class="chapter chapter--right" data-chapter="explode">
+      <div class="wrap">
+        <div class="chapter__text">
+          <p class="kicker" data-reveal><span>Taxonomy</span></p>
+          <h2 class="title"><span class="ln"><span>Every part</span></span><span class="ln"><span>knows what it is.</span></span></h2>
+          <p class="body" data-reveal>Touch a part: the app recognises it, highlights it and opens its technical sheet.</p>
+          <div class="flow" data-reveal>
+            <div class="stat"><b>28</b><span>canonical parts</span></div>
+            <div class="stat"><b>93</b><span>technical sheets</span></div>
+          </div>
+          <div class="pieza" id="pieza" hidden>
+            <ul class="pieza__chips" id="piezaChips" role="list"></ul>
+            <article class="pcard pcard--empty" id="pcard" aria-live="polite" aria-atomic="true"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · MODOS -->
+    <section class="chapter chapter--left" data-chapter="xray">
+      <div class="wrap">
+        <div class="chapter__text">
+          <p class="kicker" data-reveal><span>Analysis modes</span></p>
+          <h2 class="title"><span class="ln"><span>See inside</span></span><span class="ln"><span>without disassembly.</span></span></h2>
+          <p class="body" data-reveal>X-ray, blueprint, section and exploded view: four readings of the same assembly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · TÉRMICO -->
+    <section class="chapter chapter--right" data-chapter="thermal">
+      <div class="wrap">
+        <div class="chapter__text">
+          <p class="kicker" data-reveal><span>Thermal</span></p>
+          <h2 class="title"><span class="ln"><span>Estimated heat,</span></span><span class="ln"><span>grounded in physics.</span></span></h2>
+          <p class="body" data-reveal>Motors and battery heat up with load, and heat flows to neighbouring parts. A simplified model, labelled as such.</p>
+          <div class="legend" data-reveal>
+            <span>Cold</span><i class="thermal-legend"></i><span>Hot</span>
+          </div>
+          <p class="fine" data-reveal>Illustrative view. The full model runs in the app.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · TELEMETRÍA -->
+    <section class="chapter chapter--left chapter--tall" id="telemetria" data-chapter="flight">
+      <div class="wrap chapter__grid">
+        <div class="chapter__text">
+          <p class="kicker" data-reveal><span>Telemetry</span></p>
+          <h2 class="title"><span class="ln"><span>Real data,</span></span><span class="ln"><span>honestly labelled.</span></span></h2>
+          <p class="body" data-reveal>PX4 telemetry: a real flight replayed, or PX4 SITL live. Every reading says whether it is measured, estimated or simulated.</p>
+          <ul class="modes" data-reveal>
+            <li><i class="dot dot--ok"></i><b>Digital shadow</b><span>A real PX4 flight, replayed on a loop.</span></li>
+            <li><i class="dot dot--sim"></i><b>SITL digital twin</b><span>PX4 and Gazebo, flown from the browser.</span></li>
+          </ul>
+        </div>
+
+        <aside class="hud" id="hud" data-reveal aria-label="Replayed telemetry">
+          <header>
+            <span class="badge"><i class="dot dot--ok"></i><span>Real flight, replayed</span></span>
+            <span class="hud__t" id="hudT">00:00</span>
+          </header>
+          <div class="hud__main">
+            <svg class="hud__map" id="hudMap" viewBox="0 0 100 100" role="img" aria-label="Flight path seen from above">
+              <path id="hudPath" class="hud__path"/>
+              <path id="hudDone" class="hud__done"/>
+              <circle id="hudDot" r="3.2"/>
+            </svg>
+            <div class="hud__grid">
+              <div class="read"><span>Altitude</span><b id="hAlt">—</b><i>m</i></div>
+              <div class="read"><span>Speed</span><b id="hSpd">—</b><i>m/s</i></div>
+              <div class="read"><span>Roll</span><b id="hRoll">—</b><i>°</i></div>
+              <div class="read"><span>Pitch</span><b id="hPitch">—</b><i>°</i></div>
+            </div>
+          </div>
+          <div class="hud__row">
+            <div class="bat">
+              <span>4S battery</span>
+              <b id="hBat">—</b><i>V</i>
+              <div class="bar"><i id="hBatBar"></i></div>
+            </div>
+            <div class="motors" role="group" aria-label="Motors">
+              <span>Motors</span>
+              <div class="motors__x">
+                <i data-m="2" title="M3"></i><i data-m="0" title="M1"></i><i data-m="1" title="M2"></i><i data-m="3" title="M4"></i>
+              </div>
+            </div>
+          </div>
+          <footer>
+            <span>60 s · 10 Hz · PX4 v1.15.4</span>
+            <a href="https://review.px4.io/plot_app?log=0f3c4a74-4648-4b99-8992-c7fdc8681f6e" target="_blank" rel="noopener">Flight Review ↗</a>
+          </footer>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 06 · CONEXIÓN CON EL GEMELO DIGITAL -->
+    <section class="block block--solid" id="conexion" data-chapter="connect">
+      <div class="wrap">
+        <header class="block__head">
+          <p class="kicker" data-reveal><span>Connection</span></p>
+          <h2 class="title"><span class="ln"><span>Connecting to the</span></span><span class="ln"><span>SITL digital twin.</span></span></h2>
+        </header>
+
+        <p class="sitl__lead" data-reveal>It is a simulated drone, not a physical one. It flies in a simulator, with the same autopilot a real one would use.</p>
+
+        <figure class="flowdia" data-reveal>
+          <p class="sr" id="cxAlt">Flow: Gazebo, PX4 SITL, MAVLink bridge and web app, with data exchanged in both directions.</p>
+          <svg class="flowdia__h" viewBox="0 0 1040 150" role="img" aria-labelledby="cxAlt" focusable="false">
+            <g class="fd-link"><path d="M236 75h28M242 69l-6 6 6 6M258 69l6 6-6 6"/><path d="M506 75h28M512 69l-6 6 6 6M528 69l6 6-6 6"/><path d="M776 75h28M782 69l-6 6 6 6M798 69l6 6-6 6"/></g>
+            <g aria-hidden="true">
+              <rect class="fd-node" x="1" y="1" width="234" height="148" rx="16"/>
+              <text class="fd-k" x="22" y="40">Simulator</text><text class="fd-t" x="22" y="78">Gazebo</text><text class="fd-s" x="22" y="108">Simulated X500</text>
+              <rect class="fd-node fd-node--real" x="271" y="1" width="234" height="148" rx="16"/>
+              <text class="fd-k" x="292" y="40">Real autopilot</text><text class="fd-t" x="292" y="78">PX4 SITL</text><text class="fd-s" x="292" y="108">Software in the loop</text>
+              <rect class="fd-node" x="541" y="1" width="234" height="148" rx="16"/>
+              <text class="fd-k" x="562" y="40">Connection</text><text class="fd-t" x="562" y="78">Bridge</text><text class="fd-s" x="562" y="108">MAVLink</text>
+              <rect class="fd-node fd-node--app" x="805" y="1" width="234" height="148" rx="16"/>
+              <text class="fd-k" x="826" y="40">Web app</text><text class="fd-t" x="826" y="78">SITL digital twin</text><text class="fd-s" x="826" y="108">Displays and controls</text>
+            </g>
+          </svg>
+          <svg class="flowdia__v" viewBox="0 0 320 548" role="img" aria-labelledby="cxAlt" focusable="false">
+            <g class="fd-link"><path d="M160 105v32M154 111l6-6 6 6M154 131l6 6 6-6"/><path d="M160 241v32M154 247l6-6 6 6M154 267l6 6 6-6"/><path d="M160 377v32M154 383l6-6 6 6M154 403l6 6 6-6"/></g>
+            <g aria-hidden="true">
+              <rect class="fd-node" x="1" y="1" width="318" height="104" rx="16"/>
+              <text class="fd-k" x="20" y="32">Simulator</text><text class="fd-t" x="20" y="62">Gazebo</text><text class="fd-s" x="20" y="88">Simulated X500</text>
+              <rect class="fd-node fd-node--real" x="1" y="137" width="318" height="104" rx="16"/>
+              <text class="fd-k" x="20" y="168">Real autopilot</text><text class="fd-t" x="20" y="198">PX4 SITL</text><text class="fd-s" x="20" y="224">Software in the loop</text>
+              <rect class="fd-node" x="1" y="273" width="318" height="104" rx="16"/>
+              <text class="fd-k" x="20" y="304">Connection</text><text class="fd-t" x="20" y="334">Bridge</text><text class="fd-s" x="20" y="360">MAVLink</text>
+              <rect class="fd-node fd-node--app" x="1" y="409" width="318" height="104" rx="16"/>
+              <text class="fd-k" x="20" y="440">Web app</text><text class="fd-t" x="20" y="470">SITL digital twin</text><text class="fd-s" x="20" y="496">Displays and controls</text>
+            </g>
+          </svg>
+        </figure>
+
+        <p class="sitl__flow" data-reveal>Gazebo simulates the drone, PX4 SITL is the real autopilot running on a computer, and a MAVLink bridge feeds the app.</p>
+        <p class="fine" data-reveal>SITL digital twin: a simulated drone that uses the real PX4 autopilot. No physical drone is connected.</p>
+
+        <div class="sitl__cta" data-reveal>
+          <div>
+            <h3>The live connection is not a public demo</h3>
+            <p>The live connection with PX4 and Gazebo is shown in real time, in a session booked with the author.</p>
+          </div>
+          <a class="btn btn--primary" id="cxCta" href="mailto:3d@alexwoodcock.me?subject=TwinSight%20demo%20connected%20to%20Gazebo"><span>Book a demo</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · GAZEBO: el vídeo grabado es una ventana plana dentro de la escena 3D; el gemelo vuela delante con la telemetría
+         (landing/js/gazebo.js; constantes en gazebo-config.js). El <video> es la fuente de la textura: con 3D queda invisible
+         sobre el recuadro donde se dibuja el plano; sin 3D se ve tal cual. -->
+    <section class="block gz" id="gazebo" data-chapter="gazebo" aria-labelledby="gzTitle">
+      <div class="wrap">
+        <header class="block__head">
+          <p class="kicker" data-reveal><span>Gazebo</span></p>
+          <h2 class="title" id="gzTitle"><span class="ln"><span>From the simulator</span></span><span class="ln"><span>to your screen.</span></span></h2>
+        </header>
+        <figure class="gz__win">
+          <!-- cielo: hueco donde vuela el gemelo (lo dibuja el lienzo); debajo, la ventana del simulador -->
+          <div class="gz__sky" aria-hidden="true"></div>
+          <div class="gz__frame" id="gzFrame">
+            <video class="gz__video" id="gzVideo" muted playsinline loop preload="none" disablepictureinpicture aria-label="Gazebo video with the 3D twin" aria-describedby="gzAlt"></video>
+            <p class="gz__fail" id="gzFail" hidden>Video unavailable: twin only.</p>
+          </div>
+          <figcaption class="gz__cap">
+            <span class="badge"><i class="dot dot--sim"></i><span>SITL digital twin · recorded session</span></span>
+            <span class="tip">
+              <button class="tip__btn" type="button" aria-expanded="false" aria-describedby="gzInfo" aria-label="More information">i</button>
+              <span class="tip__txt" id="gzInfo" role="tooltip">Gazebo video and PX4 SITL telemetry recorded together, with the still moments removed. The drone is simulated. Stylised interface; the video is a real Gazebo recording.</span>
+            </span>
+          </figcaption>
+          <p class="sr" id="gzAlt">A simulated X500 takes off, flies toward the camera, brakes, briefly loses a motor and lands. The 3D twin repeats every move in front of the video.</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 08 · APPS -->
+    <section class="block block--solid" id="apps" data-chapter="apps">
+      <div class="wrap">
+        <header class="block__head">
+          <p class="kicker" data-reveal><span>Apps</span></p>
+          <h2 class="title"><span class="ln"><span>Two clients,</span></span><span class="ln"><span>one system.</span></span></h2>
+        </header>
+
+        <!-- vídeo de presentación: landing/js/video.js elige idioma y tamaño, y lo descarga solo al acercarse -->
+        <video class="demo" id="demoVideo" controls muted playsinline preload="none" poster="../media/video/twinsight-poster.webp" width="1920" height="1080" aria-label="TwinSight demo video (Spanish voice, English captions)">
+          <source src="../media/video/twinsight-en-720.mp4" type="video/mp4">
+          <track kind="captions" srclang="es" label="Español" src="../media/video/twinsight.es.vtt">
+          <track kind="captions" srclang="en" label="English" src="../media/video/twinsight.en.vtt">
+        </video>
+        <p class="demo__label" id="demoLabel" aria-hidden="true"></p>
+
+        <div class="apps">
+          <article class="app" data-reveal>
+            <div class="app__top">
+              <svg class="app__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.400 5.900 12 3.500Z"/></svg>
+              <span class="status status--ok">Available</span>
+            </div>
+            <h3>Web</h3>
+            <p class="app__stack">Three.js · React Three Fiber · TypeScript</p>
+            <p class="app__lead">In any browser, nothing to install.</p>
+            <div class="app__cta">
+              <button class="btn btn--primary" type="button" data-open="app"><span>Open TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+              <button class="btn btn--text" type="button" data-open="legacy">Legacy version · Unity WebGL</button>
+            </div>
+          </article>
+
+          <article class="app" data-reveal>
+            <div class="app__top">
+              <svg class="app__ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.500V20"/></svg>
+              <span class="status" data-status="desktop"></span>
+            </div>
+            <h3>Desktop</h3>
+            <p class="app__stack">Unity 6 · URP · C# · HLSL</p>
+            <p class="app__lead">The technical inspector, at full graphics quality.</p>
+            <div class="app__cta">
+              <a class="btn btn--ghost" data-link="desktop" href="#apps"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg><span data-i18n="ctaDesktop">Download for desktop</span></a>
+              <a class="app__more" href="versiones.html">Versions</a>
+            </div>
+          </article>
+        </div>
+
+        <p class="bridge" data-reveal><b>A single source of design.</b> <span>What changes in one client changes in the other.</span></p>
+      </div>
+    </section>
+
+    <!-- 09 · EVIDENCIA -->
+    <section class="block block--solid paper" id="evidencia" data-chapter="evidence">
+      <div class="wrap">
+        <header class="block__head">
+          <p class="kicker" data-reveal><span>Evidence</span></p>
+          <h2 class="title"><span class="ln"><span>Validated with</span></span><span class="ln"><span>real users.</span></span></h2>
+        </header>
+        <div class="evidence">
+          <article class="tile tile--big" data-reveal>
+            <b class="num" data-num="91.88" data-dec="2" data-count>91.88</b>
+            <h3>SUS · usability out of 100</h3>
+            <div class="ruler" aria-hidden="true"><i style="--v:91.88%"></i><span>0</span><span>50</span><span>100</span></div>
+          </article>
+          <article class="tile" data-reveal>
+            <h3>Workload · NASA-TLX</h3>
+            <div class="vs">
+              <div class="vs__row vs__row--win"><span>3D viewer</span><i style="--w:43.7%"></i><b data-num="8.69" data-dec="2">8.69</b></div>
+              <div class="vs__row"><span>2D reference</span><i style="--w:100%"></i><b data-num="19.89" data-dec="2">19.89</b></div>
+            </div>
+          </article>
+          <article class="tile" data-reveal>
+            <h3>Time · tasks T1–T3</h3>
+            <div class="vs">
+              <div class="vs__row vs__row--win"><span>3D viewer</span><i style="--w:38.1%"></i><b><span data-num="20.58" data-dec="2">20.58</span> s</b></div>
+              <div class="vs__row"><span>2D reference</span><i style="--w:100%"></i><b>54 s</b></div>
+            </div>
+          </article>
+          <article class="tile" data-reveal>
+            <b class="num"><span data-num="59.8" data-dec="1" data-count>59.8</span><small>FPS</small></b>
+            <h3>Desktop · Chrome</h3>
+          </article>
+          <article class="tile tile--merit" data-reveal>
+            <h3>Merit distinction</h3>
+            <p>Multimedia Engineering · UNAD · 2026</p>
+          </article>
+        </div>
+        <p class="fine" data-reveal>Formative evaluation with 12 participants. Descriptive results.</p>
+      </div>
+    </section>
+
+    <!-- 10 · INGENIERÍA -->
+    <section class="block block--solid" data-chapter="engineering">
+      <div class="wrap">
+        <header class="block__head">
+          <p class="kicker" data-reveal><span>Engineering</span></p>
+          <h2 class="title"><span class="ln"><span>Built to</span></span><span class="ln"><span>be maintained.</span></span></h2>
+        </header>
+        <div class="bento">
+          <article class="cell cell--wide" data-reveal>
+            <p class="cell__nums"><b>+<span data-num="1800">1,800</span></b><span>Vitest</span><b>+200</b><span>pytest</span></p>
+            <h3>Tests on every push</h3>
+          </article>
+          <article class="cell" data-reveal>
+            <h3>Versioned contract</h3>
+            <p>Web and Unity are validated against the same data.</p>
+          </article>
+          <article class="cell" data-reveal>
+            <h3>Data honesty</h3>
+            <ul class="prov">
+              <li class="prov--ok">Measured</li><li class="prov--warn">Estimated</li><li class="prov--sim">Simulated</li>
+            </ul>
+          </article>
+          <article class="cell" data-reveal>
+            <h3>Asset pipeline</h3>
+            <p>CAD → Blender → FBX · glTF</p>
+          </article>
+          <article class="cell" data-reveal>
+            <h3>Custom shaders</h3>
+            <p>HLSL in Unity, replicated in Three.js.</p>
+          </article>
+          <article class="cell cell--wide" data-reveal>
+            <h3>Accessible and bilingual</h3>
+            <p>44 px touch targets, visible focus, reduced motion, ES / EN.</p>
+          </article>
+        </div>
+        <ul class="stack" data-reveal aria-label="Technologies">
+          <li>Three.js</li><li>React Three Fiber</li><li>TypeScript</li><li>GLSL</li><li>Unity 6</li><li>URP</li><li>C#</li><li>HLSL</li><li>Blender</li><li>PX4</li><li>MAVLink</li><li>Gazebo</li><li>Python</li><li>Cloudflare Workers</li><li>GitHub Actions</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 · DOCS -->
+    <section class="block block--solid paper" id="docs" data-chapter="docs">
+      <div class="wrap">
+        <header class="block__head">
+          <p class="kicker" data-reveal><span>Documentation</span></p>
+          <h2 class="title"><span class="ln"><span>Everything is</span></span><span class="ln"><span>written down.</span></span></h2>
+        </header>
+        <div class="docs" data-reveal>
+          <a href="../docs.html?doc=manual_usuario&amp;lang=en"><i>01</i><span>User manual</span></a>
+          <a href="../docs.html?doc=manual_tecnico&amp;lang=en"><i>02</i><span>Technical manual</span></a>
+          <a href="../docs.html?doc=01_Arquitectura_del_Sistema&amp;lang=en"><i>03</i><span>System architecture</span></a>
+          <a href="../docs.html?doc=02_Referencia_Tecnica_Modulos&amp;lang=en"><i>04</i><span>Technical module reference</span></a>
+          <a href="../docs.html?doc=03_Pipeline_Renderizado_Shaders&amp;lang=en"><i>05</i><span>Rendering pipeline and shaders</span></a>
+          <a href="../docs.html?doc=04_Guia_Despliegue&amp;lang=en"><i>06</i><span>Deployment guide</span></a>
+          <a href="../docs.html?doc=05_Configuracion_WebGL&amp;lang=en"><i>07</i><span>WebGL configuration</span></a>
+          <a href="../docs.html?doc=06_Assets_Audio&amp;lang=en"><i>08</i><span>Assets and audio scope</span></a>
+          <a href="../docs.html?doc=07_Guia_Demo&amp;lang=en"><i>09</i><span>Demo guide</span></a>
+          <a href="../docs.html?doc=08_Sistema_Termico_Hibrido&amp;lang=en"><i>10</i><span>Hybrid thermal system</span></a>
+          <a href="../docs.html?doc=CUESTIONARIO_SUS&amp;lang=en"><i>11</i><span>SUS questionnaire</span></a>
+          <a href="../docs.html?doc=CUESTIONARIO_NASA_TLX&amp;lang=en"><i>12</i><span>NASA-TLX questionnaire</span></a>
+          <a href="../docs.html?doc=PROTOCOLO_THINK_ALOUD&amp;lang=en"><i>13</i><span>Think Aloud protocol</span></a>
+          <a href="../docs.html?doc=GUIA_TAREAS_VALIDACION&amp;lang=en"><i>14</i><span>Validation task guide</span></a>
+          <a class="docs__pdf" href="../manuals/informe_final.pdf" target="_blank" rel="noopener"><i>PDF</i><span>Final thesis report (Spanish)</span></a>
+          <a class="docs__pdf" href="https://github.com/delarge95/Twinsight-X500" target="_blank" rel="noopener"><i>GIT</i><span>GitHub repository</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <section class="outro" id="contacto" data-chapter="outro">
+      <div class="outro__stage">
+      <div class="grip" role="slider" tabindex="0" aria-label="Compare the drone and its twin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+      <div class="wrap outro__body">
+        <h2 class="outro__title duo">Your turn.</h2>
+        <div class="hero__cta">
+          <button class="btn btn--primary btn--lg" type="button" data-open="app"><span>Open TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+        </div>
+      </div>
+      </div>
+      <div class="wrap author__wrap">
+        <div class="author" data-reveal>
+          <div>
+            <p class="author__name">Alexander Woodcock Salomón</p>
+            <p class="author__role">Multimedia Engineer · real-time 3D. Open to remote roles.</p>
+          </div>
+          <ul class="author__links">
+            <li><a href="https://www.linkedin.com/in/alexander-woodcock-0132382a6/" target="_blank" rel="noopener me">LinkedIn <span>↗</span></a></li>
+            <li><a href="https://github.com/delarge95" target="_blank" rel="noopener me">GitHub <span>↗</span></a></li>
+            <li><a href="https://www.artstation.com/alexanderwoodcocksalomon3" target="_blank" rel="noopener me">ArtStation <span>↗</span></a></li>
+            <li><a href="https://services.alexwoodcock.me/cotizador/" target="_blank" rel="noopener me"><span>Portfolio</span> <span>↗</span></a></li>
+            <li><a href="https://alexwoodcock.me/" target="_blank" rel="noopener me"><span>Website</span> <span>↗</span></a></li>
+            <li><a href="mailto:3d@alexwoodcock.me">3d@alexwoodcock.me</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>© 2026 TwinSight X500 · UNAD</p>
+      <p class="foot__legal">Model derived from Holybro’s public CAD; this project is not affiliated with Holybro. Telemetry from a public PX4 Flight Review log.</p>
+      <p><a href="versiones.html">Versions</a> · <a href="../index-v1.html">Previous landing</a></p>
+    </div>
+  </footer>
+
+  <noscript><style>.dock,.rail,.portal{display:none!important}.hero{background:url("landing/img/poster.webp") center/cover no-repeat}</style></noscript>
+  <!-- si el módulo no carga, se quita la intro y las animaciones de entrada: la página se lee igual -->
+  <script type="module" src="../landing/js/main.js" onerror="document.documentElement.classList.remove('js', 'is-intro', 'has-line')"></script>
+</body>
+</html>

@@ -1,8 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://twinsight.alexwoodcock.me/</loc></url>
+<!-- generado por desarrollo/landing/build-en.mjs -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://twinsight.alexwoodcock.me/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://twinsight.alexwoodcock.me/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://twinsight.alexwoodcock.me/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://twinsight.alexwoodcock.me/en/"/>
+  </url>
+  <url>
+    <loc>https://twinsight.alexwoodcock.me/en/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://twinsight.alexwoodcock.me/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://twinsight.alexwoodcock.me/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://twinsight.alexwoodcock.me/en/"/>
+  </url>
+  <url>
+    <loc>https://twinsight.alexwoodcock.me/versiones.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://twinsight.alexwoodcock.me/versiones.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://twinsight.alexwoodcock.me/en/versiones.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://twinsight.alexwoodcock.me/en/versiones.html"/>
+  </url>
+  <url>
+    <loc>https://twinsight.alexwoodcock.me/en/versiones.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://twinsight.alexwoodcock.me/versiones.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://twinsight.alexwoodcock.me/en/versiones.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://twinsight.alexwoodcock.me/en/versiones.html"/>
+  </url>
   <url><loc>https://twinsight.alexwoodcock.me/app/</loc></url>
   <url><loc>https://twinsight.alexwoodcock.me/docs.html</loc></url>
-  <url><loc>https://twinsight.alexwoodcock.me/versiones.html</loc></url>
   <url><loc>https://twinsight.alexwoodcock.me/manuals/informe_final.pdf</loc></url>
 </urlset>

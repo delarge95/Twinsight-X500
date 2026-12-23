@@ -40,6 +40,8 @@ let current = ALL.has(params.get('doc')) ? params.get('doc') : 'manual_usuario';
 const $ = (s) => document.querySelector(s);
 const toc = $('#toc'), article = $('#doc'), notice = $('#notice'), toggle = $('#toggle');
 
+const canonical = document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'canonical' }));
+
 function renderToc() {
   const t = TEXT[lang];
   toc.innerHTML = '';
@@ -66,8 +68,9 @@ function renderToc() {
   const h = document.createElement('h2'); h.textContent = 'PDF';
   toc.append(h, pdf);
   $('#back').textContent = t.back;
-  $('#back').href = `./?lang=${lang}#docs`;
-  $('.brand').href = `./?lang=${lang}`;
+  const home = lang === 'en' ? 'en/' : './';
+  $('#back').href = home + '#docs';
+  $('.brand').href = home;
   $('#toggleLabel').textContent = t.docs;
   notice.hidden = !t.notice; notice.textContent = t.notice;
   document.documentElement.lang = lang;
@@ -81,6 +84,7 @@ async function open(id, push) {
   renderToc();
   toc.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false');
   document.title = `${lang === 'en' ? en : es} · TwinSight X500`;
+  canonical.href = `https://twinsight.alexwoodcock.me/docs.html?doc=${id}`; // cada manual es una página; el idioma del marco no cuenta
   article.innerHTML = `<p class="reader__loading">${TEXT[lang].loading}</p>`;
   try {
     const res = await fetch(`manuals/${id}.md`);
@@ -143,7 +147,9 @@ function polish() {
 async function renderMermaid(blocks) {
   try {
     const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs');
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict', themeVariables: { background: '#111315', primaryColor: '#1F2327', primaryBorderColor: '#4A5158', primaryTextColor: '#E6E8EA', lineColor: '#858C94', fontFamily: 'IBM Plex Sans, system-ui, sans-serif' } });
+    const css = getComputedStyle(document.documentElement), c = (name) => css.getPropertyValue('--ts-color-' + name).trim();
+    const vars = { background: c('surface-0'), primaryColor: c('surface-2'), primaryBorderColor: c('line-strong'), primaryTextColor: c('text-primary'), lineColor: c('text-tertiary'), fontFamily: 'IBM Plex Sans, system-ui, sans-serif' };
+    mermaid.initialize({ startOnLoad: false, theme: document.documentElement.dataset.theme === 'light' ? 'default' : 'dark', securityLevel: 'strict', themeVariables: vars });
     for (const code of blocks) {
       const div = document.createElement('div');
       div.className = 'mermaid';
@@ -164,6 +170,7 @@ toggle.addEventListener('click', () => {
   const on = toc.classList.toggle('is-open');
   toggle.setAttribute('aria-expanded', String(on));
 });
+addEventListener('twinsight:theme', () => { if (article.querySelector('.mermaid')) open(current, false); }); // los diagramas se dibujan con los colores del tema
 addEventListener('popstate', () => {
   const id = new URLSearchParams(location.search).get('doc');
   if (ALL.has(id)) open(id, false);

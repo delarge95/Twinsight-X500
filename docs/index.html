@@ -7,8 +7,12 @@
   <meta name="description" content="Gemelo digital interactivo del dron Holybro X500 V2: inspección pieza a pieza, vista explosionada, rayos X, térmico de base física y telemetría PX4. Web app en Three.js y app de escritorio en Unity 6.">
   <meta name="author" content="Alexander Woodcock Salomón">
   <meta name="theme-color" content="#0C0D0E">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://twinsight.alexwoodcock.me/">
+  <link rel="alternate" hreflang="es" href="https://twinsight.alexwoodcock.me/">
+  <link rel="alternate" hreflang="en" href="https://twinsight.alexwoodcock.me/en/">
+  <link rel="alternate" hreflang="x-default" href="https://twinsight.alexwoodcock.me/en/">
+  <script src="landing/js/arranque.js"></script>
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TwinSight X500">
@@ -44,6 +48,9 @@
   <script>document.documentElement.classList.add('js', 'is-intro', 'has-line');</script>
   <link rel="modulepreload" href="landing/js/i18n.js">
   <link rel="modulepreload" href="landing/js/sight.js">
+  <link rel="modulepreload" href="landing/js/scene.js">
+  <link rel="modulepreload" href="landing/vendor/three.bundle.js">
+  <link rel="preload" href="models/holybro-x500.glb" as="fetch" type="model/gltf-binary" crossorigin fetchpriority="low">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -75,7 +82,7 @@
   <a class="skip" href="#producto" data-i18n="skip">Saltar al contenido</a>
 
   <!-- LA LÍNEA: papel a la izquierda (el dron), oscuro a la derecha (su gemelo). Durante la carga es la barra de progreso (landing/js/sight.js) -->
-  <div id="paper" aria-hidden="true"></div>
+  <div id="paper" aria-hidden="true"></div><div id="night" aria-hidden="true"></div>
   <i class="sight" aria-hidden="true"></i><i class="sight" aria-hidden="true"></i><i class="sight" aria-hidden="true"></i>
 
   <header class="nav" id="nav">
@@ -90,17 +97,21 @@
       <a class="duo" href="#apps" data-i18n="navApps">Apps</a>
       <a class="duo" href="#evidencia" data-i18n="navEvidence">Evidencia</a>
       <a class="duo" href="#docs" data-i18n="navDocs">Docs</a>
+      <a class="duo" href="#contacto" data-i18n="navContact">Contacto</a>
     </nav>
     <div class="nav__end">
-      <div class="lang" role="group" aria-label="Idioma / Language">
-        <button type="button" data-lang="es" aria-pressed="true">ES</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <div class="lang" role="group" aria-label="Idioma" data-i18n-aria="langAria">
+        <a href="./" hreflang="es" lang="es" data-lang="es" aria-current="true" aria-label="Español">ES</a>
+        <a href="en/" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a>
       </div>
+      <button class="theme" type="button" data-theme-toggle aria-label="Cambiar tema" data-i18n-aria="themeAria"><svg class="theme__sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8v8H8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><svg class="theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500Z"/></svg></button>
       <button class="btn btn--primary btn--sm" type="button" data-open="app"><span data-i18n="ctaShort">Abrir</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
       <button class="nav__menu" id="navMenu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menú" data-i18n-aria="navMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <div class="nav__progress" aria-hidden="true"><i id="progress"></i></div>
   </header>
+
+  <aside class="lang-hint" id="langHint" hidden lang="en" aria-label="Language"><a href="en/" hreflang="en" data-lang="en">Read this page in English</a><button type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></aside>
 
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="labels" id="labels" aria-hidden="true"></div>
@@ -133,7 +144,10 @@
       <b class="load" id="introPct" aria-hidden="true">000</b>
       <div class="grip" role="slider" tabindex="0" aria-label="Comparar el dron y su gemelo" data-i18n-aria="gripAria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
       <div class="wrap hero__end">
-        <p class="hero__tag duo" data-reveal data-i18n="heroTag">Ábrelo. Desármalo. Vuélalo.</p>
+        <div class="hero__say">
+          <p class="hero__tag duo" data-reveal data-i18n="heroTag">Ábrelo. Desármalo. Vuélalo.</p>
+          <p class="hero__sub duo" data-reveal data-i18n="heroSub">Gemelo digital de un dron real, en 3D en tiempo real. Prototipo académico de Alexander Woodcock.</p>
+        </div>
         <div class="hero__cta" data-reveal>
           <button class="btn btn--primary btn--lg" type="button" data-open="app"><span data-i18n="cta">Abrir TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
           <p class="hero__alt">
@@ -519,6 +533,7 @@
             <li><a href="https://github.com/delarge95" target="_blank" rel="noopener me">GitHub <span>↗</span></a></li>
             <li><a href="https://www.artstation.com/alexanderwoodcocksalomon3" target="_blank" rel="noopener me">ArtStation <span>↗</span></a></li>
             <li><a href="https://services.alexwoodcock.me/cotizador/" target="_blank" rel="noopener me"><span data-i18n="byFolio">Portafolio</span> <span>↗</span></a></li>
+            <li><a href="https://alexwoodcock.me/" target="_blank" rel="noopener me"><span data-i18n="bySite">Web</span> <span>↗</span></a></li>
             <li><a href="mailto:3d@alexwoodcock.me">3d@alexwoodcock.me</a></li>
           </ul>
         </div>

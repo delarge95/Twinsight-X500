@@ -3,9 +3,13 @@
 // No es una captura de Gazebo ni lleva su logotipo: es una interfaz genérica en el lenguaje del diseño v2 (grafito, radios pequeños).
 // Medidas: fracciones del ANCHO del vídeo recortado (gazebo-config.js → ventana).
 
-const COL = {
+const OSCURO = {
   fondo: '#111315', barra: '#1F2327', herramientas: '#171A1D', panel: '#171A1D', linea: '#33393F', borde: '#4A5158',
   texto: '#A9AFB6', tenue: '#858C94', sel: '#2A2F34', video: '#0C0D0E',
+};
+const CLARO = { // los mismos papeles con los valores claros de tokens.css
+  fondo: '#FFFFFF', barra: '#DFE2E5', herramientas: '#EEF0F2', panel: '#FFFFFF', linea: '#C9CED3', borde: '#8E959C',
+  texto: '#15181B', tenue: '#5F666E', sel: '#DFE2E5', video: '#0C0D0E',
 };
 
 /** Tamaño de la ventana y posición del vídeo dentro, en unidades de «ancho del vídeo» (el vídeo mide 1 × 1/aspecto). */
@@ -17,7 +21,8 @@ export function ventanaLayout(v, aspect) {
   return { W, H, vx, vy, vh };
 }
 
-export function drawChrome(v, aspect, canvas = document.createElement('canvas')) {
+export function drawChrome(v, aspect, canvas = document.createElement('canvas'), light = false) {
+  const COL = light ? CLARO : OSCURO;
   const L = ventanaLayout(v, aspect);
   const S = 1280 / L.W; // px de lienzo por unidad
   canvas.width = Math.round(L.W * S); canvas.height = Math.round(L.H * S);

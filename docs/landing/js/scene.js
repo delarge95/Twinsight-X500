@@ -2,10 +2,12 @@
 // Un solo modelo (el GLB optimizado de la app web) y un estado numérico que el scroll interpola:
 // cámara, explosión y vuelo reproducido. El modo de dibujo no se funde: la pantalla se parte en franjas verticales («la línea», sight.js)
 // y cada franja se pinta con su aspecto: papel (macizo sobre claro), macizo, malla, rayos X o térmico.
+// En tema claro todo va sobre claro: la malla y los rayos X se dibujan como un plano, en tinta azul (mezcla normal en vez de aditiva, que
+// sobre blanco no se vería), el macizo lleva la luz del papel y la estela es tinta. El aspecto «app» es el macizo sobre oscuro, siempre.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Color, Vector3, Vector4, Box3, MathUtils,
   PMREMGenerator, Quaternion, DirectionalLight, HemisphereLight, ShaderMaterial, PlaneGeometry, BufferGeometry,
-  BufferAttribute, MeshBasicMaterial, AdditiveBlending, DoubleSide, SRGBColorSpace, Vector2, Matrix4, Line, LineBasicMaterial, Euler,
+  BufferAttribute, MeshBasicMaterial, AdditiveBlending, NormalBlending, DoubleSide, SRGBColorSpace, Vector2, Matrix4, Line, LineBasicMaterial, Euler,
   ACESFilmicToneMapping, Texture, VideoTexture, GLTFLoader, MeshoptDecoder, RoomEnvironment,
 } from '../vendor/three.bundle.js';
 
@@ -64,7 +66,10 @@ const OVERLAY_FRAG = /* glsl */ `
     vec3 col; float a = 1.0;
     if (uMode < 0.5) { col = uColor * (0.04 + 0.95 * f); }            // rayos X (aditivo)
     else if (uMode < 1.5) { col = mix(uColor, uHot, 0.45); a = 0.3; }  // malla
-    else { col = vec3(0.027, 0.039, 0.058) * (0.7 + 0.6 * (1.0 - f)); } // relleno bajo la malla
+    else if (uMode < 2.5) { col = vec3(0.027, 0.039, 0.058) * (0.7 + 0.6 * (1.0 - f)); } // relleno bajo la malla
+    else if (uMode < 3.5) { gl_FragColor = vec4(mix(uColor, uHot, f), 0.035 + 0.8 * f); return; } // rayos X en tinta: lo que se superpone, se oscurece
+    else if (uMode < 4.5) { gl_FragColor = vec4(uColor, 0.42); return; }                          // malla en tinta
+    else { gl_FragColor = vec4(mix(vec3(0.955, 0.965, 0.975), vec3(0.80, 0.85, 0.90), f), 1.0); return; } // relleno claro bajo la malla
     col += uHot * edge * (uMode > 1.5 ? 0.25 : 0.9);
     gl_FragColor = vec4(col, a);
   }`;
@@ -140,7 +145,7 @@ function isSoftwareRenderer() {
   } catch { return false; }
 }
 
-export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, groups = null, reducedMotion = false, capture = false } = {}) {
+export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, groups = null, reducedMotion = false, light = false, capture = false } = {}) {
   // groups: { nombreDeNodo: idDeGrupo } (landing/data/parts.json). Sin él no hay selección de piezas.
   // capture: conserva el búfer para poder exportar el lienzo a PNG (solo lo usan las plantillas de imagen)
   // Sin aceleración por hardware (SwiftShader, llvmpipe, «Microsoft Basic Render Driver», escritorio remoto) el
@@ -185,6 +190,13 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   const xrayMat = overlayMat(0, { transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
   const wireMat = overlayMat(1, { transparent: true, wireframe: true, depthWrite: false });
   const fillMat = overlayMat(2, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+
+  // versión en tinta para el tema claro (colores en sRGB directo: este sombreador escribe el valor tal cual)
+  const ink = (mode, color, hot, extra) => { const m = overlayMat(mode, extra); m.uniforms.uColor.value = new Color(...color); m.uniforms.uHot.value = new Color(...hot); return m; };
+  const BLUE = [0.04, 0.39, 0.72], DEEP = [0.02, 0.2, 0.42]; // #0A64B8 (azul de datos en claro) y su tono oscuro
+  const xrayInk = ink(3, BLUE, DEEP, { transparent: true, depthWrite: false, side: DoubleSide });
+  const wireInk = ink(4, BLUE, DEEP, { transparent: true, wireframe: true, depthWrite: false });
+  const fillInk = ink(5, BLUE, DEEP, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
   // ---- modelo ----
   const loader = new GLTFLoader();
@@ -336,13 +348,13 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
 
   const trailPts = Array.from({ length: TRAIL_POINTS }, () => new Vector3());
   const trailPos = new Float32Array(TRAIL_POINTS * 2 * 3);
-  const trailCol = new Float32Array(TRAIL_POINTS * 2 * 3);
+  const trailCol = new Float32Array(TRAIL_POINTS * 2 * 4); // con alfa: en claro la estela es tinta que se desvanece
   const trailLen = new Float32Array(TRAIL_POINTS);
   const trailIdx = [];
   for (let k = 0; k < TRAIL_POINTS - 1; k++) trailIdx.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2);
   const trailGeo = new BufferGeometry();
   trailGeo.setAttribute('position', new BufferAttribute(trailPos, 3));
-  trailGeo.setAttribute('color', new BufferAttribute(trailCol, 3));
+  trailGeo.setAttribute('color', new BufferAttribute(trailCol, 4));
   trailGeo.setIndex(trailIdx);
   const trail = new Mesh(trailGeo, new MeshBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
   trail.frustumCulled = false;
@@ -432,7 +444,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   // Una ventana PEQUEÑA de simulador (marco estilizado en un lienzo 2D + el vídeo real recortado encima) es un plano de la escena,
   // clavado al recuadro #gzFrame del DOM. El gemelo vuela alrededor, grande y más cerca del espectador, copiando el vuelo; nunca tapa
   // al dron del vídeo. La ventana se inclina unos grados con el puntero y el scroll.
-  let gzLayer = null, gzOn = false, twinAlpha = 1, twinMats = null;
+  let gzShade = 0.55, gzLayer = null, gzOn = false, twinAlpha = 1, twinMats = null;
   const gzRoot = new Group();
   gzRoot.visible = false;
   scene.add(gzRoot);
@@ -529,7 +541,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     gzPlane.material.transparent = fade < 0.999;
     gzChrome.material.opacity = fade;
     gzChrome.material.transparent = fade < 0.999;
-    gzBack.material.opacity = 0.55 * fade;
+    gzBack.material.opacity = gzShade * fade;
 
     // ── gemelo ── posición en pantalla a partir de la del dron en el vídeo (gazebo-config.js → gemelo), tamaño según la cercanía.
     const KX = 0.9, KY = 0.55; // silueta aproximada: media anchura 0,9·r, media altura 0,55·r (el dron es ancho y bajo)
@@ -626,13 +638,24 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   /** Prepara los materiales para un aspecto. El corte de los sombreadores hace el cambio: con w = −9 solo se ve el macizo; con 9, solo la capa. */
   function applyLook(look) {
     const over = look === 'wire' || look === 'xray';
+    const bright = look === 'paper' || (light && look !== 'app'); // ¿el fondo de esta franja es claro?
     clip.w = over ? 9 : -9;
-    for (const o of overlays) { o.ov.visible = over; o.fill.visible = look === 'wire'; if (over) o.ov.material = look === 'xray' ? xrayMat : wireMat; }
+    for (const o of overlays) {
+      o.ov.visible = over; o.fill.visible = look === 'wire';
+      if (over) o.ov.material = look === 'xray' ? (bright ? xrayInk : xrayMat) : bright ? wireInk : wireMat;
+      o.fill.material = bright ? fillInk : fillMat;
+    }
     shared.uThermal.value = look === 'thermal' ? 1 : 0;
-    shared.uRim.value = look === 'paper' ? 0 : 0.55; // la luz de contorno celeste solo hace falta sobre negro
-    shared.uPaper.value = look === 'paper' ? 1 : 0;
-    rim.intensity = look === 'paper' ? 0.6 : 3.2;
-    grid.material.uniforms.uColor.value = look === 'paper' ? INK : GRID_GREY;
+    shared.uRim.value = bright ? 0 : 0.55; // la luz de contorno celeste solo hace falta sobre negro
+    shared.uPaper.value = bright ? 1 : 0;
+    rim.intensity = bright ? 0.6 : 3.2;
+    grid.material.uniforms.uColor.value = bright ? INK : GRID_GREY;
+    grid.material.uniforms.uAlpha.value = cur.grid * (bright && look !== 'paper' ? 0.26 : 0.42); // sobre el lienzo claro la tinta pesa más
+  }
+  /** Lo que no depende de la franja: mezcla de la estela y sombra de la ventana de Gazebo. */
+  function applyTheme() {
+    trail.material.blending = light ? NormalBlending : AdditiveBlending;
+    gzShade = light ? 0.2 : 0.55;
   }
   function renderSegments() {
     const pr = renderer.getPixelRatio(), snap = (x) => Math.round(x * width * pr) / pr; // el corte cae en un píxel entero
@@ -695,7 +718,11 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
       trailPos[o + 3] = p.x - side.x; trailPos[o + 4] = p.y - side.y; trailPos[o + 5] = p.z - side.z;
       // nace ya fuera del cuerpo del dron y se apaga hacia la cola
       const fade = Math.pow(1 - frac, 1.7) * Math.min(1, trailLen[k] / 0.5) * w;
-      for (let j = 0; j < 2; j++) { trailCol[o + j * 3] = 0.55 * fade; trailCol[o + j * 3 + 1] = 0.86 * fade; trailCol[o + j * 3 + 2] = fade; }
+      for (let j = 0; j < 2; j++) {
+        const c = k * 8 + j * 4;
+        if (light) { trailCol[c] = 0.003; trailCol[c + 1] = 0.12; trailCol[c + 2] = 0.48; trailCol[c + 3] = fade; }
+        else { trailCol[c] = 0.55 * fade; trailCol[c + 1] = 0.86 * fade; trailCol[c + 2] = fade; trailCol[c + 3] = 1; }
+      }
     }
     trailGeo.setDrawRange(0, Math.max(0, count - 1) * 6);
     trailGeo.attributes.position.needsUpdate = true;
@@ -765,8 +792,6 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
       });
     }
 
-    grid.material.uniforms.uAlpha.value = cur.grid * 0.42;
-
     // cámara
     const sway = reducedMotion ? 0 : Math.sin(time * 0.22) * cur.sway;
     const az = cur.az + sway + userAz + pcur.x * 0.16;
@@ -829,6 +854,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   }
 
   resize();
+  applyTheme();
   await warmUp();
   requestAnimationFrame((t) => { last = t; frame(t); });
 
@@ -838,8 +864,10 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
       for (const name in next) if (name in target) target[name] = next[name];
     },
     snap() { Object.assign(cur, target); },
-    /** Franjas de la pantalla: [{ x0, x1, look }] con look = paper | solid | wire | xray | thermal. */
+    /** Franjas de la pantalla: [{ x0, x1, look }] con look = paper | solid | wire | xray | thermal | app. */
     setSegments(list) { segments = list; },
+    /** Tema de la página: cambia colores y mezclas en el siguiente cuadro. */
+    setLight(on) { light = on; applyTheme(); },
     setPointer(x, y) { pointer = { x, y }; },
     drag(dx, active) { dragging = active; if (active) { userAz += dx; userVel = dx; } },
     setFlight(frames) { flight = { frames, index: 0 }; },

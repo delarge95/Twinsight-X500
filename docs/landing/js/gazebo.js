@@ -10,7 +10,7 @@ const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b
 const getJson = (url) => (url ? fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null));
 const num = (...xs) => xs.find((x) => typeof x === 'number' && Number.isFinite(x));
 
-export function createGazebo({ section, video, frame, fail, reduced, onState }) {
+export function createGazebo({ section, video, frame, fail, reduced, light = false, onState }) {
   const hasRvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
   // el recuadro del DOM toma la proporción de la ventana completa (vídeo recortado + barras + panel): la escena la clava ahí
   { const r = C.recorte; const L0 = ventanaLayout(C.ventana, (r.x1 - r.x0) / (r.y1 - r.y0)); frame.style.aspectRatio = `${L0.W} / ${L0.H}`; }
@@ -250,16 +250,16 @@ export function createGazebo({ section, video, frame, fail, reduced, onState }) 
 
   // marco de la ventana del simulador (barra de título, herramientas, panel y estado) dibujado una vez en un lienzo 2D
   let chromeTex = null;
+  function paintChrome(canvas) { const b = cropBox(); return drawChrome(C.ventana, (b.x1 - b.x0) / (b.y1 - b.y0), canvas, light); }
   function chromeTexture() {
     if (chromeTex) return chromeTex;
-    const b = cropBox();
-    const canvas = drawChrome(C.ventana, (b.x1 - b.x0) / (b.y1 - b.y0));
+    const canvas = paintChrome();
     chromeTex = new Texture(canvas);
     chromeTex.colorSpace = SRGBColorSpace;
     chromeTex.anisotropy = 4;
     chromeTex.needsUpdate = true;
     // las fuentes IBM Plex pueden llegar después: se repinta una vez cuando estén
-    document.fonts?.ready?.then(() => { drawChrome(C.ventana, (b.x1 - b.x0) / (b.y1 - b.y0), canvas); chromeTex.needsUpdate = true; });
+    document.fonts?.ready?.then(() => { paintChrome(canvas); chromeTex.needsUpdate = true; });
     return chromeTex;
   }
 
@@ -303,6 +303,8 @@ export function createGazebo({ section, video, frame, fail, reduced, onState }) 
   return {
     attach,
     project,
+    /** Tema: repinta el marco de la ventana. */
+    setLight(on) { if (on === light) return; light = on; if (chromeTex) { paintChrome(chromeTex.image); chromeTex.needsUpdate = true; } },
     /** Estado para pruebas y para afinar: tiempo, ρ, desfase y de dónde salió. */
     debug: () => ({ ultimo: st.layer?.ultimo, nx: out.nx, ny: out.ny, mapa: !!st.mapa, px: pixel(), poster: st.posterReady, tex: st.videoTex ? 'video' : st.posterTex ? 'póster' : 'ninguna', mediaTime: st.mediaTime, t: out.t, rho: out.rho, alpha: out.alpha, scale: out.scale, desfase: st.desfase, fuente: st.desfaseFuente, failed: st.failed, playing: st.playing, rvfc: hasRvfc, cam: st.cam.pose }),
   };
