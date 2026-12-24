@@ -162,7 +162,6 @@
     <section class="chapter chapter--left" id="producto" data-chapter="pipeline">
       <div class="wrap">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><span data-i18n="c1k">Pipeline 3D</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c1a">De CAD pesado</span></span><span class="ln"><span data-i18n="c1b">a tiempo real.</span></span></h2>
           <p class="body" data-reveal data-i18n="c1p">Un ensamblaje de 6,5 millones de triángulos, convertido en un modelo que cualquier navegador mueve con fluidez.</p>
           <div class="flow" data-reveal>
@@ -174,20 +173,29 @@
       </div>
     </section>
 
-    <!-- 02 · TAXONOMÍA -->
-    <section class="chapter chapter--right" data-chapter="explode">
-      <div class="wrap">
-        <div class="chapter__text">
-          <p class="kicker" data-reveal><span data-i18n="c2k">Taxonomía</span></p>
-          <h2 class="title"><span class="ln"><span data-i18n="c2a">Cada pieza</span></span><span class="ln"><span data-i18n="c2b">sabe qué es.</span></span></h2>
-          <p class="body" data-reveal data-i18n="c2p">Toca una pieza: la app la reconoce, la resalta y abre su ficha técnica.</p>
-          <div class="flow" data-reveal>
-            <div class="stat"><b>28</b><span data-i18n="c2s1">piezas canónicas</span></div>
-            <div class="stat"><b>93</b><span data-i18n="c2s2">fichas técnicas</span></div>
+    <!-- 02 · COMPONENTES: una pieza cada vez, el dron a pantalla completa (la escena gira hacia la pieza y la resalta) -->
+    <section class="chapter parts" id="piezas" data-chapter="explode">
+      <div class="parts__pin">
+        <div class="wrap parts__head">
+          <div>
+            <h2 class="parts__title"><span data-i18n="c2a">Cada pieza</span> <span data-i18n="c2b">sabe qué es.</span></h2>
+            <p class="parts__lead" data-i18n="c2p">Toca una pieza: la app la reconoce, la resalta y abre su ficha técnica.</p>
           </div>
-          <div class="pieza" id="pieza" hidden>
-            <ul class="pieza__chips" id="piezaChips" role="list"></ul>
-            <article class="pcard pcard--empty" id="pcard" aria-live="polite" aria-atomic="true"></article>
+          <div class="parts__meta">
+            <p class="parts__count"><span><b>28</b> <span data-i18n="c2s1">piezas canónicas</span></span> <span><b>93</b> <span data-i18n="c2s2">fichas técnicas</span></span></p>
+            <button class="link parts__explode" id="pzExplode" type="button" aria-pressed="false" data-i18n="pzExplode">Despiece</button>
+          </div>
+        </div>
+        <div class="pieza" id="pieza" hidden role="region" aria-label="Piezas del dron" data-i18n-aria="pzList">
+          <button class="pieza__arrow pieza__arrow--prev" id="pzPrev" type="button" aria-label="Pieza anterior" data-i18n-aria="pzPrev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+          <button class="pieza__arrow pieza__arrow--next" id="pzNext" type="button" aria-label="Pieza siguiente" data-i18n-aria="pzNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+          <div class="wrap pieza__info" id="pzInfo">
+            <article class="pcard" id="pcard" aria-live="polite" aria-atomic="true"></article>
+            <details class="ficha" id="pzFicha">
+              <summary><span data-i18n="pzSheet">Ficha</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <div class="ficha__body" id="pzSheetBody"></div>
+            </details>
+            <div class="marks" id="piezaMarks" role="group" aria-label="Ir a una pieza" data-i18n-aria="pzJump"></div>
           </div>
         </div>
       </div>
@@ -197,7 +205,6 @@
     <section class="chapter chapter--left" data-chapter="xray">
       <div class="wrap">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><span data-i18n="c3k">Modos de análisis</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c3a">Ver dentro</span></span><span class="ln"><span data-i18n="c3b">sin desmontar.</span></span></h2>
           <p class="body" data-reveal data-i18n="c3p">Rayos X, plano técnico, corte y explosión: cuatro lecturas del mismo ensamblaje.</p>
         </div>
@@ -208,13 +215,12 @@
     <section class="chapter chapter--right" data-chapter="thermal">
       <div class="wrap">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><span data-i18n="c4k">Térmico</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c4a">Calor estimado</span></span><span class="ln"><span data-i18n="c4b">con base física.</span></span></h2>
-          <p class="body" data-reveal data-i18n="c4p">Motores y batería se calientan con la carga, y el calor fluye a las piezas vecinas. Un modelo simplificado, rotulado como tal.</p>
+          <p class="body" data-reveal data-i18n="c4p">Motores y batería se calientan con la carga, y el calor pasa a las piezas vecinas.</p>
           <div class="legend" data-reveal>
             <span data-i18n="c4l1">Frío</span><i class="thermal-legend"></i><span data-i18n="c4l2">Caliente</span>
           </div>
-          <p class="fine" data-reveal data-i18n="c4n">Vista ilustrativa. El modelo completo corre en la app.</p>
+          <p class="fine" data-reveal data-i18n="c4n">Vista ilustrativa de un modelo simplificado. El completo corre en la app.</p>
         </div>
       </div>
     </section>
@@ -223,9 +229,8 @@
     <section class="chapter chapter--left chapter--tall" id="telemetria" data-chapter="flight">
       <div class="wrap chapter__grid">
         <div class="chapter__text">
-          <p class="kicker" data-reveal><span data-i18n="c5k">Telemetría</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c5a">Datos reales,</span></span><span class="ln"><span data-i18n="c5b">bien rotulados.</span></span></h2>
-          <p class="body" data-reveal data-i18n="c5p">Telemetría de PX4: un vuelo real reproducido o PX4 SITL en vivo. Cada lectura dice si es medida, estimada o simulada.</p>
+          <p class="body" data-reveal data-i18n="c5p">Telemetría de PX4. Cada lectura dice si es medida, estimada o simulada.</p>
           <ul class="modes" data-reveal>
             <li><i class="dot dot--ok"></i><b data-i18n="c5m1t">Sombra digital</b><span data-i18n="c5m1p">Un vuelo real de PX4, reproducido en bucle.</span></li>
             <li><i class="dot dot--sim"></i><b data-i18n="c5m2t">Gemelo digital SITL</b><span data-i18n="c5m2p">PX4 y Gazebo, al mando desde el navegador.</span></li>
@@ -275,11 +280,9 @@
     <section class="block block--solid" id="conexion" data-chapter="connect">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><span data-i18n="c10k">Conexión</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c10a">Conexión con el</span></span><span class="ln"><span data-i18n="c10b">gemelo digital SITL.</span></span></h2>
+          <p class="sitl__lead" data-reveal data-i18n="cxLead">Es un dron simulado: ningún dron físico está conectado. Vuela en un simulador con el mismo piloto automático que usaría uno real.</p>
         </header>
-
-        <p class="sitl__lead" data-reveal data-i18n="cxLead">Es un dron simulado, no uno físico. Vuela en un simulador con el mismo piloto automático que usaría uno real.</p>
 
         <figure class="flowdia" data-reveal>
           <p class="sr" id="cxAlt" data-i18n="cxAlt">Flujo: Gazebo, PX4 SITL, puente MAVLink y app web, con intercambio de datos en ambos sentidos.</p>
@@ -287,37 +290,34 @@
             <g class="fd-link"><path d="M236 75h28M242 69l-6 6 6 6M258 69l6 6-6 6"/><path d="M506 75h28M512 69l-6 6 6 6M528 69l6 6-6 6"/><path d="M776 75h28M782 69l-6 6 6 6M798 69l6 6-6 6"/></g>
             <g aria-hidden="true">
               <rect class="fd-node" x="1" y="1" width="234" height="148" rx="16"/>
-              <text class="fd-k" x="22" y="40" data-i18n="cx1k">Simulador</text><text class="fd-t" x="22" y="78">Gazebo</text><text class="fd-s" x="22" y="108" data-i18n="cxD1s">X500 simulado</text>
+              <text class="fd-k" x="1" y="40" data-i18n="cx1k">Simulador</text><text class="fd-t" x="1" y="78">Gazebo</text><text class="fd-s" x="1" y="108" data-i18n="cxD1s">X500 simulado</text>
               <rect class="fd-node fd-node--real" x="271" y="1" width="234" height="148" rx="16"/>
-              <text class="fd-k" x="292" y="40" data-i18n="cx2k">Piloto automático real</text><text class="fd-t" x="292" y="78">PX4 SITL</text><text class="fd-s" x="292" y="108">Software in the loop</text>
+              <text class="fd-k" x="271" y="40" data-i18n="cx2k">Piloto automático real</text><text class="fd-t" x="271" y="78">PX4 SITL</text><text class="fd-s" x="271" y="108">Software in the loop</text>
               <rect class="fd-node" x="541" y="1" width="234" height="148" rx="16"/>
-              <text class="fd-k" x="562" y="40" data-i18n="cxD3k">Conexión</text><text class="fd-t" x="562" y="78" data-i18n="cxD3t">Puente</text><text class="fd-s" x="562" y="108">MAVLink</text>
+              <text class="fd-k" x="541" y="40" data-i18n="cxD3k">Conexión</text><text class="fd-t" x="541" y="78" data-i18n="cxD3t">Puente</text><text class="fd-s" x="541" y="108">MAVLink</text>
               <rect class="fd-node fd-node--app" x="805" y="1" width="234" height="148" rx="16"/>
-              <text class="fd-k" x="826" y="40" data-i18n="cxD4k">App web</text><text class="fd-t" x="826" y="78" data-i18n="cxD4t">Gemelo digital SITL</text><text class="fd-s" x="826" y="108" data-i18n="cxD4s">Muestra y controla</text>
+              <text class="fd-k" x="805" y="40" data-i18n="cxD4k">App web</text><text class="fd-t" x="805" y="78" data-i18n="cxD4t">Gemelo digital SITL</text><text class="fd-s" x="805" y="108" data-i18n="cxD4s">Muestra y controla</text>
             </g>
           </svg>
           <svg class="flowdia__v" viewBox="0 0 320 548" role="img" aria-labelledby="cxAlt" focusable="false">
             <g class="fd-link"><path d="M160 105v32M154 111l6-6 6 6M154 131l6 6 6-6"/><path d="M160 241v32M154 247l6-6 6 6M154 267l6 6 6-6"/><path d="M160 377v32M154 383l6-6 6 6M154 403l6 6 6-6"/></g>
             <g aria-hidden="true">
               <rect class="fd-node" x="1" y="1" width="318" height="104" rx="16"/>
-              <text class="fd-k" x="20" y="32" data-i18n="cx1k">Simulador</text><text class="fd-t" x="20" y="62">Gazebo</text><text class="fd-s" x="20" y="88" data-i18n="cxD1s">X500 simulado</text>
+              <text class="fd-k" x="1" y="32" data-i18n="cx1k">Simulador</text><text class="fd-t" x="1" y="62">Gazebo</text><text class="fd-s" x="1" y="88" data-i18n="cxD1s">X500 simulado</text>
               <rect class="fd-node fd-node--real" x="1" y="137" width="318" height="104" rx="16"/>
-              <text class="fd-k" x="20" y="168" data-i18n="cx2k">Piloto automático real</text><text class="fd-t" x="20" y="198">PX4 SITL</text><text class="fd-s" x="20" y="224">Software in the loop</text>
+              <text class="fd-k" x="1" y="168" data-i18n="cx2k">Piloto automático real</text><text class="fd-t" x="1" y="198">PX4 SITL</text><text class="fd-s" x="1" y="224">Software in the loop</text>
               <rect class="fd-node" x="1" y="273" width="318" height="104" rx="16"/>
-              <text class="fd-k" x="20" y="304" data-i18n="cxD3k">Conexión</text><text class="fd-t" x="20" y="334" data-i18n="cxD3t">Puente</text><text class="fd-s" x="20" y="360">MAVLink</text>
+              <text class="fd-k" x="1" y="304" data-i18n="cxD3k">Conexión</text><text class="fd-t" x="1" y="334" data-i18n="cxD3t">Puente</text><text class="fd-s" x="1" y="360">MAVLink</text>
               <rect class="fd-node fd-node--app" x="1" y="409" width="318" height="104" rx="16"/>
-              <text class="fd-k" x="20" y="440" data-i18n="cxD4k">App web</text><text class="fd-t" x="20" y="470" data-i18n="cxD4t">Gemelo digital SITL</text><text class="fd-s" x="20" y="496" data-i18n="cxD4s">Muestra y controla</text>
+              <text class="fd-k" x="1" y="440" data-i18n="cxD4k">App web</text><text class="fd-t" x="1" y="470" data-i18n="cxD4t">Gemelo digital SITL</text><text class="fd-s" x="1" y="496" data-i18n="cxD4s">Muestra y controla</text>
             </g>
           </svg>
         </figure>
 
-        <p class="sitl__flow" data-reveal data-i18n="cxFlow">Gazebo simula el dron, PX4 SITL es el piloto automático real corriendo en un computador y un puente MAVLink alimenta la app.</p>
-        <p class="fine" data-reveal data-i18n="cxNote">Gemelo digital SITL: un dron simulado que usa el piloto automático real PX4. Ningún dron físico está conectado.</p>
-
         <div class="sitl__cta" data-reveal>
           <div>
             <h3 data-i18n="cxCtaT">La conexión en vivo no es una demo pública</h3>
-            <p data-i18n="cxCtaP">La conexión en vivo con PX4 y Gazebo se muestra en tiempo real en una sesión que se agenda con el autor. Agenda tu cita.</p>
+            <p data-i18n="cxCtaP">Se muestra en tiempo real, en una sesión agendada con el autor.</p>
           </div>
           <a class="btn btn--primary" id="cxCta" href="mailto:3d@alexwoodcock.me?subject=Demo%20de%20TwinSight%20conectada%20a%20Gazebo"><span data-i18n="cxCtaB">Agendar una demo</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </div>
@@ -330,7 +330,6 @@
     <section class="block gz" id="gazebo" data-chapter="gazebo" aria-labelledby="gzTitle">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><span data-i18n="gzK">Gazebo</span></p>
           <h2 class="title" id="gzTitle"><span class="ln"><span data-i18n="gzA">Del simulador</span></span><span class="ln"><span data-i18n="gzB">a tu pantalla.</span></span></h2>
         </header>
         <figure class="gz__win">
@@ -356,7 +355,6 @@
     <section class="block block--solid" id="apps" data-chapter="apps">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><span data-i18n="c6k">Apps</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c6a">Dos clientes,</span></span><span class="ln"><span data-i18n="c6b">un sistema.</span></span></h2>
         </header>
 
@@ -371,11 +369,9 @@
         <div class="apps">
           <article class="app" data-reveal>
             <div class="app__top">
-              <svg class="app__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.400 5.900 12 3.500Z"/></svg>
               <span class="status status--ok" data-i18n="stLive">Disponible</span>
             </div>
             <h3 data-i18n="appWebT">Web</h3>
-            <p class="app__stack">Three.js · React Three Fiber · TypeScript</p>
             <p class="app__lead" data-i18n="appWebP">En cualquier navegador, sin instalar nada.</p>
             <div class="app__cta">
               <button class="btn btn--primary" type="button" data-open="app"><span data-i18n="cta">Abrir TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
@@ -385,11 +381,9 @@
 
           <article class="app" data-reveal>
             <div class="app__top">
-              <svg class="app__ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.500V20"/></svg>
               <span class="status" data-status="desktop"></span>
             </div>
             <h3 data-i18n="appDeskT">Escritorio</h3>
-            <p class="app__stack">Unity 6 · URP · C# · HLSL</p>
             <p class="app__lead" data-i18n="appDeskP">El inspector técnico, a máxima calidad gráfica.</p>
             <div class="app__cta">
               <a class="btn btn--ghost" data-link="desktop" href="#apps"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg><span data-i18n="ctaDesktop">Descargar escritorio</span></a>
@@ -397,8 +391,6 @@
             </div>
           </article>
         </div>
-
-        <p class="bridge" data-reveal><b data-i18n="bridgeT">Una sola fuente de diseño.</b> <span data-i18n="bridgeP">Lo que cambia en un cliente cambia en el otro.</span></p>
       </div>
     </section>
 
@@ -406,7 +398,6 @@
     <section class="block block--solid paper" id="evidencia" data-chapter="evidence">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><span data-i18n="c7k">Evidencia</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c7a">Validado con</span></span><span class="ln"><span data-i18n="c7b">usuarios reales.</span></span></h2>
         </header>
         <div class="evidence">
@@ -446,7 +437,6 @@
     <section class="block block--solid" data-chapter="engineering">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><span data-i18n="c8k">Ingeniería</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c8a">Construido para</span></span><span class="ln"><span data-i18n="c8b">mantenerse.</span></span></h2>
         </header>
         <div class="bento">
@@ -477,9 +467,12 @@
             <p data-i18n="g6">Táctil a 44 px, foco visible, movimiento reducido, ES / EN.</p>
           </article>
         </div>
-        <ul class="stack" data-reveal aria-label="Tecnologías" data-i18n-aria="stackAria">
+        <details class="more" data-reveal>
+          <summary><span data-i18n="techMore">Tecnologías</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <ul class="stack" aria-label="Tecnologías" data-i18n-aria="stackAria">
           <li>Three.js</li><li>React Three Fiber</li><li>TypeScript</li><li>GLSL</li><li>Unity 6</li><li>URP</li><li>C#</li><li>HLSL</li><li>Blender</li><li>PX4</li><li>MAVLink</li><li>Gazebo</li><li>Python</li><li>Cloudflare Workers</li><li>GitHub Actions</li>
-        </ul>
+          </ul>
+        </details>
       </div>
     </section>
 
@@ -487,27 +480,31 @@
     <section class="block block--solid paper" id="docs" data-chapter="docs">
       <div class="wrap">
         <header class="block__head">
-          <p class="kicker" data-reveal><span data-i18n="c9k">Documentación</span></p>
           <h2 class="title"><span class="ln"><span data-i18n="c9a">Todo queda</span></span><span class="ln"><span data-i18n="c9b">por escrito.</span></span></h2>
         </header>
         <div class="docs" data-reveal>
-          <a href="docs.html?doc=manual_usuario"><i>01</i><span data-i18n="d1">Manual de usuario</span></a>
-          <a href="docs.html?doc=manual_tecnico"><i>02</i><span data-i18n="d2">Manual técnico</span></a>
-          <a href="docs.html?doc=01_Arquitectura_del_Sistema"><i>03</i><span data-i18n="d3">Arquitectura del sistema</span></a>
-          <a href="docs.html?doc=02_Referencia_Tecnica_Modulos"><i>04</i><span data-i18n="d4">Referencia técnica de módulos</span></a>
-          <a href="docs.html?doc=03_Pipeline_Renderizado_Shaders"><i>05</i><span data-i18n="d5">Pipeline de renderizado y shaders</span></a>
-          <a href="docs.html?doc=04_Guia_Despliegue"><i>06</i><span data-i18n="d6">Guía de despliegue</span></a>
-          <a href="docs.html?doc=05_Configuracion_WebGL"><i>07</i><span data-i18n="d7">Configuración WebGL</span></a>
-          <a href="docs.html?doc=06_Assets_Audio"><i>08</i><span data-i18n="d8">Alcance de assets y audio</span></a>
-          <a href="docs.html?doc=07_Guia_Demo"><i>09</i><span data-i18n="d9">Guía de demo</span></a>
-          <a href="docs.html?doc=08_Sistema_Termico_Hibrido"><i>10</i><span data-i18n="d10">Sistema térmico híbrido</span></a>
-          <a href="docs.html?doc=CUESTIONARIO_SUS"><i>11</i><span data-i18n="d11">Cuestionario SUS</span></a>
-          <a href="docs.html?doc=CUESTIONARIO_NASA_TLX"><i>12</i><span data-i18n="d12">Cuestionario NASA-TLX</span></a>
-          <a href="docs.html?doc=PROTOCOLO_THINK_ALOUD"><i>13</i><span data-i18n="d13">Protocolo Think Aloud</span></a>
-          <a href="docs.html?doc=GUIA_TAREAS_VALIDACION"><i>14</i><span data-i18n="d14">Guía de tareas de validación</span></a>
-          <a class="docs__pdf" href="manuals/informe_final.pdf" target="_blank" rel="noopener"><i>PDF</i><span data-i18n="d15">Informe final de la tesis</span></a>
-          <a class="docs__pdf" href="https://github.com/delarge95/Twinsight-X500" target="_blank" rel="noopener"><i>GIT</i><span data-i18n="d16">Repositorio en GitHub</span></a>
+          <a href="docs.html?doc=manual_usuario"><span data-i18n="d1">Manual de usuario</span></a>
+          <a href="docs.html?doc=manual_tecnico"><span data-i18n="d2">Manual técnico</span></a>
+          <a class="docs__pdf" href="manuals/informe_final.pdf" target="_blank" rel="noopener"><span data-i18n="d15">Informe final de la tesis</span></a>
+          <a class="docs__pdf" href="https://github.com/delarge95/Twinsight-X500" target="_blank" rel="noopener"><span data-i18n="d16">Repositorio en GitHub</span></a>
         </div>
+        <details class="more" data-reveal>
+          <summary><span data-i18n="docsMore">Otros 12 documentos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="docs docs--more">
+          <a href="docs.html?doc=01_Arquitectura_del_Sistema"><span data-i18n="d3">Arquitectura del sistema</span></a>
+          <a href="docs.html?doc=02_Referencia_Tecnica_Modulos"><span data-i18n="d4">Referencia técnica de módulos</span></a>
+          <a href="docs.html?doc=03_Pipeline_Renderizado_Shaders"><span data-i18n="d5">Pipeline de renderizado y shaders</span></a>
+          <a href="docs.html?doc=04_Guia_Despliegue"><span data-i18n="d6">Guía de despliegue</span></a>
+          <a href="docs.html?doc=05_Configuracion_WebGL"><span data-i18n="d7">Configuración WebGL</span></a>
+          <a href="docs.html?doc=06_Assets_Audio"><span data-i18n="d8">Alcance de assets y audio</span></a>
+          <a href="docs.html?doc=07_Guia_Demo"><span data-i18n="d9">Guía de demo</span></a>
+          <a href="docs.html?doc=08_Sistema_Termico_Hibrido"><span data-i18n="d10">Sistema térmico híbrido</span></a>
+          <a href="docs.html?doc=CUESTIONARIO_SUS"><span data-i18n="d11">Cuestionario SUS</span></a>
+          <a href="docs.html?doc=CUESTIONARIO_NASA_TLX"><span data-i18n="d12">Cuestionario NASA-TLX</span></a>
+          <a href="docs.html?doc=PROTOCOLO_THINK_ALOUD"><span data-i18n="d13">Protocolo Think Aloud</span></a>
+          <a href="docs.html?doc=GUIA_TAREAS_VALIDACION"><span data-i18n="d14">Guía de tareas de validación</span></a>
+          </div>
+        </details>
       </div>
     </section>
 

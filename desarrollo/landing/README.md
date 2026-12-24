@@ -94,6 +94,21 @@ node desarrollo/landing/make-og.mjs --lang=en # og-en.jpg
 
 Las dependencias (`three`, `esbuild`, `sharp`, `vite`) se toman de `E:/twinsight-web-twin/node_modules`.
 
+## Componentes (una pieza cada vez)
+
+La sección `#piezas` es un explorador a pantalla completa: flechas, teclado ← →, deslizar, marcas o un toque en el modelo. Los datos salen de
+`data/parts.json` (`build-parts.mjs`); en pantalla van nombre, una frase y hasta tres datos, y el resto en el desplegable «Ficha».
+Desde dónde se mira cada pieza está en `PART_VIEW` (`landing/js/main.js`): `az`, `el`, `w` (ancho del dron como fracción del hueco entre flechas), `x` (despiece)
+y `through` (piezas interiores que se dibujan encima). La distancia y el centrado no se escriben a mano: `twin.frame` (`scene.js`) los calcula para que
+el dron se vea lo más grande posible sin pisar textos ni flechas. Un grupo nuevo en `parts.json` funciona sin entrada propia.
+En tema claro la sección va sobre papel; en oscuro, sobre el lienzo (`sight.js`).
+
+## Aire
+
+- Una idea por pantalla, sin cajas ni filetes: se agrupa por cercanía. Sin rótulos pequeños encima de los títulos.
+- Lo largo va plegado (`<details>`): ficha de la pieza, tecnologías y los documentos secundarios.
+- El texto que había antes del recorte de 2026-12-24 está en `TEXTOS_ANTERIORES_2026-12-24.md`.
+
 ## Reglas de contenido y diseño
 
 - Mínimo de texto: una idea por frase. Los detalles viven en la documentación, no en la landing.

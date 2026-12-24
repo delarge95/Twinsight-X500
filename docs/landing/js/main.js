@@ -71,7 +71,7 @@ const BASE = { az: 2.27, el: 0.34, dist: 0.98, sx: 0, sy: 0.07, explode: 0, flig
 const KEYS = {
   hero: {},
   pipeline: { az: 2.05, el: 0.52, dist: 0.92, sx: 0.2, sy: 0, sway: 0.12, grid: 0.7 },
-  explode: { az: -0.55, el: 0.42, dist: 1.62, sx: -0.19, sy: 0.02, explode: 1, labels: 1, sway: 0.05, spin: 0, grid: 0.2 },
+  explode: {}, // componentes: la vista la pone cada pieza (partsKey)
   xray: { az: 0.35, el: 0.22, dist: 0.86, sx: 0.2, sy: 0, sway: 0.16, grid: 0.3 },
   thermal: { az: -0.95, el: 0.78, dist: 0.96, sx: -0.2, sy: 0, sway: 0.1 },
   flight: { az: 2.6, el: 0.2, dist: 1.95, sx: 0.2, sy: -0.27, flight: 1, grid: 1, sway: 0.05 },
@@ -85,11 +85,11 @@ const KEYS = {
 };
 const MOBILE = { // el dron sube y el texto queda abajo
   hero: { sy: 0.08, dist: 1.02 },
-  pipeline: { sy: -0.2 }, explode: { sy: -0.2, dist: 1.7 }, xray: { sy: -0.2 },
+  pipeline: { sy: -0.2 }, xray: { sy: -0.2 },
   thermal: { sy: -0.2 }, flight: { sy: -0.26, dist: 1.3 }, apps: { sy: -0.2 }, outro: { sy: -0.06, dist: 1.05 },
 };
-const LOW = { hero: { sy: 0.06, dist: 1.0 }, explode: { sx: -0.24, sy: 0.02, dist: 1.5 }, pipeline: { sx: 0.24, dist: 1.0 }, xray: { sx: 0.24, dist: 1.0 }, thermal: { sx: -0.24 }, flight: { sx: 0.28, sy: 0 } }; // móvil tumbado
-const DOCK_CHAPTERS = new Set(['pipeline', 'explode', 'xray', 'thermal']);
+const LOW = { hero: { sy: 0.06, dist: 1.0 }, pipeline: { sx: 0.24, dist: 1.0 }, xray: { sx: 0.24, dist: 1.0 }, thermal: { sx: -0.24 }, flight: { sx: 0.28, sy: 0 } }; // móvil tumbado
+const DOCK_CHAPTERS = new Set(['pipeline', 'xray', 'thermal']); // en componentes el pie de pantalla es de la pieza
 const MODES = {
   solid: { look: 'solid', explode: 0, labels: 0 },
   wire: { look: 'wire', explode: 0, labels: 0 },
@@ -134,27 +134,87 @@ const stage = $('#stage');
 const dock = $('#dock');
 const nav = $('#nav');
 const progress = $('#progress');
-const explodeText = $('[data-chapter="explode"] .chapter__text');
+
+// Componentes: desde dónde se mira cada pieza. az (rad; si falta, desde el lado en el que está la pieza) · el (altura) ·
+// w (ancho del dron, como fracción del hueco entre flechas; las piezas pequeñas, algo más cerca) · x (despiece, 0…1) ·
+// through = la pieza va por dentro: se dibuja encima para que se vea sin desarmar el dron.
+// La distancia y el centrado los calcula la escena (twin.frame) para que el dron se vea igual de grande en todas.
+const PART_W = 0.64;
+const PART_VIEW = {
+  fc: { el: 0.55, w: 0.675 },
+  gps: { el: 0.42, w: 0.675 },
+  radio: { el: 0.45, w: 0.675 },
+  motor: { az: 0.8, el: 0.45 },
+  prop: { az: 0.25, el: 0.7 },
+  battery: { az: 1.25, el: 0.08, x: 0.2 },
+  pm: { el: 0.6, w: 0.675, x: 0.12, through: true },
+  plate: { az: 0.6, el: 0.65 },
+  bottom: { az: 0.9, el: 0.5, x: 0.12, through: true },
+  arm: { az: 0.75, el: 0.6 },
+  gear: { az: 1.35, el: 0.12 },
+  rails: { az: 1.9, el: 0, x: 0.2 },
+  fasteners: { az: 0.6, el: 0.45, through: true },
+};
+const partsSec = $('#piezas'), partsPin = $('.parts__pin'), partsHead = $('.parts__head'), partsInfo = $('#pzInfo');
+const pz = { data: null, i: 0, id: null, hover: null, az: 0.7, exploded: false, root: $('#pieza'), card: $('#pcard'), sheet: $('#pzSheetBody'), marks: $('#piezaMarks'), applied: '' };
 
 /** Pantalla baja y apaisada (móvil tumbado): texto a un lado y dron al otro, como en escritorio. Misma condición en landing.css. */
 const isLow = () => innerHeight <= 500 && innerWidth > innerHeight;
 const WIDE_HERO = { sy: 0.12, dist: 1.06 }; // portátil apaisado (1366×680…): el nombre ocupa más alto y el dron pisaba los rótulos
+/** Cámara de componentes: el dron llena el hueco libre y gira hacia la pieza elegida. */
+const framed = new Map(); // el encuadre se calcula una vez por pieza y maquetación, no en cada cuadro de scroll
+function partsKey() {
+  const v = PART_VIEW[pz.id] ?? {};
+  const el = v.el ?? 0.42, x = pz.exploded ? 0.68 : v.x ?? 0;
+  const { left, right, top, bottom, avoid, fill } = layout.parts;
+  const box = { left, right, top, bottom, avoid, width: (right - left) * (fill ? 1 : v.w ?? PART_W) };
+  let fit = null;
+  if (twin && box.width > 0 && bottom > top) {
+    const key = [pz.id, pz.exploded, pz.az.toFixed(2), innerWidth, innerHeight, JSON.stringify(box)].join('|');
+    fit = framed.get(key) ?? twin.frame({ az: pz.az, el, explode: x, fov: BASE.fov }, box);
+    if (fit) framed.set(key, fit);
+  }
+  return { az: pz.az, el, dist: fit?.dist ?? 1.2, explode: x, sx: fit?.sx ?? 0, sy: fit?.sy ?? 0, sway: 0, spin: 0, grid: 0, labels: 0 };
+}
 function keyFor(name, mobile) {
+  if (name === 'explode') return { ...BASE, ...partsKey() };
   if (name === 'hero' && !mobile && !isLow() && innerWidth / innerHeight > 1.75) return { ...BASE, ...WIDE_HERO };
   return { ...BASE, ...KEYS[name], ...(mobile ? { sx: 0, ...MOBILE[name] } : isLow() ? LOW[name] : null) };
 }
 
 // Posición de cada sección: se mide solo cuando cambia la maquetación (idioma, fuentes, ficha abierta, tamaño), nunca al bajar.
-const layout = { tops: sections.map(() => 0), max: 0, textLeft: 0, gz: [0, 0] };
+const layout = { tops: sections.map(() => 0), max: 0, cols: [], gz: [0, 0], parts: { left: 0, right: 0, top: 0, bottom: 0, avoid: [], fill: false } };
+/** Hueco para el dron en componentes (coordenadas de la sección fija): entre la barra y el contador, sin pisar textos ni flechas. */
+function measureParts() {
+  const pin = partsPin.getBoundingClientRect(), vw = root.clientWidth, low = isLow(), mobile = vw <= 860 && !low;
+  const rect = (el, pad = 10) => {
+    const r = el.getBoundingClientRect();
+    return r.width && r.height ? [Math.round(r.left - pin.left - pad), Math.round(r.top - pin.top - pad), Math.round(r.right - pin.left + pad), Math.round(r.bottom - pin.top + pad)] : null;
+  };
+  const top = mobile ? Math.round(partsHead.offsetTop + partsHead.offsetHeight) + 4 : nav.offsetHeight + 10; // en ancho, el dron sube entre los dos textos
+  const bottom = low ? pin.height - 8 : pz.root.hidden ? pin.height - 40 : Math.round(partsInfo.offsetTop) - 8;
+  // en el móvil las flechas van a los lados del contador; en pantalla grande, a media altura del dron
+  const counter = $('.pcard__n', pz.card);
+  partsPin.style.setProperty('--mid', Math.round(mobile && counter ? counter.getBoundingClientRect().top - pin.top + counter.offsetHeight / 2 : (top + bottom) / 2) + 'px');
+  const avoid = $$('.parts__title, .parts__lead, .parts__count, .parts__explode', partsHead).map((el) => rect(el)).filter(Boolean);
+  let left = 6, right = vw - 6;
+  if (!mobile && !pz.root.hidden) {
+    left = Math.round($('#pzPrev').getBoundingClientRect().right - pin.left) + 12;
+    right = Math.round($('#pzNext').getBoundingClientRect().left - pin.left) - 12;
+  }
+  layout.parts = { left, right, top, bottom, avoid, fill: mobile || low };
+}
 function measureLayout() {
   const y = scrollY;
   layout.tops = sections.map((sec) => sec.getBoundingClientRect().top + y);
   layout.max = root.scrollHeight - innerHeight;
-  layout.textLeft = explodeText.getBoundingClientRect().left;
+  layout.cols = sections.map((sec) => $('.chapter__text', sec)?.getBoundingClientRect() ?? null); // columnas de texto: los rótulos no entran
+  measureParts();
   layout.gz = [$('#gazebo').getBoundingClientRect().top + y, $('#gzFrame').getBoundingClientRect().bottom + y];
 }
 measureLayout();
 new ResizeObserver(() => { measureLayout(); schedule(); }).observe($('main'));
+new ResizeObserver(() => { measureParts(); schedule(); }).observe(partsInfo); // cambia al abrir la ficha
 
 function compute() {
   const vh = innerHeight, y = scrollY;
@@ -189,9 +249,11 @@ function compute() {
   Object.assign(s, pose);
   if (introT < 1) { const k = 1 - Math.pow(1 - introT, 3); for (const name in INTRO_FROM) s[name] = lerp(INTRO_FROM[name], s[name], k); }
   if (launching) Object.assign(s, launchPose());
-  explodeText.closest('.wrap').classList.toggle('blend', p > 2 && p < 4); // sobre papel u oscuro: el texto se invierte solo
+  const box = partsSec.getBoundingClientRect(); // el texto de componentes es tinta: sale con el papel entero y la sección ya en su sitio
+  partsSec.classList.toggle('is-lit', p > 2.95 && p < 3.05 && box.top < vh * 0.08 && box.bottom > vh * 0.92);
   sight?.goTo(p); sight?.outro(outro); sight?.force(launching ? (light() && portal.kind === 'legacy' ? 'app' : 'solid') : look); // la app abre en el mismo tema; el visor de Unity es oscuro y, en claro, la línea trae antes la hoja oscura
 
+  rail.classList.toggle('is-off', chapter === 'explode'); // sus enlaces tapaban la flecha «siguiente»
   dock.classList.toggle('is-on', DOCK_CHAPTERS.has(chapter) && !!twin && !launching);
   const shown = look ?? lookAt(p);
   const mode = s.explode > 0.5 ? 'explode' : shown === 'paper' ? 'solid' : shown;
@@ -252,6 +314,7 @@ function placeTags(list, alpha) {
   labelLayer.style.opacity = o.toFixed(2);
   if (!list || o === 0) return;
   const mobile = innerWidth <= 860;
+  const col = layout.cols[active];
   const gap = mobile ? 20 : 54, pitch = mobile || innerHeight <= 760 ? 36 : 52; // en pantallas bajas el rótulo va en una línea (landing.css)
   const shown = [];
   for (const a of list) {
@@ -262,7 +325,8 @@ function placeTags(list, alpha) {
     if (!off) shown.push({ a, tag });
   }
   if (!shown.length) return;
-  const maxX = mobile ? innerWidth - 8 : layout.textLeft - 28, // los rótulos no entran en la columna de texto
+  const maxX = !mobile && col && col.left > innerWidth * 0.45 ? col.left - 28 : innerWidth - 8, // los rótulos no entran en la columna de texto
+    minX = !mobile && col && col.right < innerWidth * 0.55 ? col.right + 28 : 8,
     maxY = innerHeight - (mobile ? 48 : 104);
   const cx = shown.reduce((n, s) => n + s.a.x, 0) / shown.length;
   for (const s of shown) s.side = s.a.x < cx ? -1 : 1;
@@ -280,7 +344,7 @@ function placeTags(list, alpha) {
     for (const { a, tag, y, column } of group) {
       const w = (tag.w ??= tag.el.offsetWidth);
       let x = mobile || (side < 0 && !column) ? a.x + side * gap : edge[side];
-      x = side < 0 ? Math.max(x, w + 8) : Math.min(x, maxX - w); // la caja no se sale de la pantalla
+      x = side < 0 ? Math.max(x, w + minX) : Math.min(x, maxX - w); // la caja no se sale de la pantalla
       tag.el.classList.toggle('tag--flip', side < 0);
       tag.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${side < 0 ? '-100%' : '0'}, -50%)`;
       tag.line.setAttribute('x1', a.x.toFixed(1)); tag.line.setAttribute('y1', a.y.toFixed(1));
@@ -290,12 +354,11 @@ function placeTags(list, alpha) {
   }
 }
 
-// ───────────── pieza interactiva (capítulo «Taxonomía») ─────────────
-// Se elige una pieza con el ratón, el dedo o la lista de chips; la escena la resalta (celeste de acento) y atenúa el resto, y la
-// tarjeta muestra su ficha. Los datos salen de landing/data/parts.json, generado de las fichas técnicas del proyecto
-// (desarrollo/landing/build-parts.mjs). Lo que la ficha no trae no se muestra.
+// ───────────── componentes: una pieza cada vez ─────────────
+// Flechas, teclado ← →, deslizar, marcas o un toque en el modelo. La escena resalta la pieza, atenúa el resto y gira hacia ella.
+// Los datos salen de landing/data/parts.json, generado de las fichas técnicas del proyecto (desarrollo/landing/build-parts.mjs).
+// Lo que la ficha no trae no se muestra.
 const partsReq = fetch(BASE_URL + 'landing/data/parts.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const pz = { data: null, id: null, hover: null, root: $('#pieza'), chips: $('#piezaChips'), card: $('#pcard'), byId: new Map(), btn: new Map(), applied: '' };
 const loc = (o) => (o ? o[lang] ?? o.es : '');
 function make(tag, cls, text) {
   const n = document.createElement(tag);
@@ -303,89 +366,122 @@ function make(tag, cls, text) {
   if (text != null) n.textContent = text;
   return n;
 }
+const inParts = () => sections[active]?.dataset.chapter === 'explode';
 function initPieces(data) {
   if (!data?.groups?.length || !pz.root) return;
   pz.data = data;
-  for (const g of data.groups) {
-    const li = make('li');
-    const b = make('button', 'pchip');
-    b.type = 'button'; b.dataset.id = g.id; b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => selectPart(pz.id === g.id ? null : g.id));
+  pz.id = data.groups[0].id;
+  data.groups.forEach((g, i) => {
+    const b = make('button', 'mark');
+    b.type = 'button'; b.dataset.id = g.id;
+    b.addEventListener('click', () => selectPart(i));
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hoverPart(g.id); });
     b.addEventListener('pointerleave', () => hoverPart(null));
-    b.addEventListener('keydown', chipKeys);
-    li.append(b); pz.chips.append(li);
-    pz.btn.set(g.id, b); pz.byId.set(g.id, g);
-  }
+    pz.marks.append(b);
+  });
   pz.root.hidden = false;
+  aimAt(pz.id);
   paintPieces();
+  measureParts();
   applySelection();
-}
-function chipKeys(e) {
-  const list = [...pz.btn.values()];
-  const i = list.indexOf(e.currentTarget);
-  const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
-  if (to === undefined) return;
-  e.preventDefault();
-  list[(to + list.length) % list.length].focus();
+  schedule();
+  document.fonts?.ready.then(() => { measureParts(); schedule(); });
 }
 function paintPieces() {
   if (!pz.data) return;
-  pz.chips.setAttribute('aria-label', t('pzList'));
-  pz.card.setAttribute('aria-label', t('pzCard'));
-  for (const [id, b] of pz.btn) { b.textContent = loc(pz.byId.get(id).short); b.setAttribute('aria-pressed', String(pz.id === id)); }
-  const g = pz.id && pz.byId.get(pz.id);
-  pz.card.className = 'pcard' + (g ? '' : ' pcard--empty');
-  pz.card.replaceChildren();
-  if (!g) { pz.card.append(make('p', '', t('pzHint'))); return; }
-  const top = make('div', 'pcard__top');
-  const x = make('button', 'pcard__x');
-  x.type = 'button'; x.setAttribute('aria-label', t('pzClear'));
-  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
-  x.addEventListener('click', () => selectPart(null, true));
-  top.append(make('span', 'pcard__cat', loc(g.cat)), x);
-  const facts = make('dl', 'pcard__facts');
+  const list = pz.data.groups, g = list[pz.i];
+  [...pz.marks.children].forEach((b, i) => {
+    b.setAttribute('aria-label', loc(list[i].short)); b.title = loc(list[i].short);
+    b.setAttribute('aria-current', String(i === pz.i)); b.tabIndex = i === pz.i ? 0 : -1;
+  });
+  // como mucho tres datos en una línea; lo demás, en la ficha
+  const facts = [
+    loc(g.cat),
+    g.dims ? loc(g.dims) : g.qty != null ? fmt(g.qty, 0) + ' ' + t('pzUnits') : null,
+    g.massG != null ? fmt(g.massG, 0) + ' g (' + t('pzEst') + ')' : g.sizes?.join(', '),
+  ].filter(Boolean);
+  const line = make('p', 'pcard__facts');
+  line.append(...facts.map((f) => make('span', '', f)));
+  pz.card.replaceChildren(make('p', 'pcard__n', (pz.i + 1) + ' / ' + list.length), make('h3', 'pcard__name', loc(g.name)), make('p', 'pcard__role', loc(g.role)), line);
+
+  const rows = make('dl', 'ficha__rows');
   const row = (label, value, note) => {
     const d = make('div'), dd = make('dd', '', value);
     if (note) dd.append(' ', make('small', '', '(' + note + ')'));
     d.append(make('dt', '', label), dd);
-    facts.append(d);
+    rows.append(d);
   };
   if (g.material) row(t('pzMaterial'), loc(g.material));
   if (g.dims) row(t('pzDims'), loc(g.dims));
   if (g.massG != null) row(t('pzMass'), fmt(g.massG, 0) + ' g', t('pzMassNote'));
   if (g.qty != null) row(t('pzQty'), fmt(g.qty, 0));
   if (g.sizes?.length) row(t('pzSizes'), g.sizes.join(', '));
-  pz.card.append(top, make('h3', 'pcard__name', loc(g.name)), make('p', 'pcard__role', loc(g.role)), facts);
-  if (g.massG != null) pz.card.append(make('p', 'pcard__src', t('pzSrc')));
+  pz.sheet.replaceChildren(rows);
+  if (g.massG != null) pz.sheet.append(make('p', 'ficha__src', t('pzSrc')));
+  $('#pzFicha').hidden = !rows.children.length;
 }
-function selectPart(id, restoreFocus = false) {
-  const prev = pz.id;
-  pz.id = id && pz.byId.has(id) ? id : null;
+/** La cámara da la vuelta por el camino corto hasta el lado de la pieza. */
+function aimAt(id) {
+  let to = PART_VIEW[id]?.az;
+  if (to === undefined) {
+    const c = twin?.groupCenter(id);
+    to = c && Math.hypot(c[0], c[2]) > 0.08 ? Math.atan2(c[0], c[2]) + 0.55 : 0.7;
+  }
+  pz.az += Math.atan2(Math.sin(to - pz.az), Math.cos(to - pz.az));
+}
+function selectPart(i) {
+  if (!pz.data) return;
+  const n = pz.data.groups.length;
+  pz.i = ((i % n) + n) % n;
+  pz.id = pz.data.groups[pz.i].id;
+  aimAt(pz.id);
   paintPieces();
   applySelection();
-  if (restoreFocus && prev) pz.btn.get(prev)?.focus({ preventScroll: true });
+  measureParts();
+  compute();
+  if (reduced) twin?.snap(); // sin movimiento: la vista salta a la pieza
 }
 function hoverPart(id) {
   if (id === pz.hover) return;
   pz.hover = id;
   twin?.hover(id);
 }
-// La escena y los rótulos solo reflejan la selección mientras el capítulo «Taxonomía» está activo.
+// La escena solo resalta la pieza mientras el capítulo de componentes está en pantalla.
 function applySelection() {
-  const inChapter = sections[active]?.dataset.chapter === 'explode';
-  const on = !!twin && inChapter;
-  pz.root?.classList.toggle('is-away', !inChapter);
+  const on = !!twin && inParts();
   const key = (on ? pz.id ?? '' : '·') + '|' + (twin ? 1 : 0);
   if (key === pz.applied) return;
   pz.applied = key;
-  twin?.select(on ? pz.id : null);
-  for (const [id, tag] of tags) {
-    const dim = on && !!pz.id && pz.id !== id;
-    tag.el.classList.toggle('is-sel', on && pz.id === id);
-    tag.el.classList.toggle('is-dim', dim);
-    tag.line.style.opacity = tag.dot.style.opacity = dim ? '0.25' : '';
-  }
+  twin?.select(on ? pz.id : null, on && !!PART_VIEW[pz.id]?.through);
+}
+
+$('#pzPrev').addEventListener('click', () => selectPart(pz.i - 1));
+$('#pzNext').addEventListener('click', () => selectPart(pz.i + 1));
+$('#pzExplode').addEventListener('click', (e) => {
+  pz.exploded = !pz.exploded;
+  e.currentTarget.setAttribute('aria-pressed', String(pz.exploded));
+  compute();
+  if (reduced) twin?.snap();
+});
+addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (!pz.data || portal.open || !inParts() || e.target.closest?.('input, textarea, select, video, .nav, .dock, [role="slider"]')) return;
+  e.preventDefault();
+  const onMark = e.target.classList?.contains('mark');
+  selectPart(pz.i + (e.key === 'ArrowRight' ? 1 : -1));
+  if (onMark) pz.marks.children[pz.i].focus({ preventScroll: true });
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !portal.open) $('#pzFicha').open = false; });
+{ // deslizar con el dedo: en horizontal cambia de pieza; en vertical la página se desplaza como siempre
+  let from = null;
+  partsSec.addEventListener('pointerdown', (e) => { from = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY]; });
+  partsSec.addEventListener('pointercancel', () => { from = null; });
+  partsSec.addEventListener('pointerup', (e) => {
+    if (!from) return;
+    const dx = e.clientX - from[0], dy = e.clientY - from[1];
+    from = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) selectPart(pz.i + (dx < 0 ? 1 : -1));
+  });
 }
 
 // ───────────── telemetría reproducida ─────────────
@@ -617,16 +713,16 @@ for (const sec of [$('#top'), $('#contacto')]) {
 let dragX = null;
 addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || !twin || portal.open) return;
-  if (e.target.closest('a, button, p, h1, h2, h3, li, dl, aside, article, header, footer, .grip')) return;
+  if (e.target.closest('a, button, summary, p, h1, h2, h3, li, dl, aside, article, header, footer, .grip, .pieza__info, .parts__head')) return;
   dragX = e.clientX; root.style.cursor = 'grabbing'; e.preventDefault();
 });
 addEventListener('pointermove', (e) => { if (dragX !== null) { twin.drag((dragX - e.clientX) * 0.006, true); dragX = e.clientX; } });
 addEventListener('pointerup', () => { if (dragX !== null) { dragX = null; twin.drag(0, false); root.style.cursor = ''; } });
 
-// Elegir una pieza tocando el modelo: solo en el capítulo «Taxonomía» y fuera de textos y botones. El rayo se lanza al soltar
+// Elegir una pieza tocando el modelo: solo en el capítulo de componentes y fuera de textos y botones. El rayo se lanza al soltar
 // (un toque, sin arrastre) y, con el ratón, como máximo cada 90 ms para la vista previa; nunca por cuadro.
-const INERT = 'a, button, p, h1, h2, h3, li, dl, aside, article, header, footer, .grip, .pieza, .flow, .dock';
-const canPick = (e) => !!twin?.canSelect && !!pz.data && !portal.open && sections[active].dataset.chapter === 'explode' && !e.target.closest?.(INERT);
+const INERT = 'a, button, summary, p, h1, h2, h3, li, dl, aside, article, header, footer, .grip, .pieza__info, .parts__head, .flow, .dock';
+const canPick = (e) => !!twin?.canSelect && !!pz.data && !portal.open && inParts() && !e.target.closest?.(INERT);
 const tap = { id: -1, x: 0, y: 0, t: 0 };
 addEventListener('pointerdown', (e) => {
   tap.id = canPick(e) && (e.pointerType !== 'mouse' || e.button === 0) ? e.pointerId : -1;
@@ -637,16 +733,13 @@ addEventListener('pointerup', (e) => {
   tap.id = -1;
   if (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8 || performance.now() - tap.t > 700) return;
   const g = twin.pick(e.clientX, e.clientY);
-  selectPart(g && g !== pz.id ? g : null);
-  if (g && g !== null && e.pointerType !== 'mouse') {
-    const r = pz.card.getBoundingClientRect();
-    if (r.bottom > innerHeight - 12) pz.card.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
-  }
+  const i = g ? pz.data.groups.findIndex((x) => x.id === g) : -1;
+  if (i >= 0 && i !== pz.i) selectPart(i);
 });
 addEventListener('pointercancel', () => { tap.id = -1; });
 let hoverAt = 0;
 addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse' || dragX !== null || e.target.closest?.('.pieza')) return;
+  if (e.pointerType !== 'mouse' || dragX !== null || e.target.closest?.('.pieza__info')) return;
   const now = performance.now();
   if (now - hoverAt < 90) return;
   hoverAt = now;
@@ -654,7 +747,6 @@ addEventListener('pointermove', (e) => {
   hoverPart(id);
   root.style.cursor = id ? 'pointer' : '';
 }, { passive: true });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !portal.open && pz.id) selectPart(null); });
 
 // ───────────── sección Gazebo: vídeo grabado + gemelo que sale de la pantalla (gazebo.js, constantes en gazebo-config.js) ─────────────
 let gazebo = null;
@@ -720,6 +812,7 @@ async function boot3d() {
     });
     if (flight) twin.setFlight(flight.frames);
     gazebo?.attach(twin);
+    aimAt(pz.id);
     compute();
     twin.snap();
     twin.setSegments(segments);

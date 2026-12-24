@@ -109,10 +109,15 @@ const THERMAL_MIX = /* glsl */ `
   if (uSel.x + uSel.y > 0.001) {
     // pieza elegida: celeste de acento con luz de contorno; el resto, casi apagado
     float lumS = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-    float rimS = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.0);
-    vec3 dimmed = mix(gl_FragColor.rgb, vec3(lumS), 0.75) * 0.3 + vec3(0.012, 0.024, 0.038); // sin color: los rojos y azules del modelo no compiten con la pieza
-    dimmed = mix(dimmed, vec3(0.74, 0.76, 0.78), uPaper * 0.8); // sobre papel, lo no elegido se aclara
-    vec3 lit = mix(gl_FragColor.rgb, vec3(0.275, 0.686, 1.0) * (0.34 + 0.95 * lumS), 0.55) + vec3(0.30, 0.70, 1.0) * rimS * 0.6;
+    float facing = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
+    float rimS = pow(1.0 - facing, 2.0);
+    // lo no elegido: gris sin color (los rojos y azules del modelo no compiten); las caras de canto se oscurecen y dibujan el contorno
+    vec3 grayDark = mix(vec3(0.20, 0.22, 0.25), vec3(0.45, 0.48, 0.52), facing) + lumS * 0.4;
+    vec3 grayPaper = mix(vec3(0.17, 0.19, 0.22), vec3(0.47, 0.50, 0.54), facing) + lumS * 0.55;
+    vec3 dimmed = mix(grayDark, grayPaper, uPaper);
+    // sobre papel el celeste se perdía: allí la pieza va en el azul de datos del tema claro
+    vec3 litHue = mix(vec3(0.275, 0.72, 1.0) * (0.8 + 0.6 * lumS), vec3(0.0, 0.42, 0.86) * (0.82 + 0.7 * lumS), uPaper);
+    vec3 lit = mix(gl_FragColor.rgb, litHue, 0.9) + vec3(0.30, 0.70, 1.0) * rimS * 0.35 * (1.0 - uPaper);
     gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, dimmed, uSel.x), lit, uSel.y);
   }`;
 
@@ -168,7 +173,9 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 120);
   const key = new DirectionalLight(0xffffff, 3.0); key.position.set(3, 5, 4);
   const rim = new DirectionalLight(ACCENT, 3.2); rim.position.set(-4, 1.5, -4);
-  scene.add(key, rim, new HemisphereLight(0xcfe3ff, 0x3a4656, 1.5));
+  const hemi = new HemisphereLight(0xcfe3ff, 0x3a4656, 1.5);
+  scene.add(key, rim, hemi);
+  for (const l of [key, rim, hemi]) l.layers.enable(1); // la capa 1 es la pieza que se ve a través (ver renderSegments)
 
   // ---- uniforms compartidos ----
   const clipNormal = new Vector3(0.93, 0.31, 0.2).normalize();
@@ -379,7 +386,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
 
   // ---- selección de piezas ----
   // selId: grupo elegido (resaltado, el resto atenuado); hoverId: vista previa suave al pasar el ratón.
-  let selId = null, hoverId = null;
+  let selId = null, hoverId = null, throughId = null;
   const selAnim = new Map([...groupMats.keys()].map((g) => [g, { x: 0, y: 0 }]));
   function updateSelection(dt) {
     if (!selAnim.size) return;
@@ -391,6 +398,107 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
       if (Math.abs(tx - a.x) < 0.002 && Math.abs(ty - a.y) < 0.002) { if (a.x === tx && a.y === ty) continue; a.x = tx; a.y = ty; } else { a.x += (tx - a.x) * k; a.y += (ty - a.y) * k; }
       for (const m of groupMats.get(g)) m.userData.twinSel.value.set(a.x, a.y);
     }
+  }
+  /** Centro de un grupo de piezas en la escena (con el dron quieto y centrado), o null. */
+  const centerSum = new Vector3(), centerOne = new Vector3();
+  function groupCenter(id) {
+    let n = 0;
+    centerSum.set(0, 0, 0);
+    for (const mesh of pickables) {
+      if (mesh.userData.group !== id) continue;
+      if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+      mesh.updateWorldMatrix(true, false);
+      centerSum.add(mesh.localToWorld(centerOne.copy(mesh.geometry.boundingSphere.center)));
+      n++;
+    }
+    return n ? centerSum.multiplyScalar(1 / n) : null;
+  }
+
+  // ---- encuadre de componentes: el dron llena el hueco que dejan los textos ----
+  let cloud = null;
+  /** Vértices de cada malla, uno por celda de la rejilla: bastan para saber hasta dónde llega el dibujo en pantalla. */
+  function modelCloud() {
+    if (cloud) return cloud;
+    const at = new Vector3();
+    cloud = meshes.map((mesh) => {
+      mesh.updateWorldMatrix(true, false);
+      const pos = mesh.geometry.attributes.position, seen = new Set(), list = [];
+      for (let i = 0; i < pos.count; i++) {
+        at.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+        const key = Math.round(at.x / 0.025) + ',' + Math.round(at.y / 0.025) + ',' + Math.round(at.z / 0.025);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        list.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      }
+      return { mesh, local: Float32Array.from(list) };
+    });
+    return cloud;
+  }
+  /**
+   * Cámara que deja el dron lo más grande posible en un hueco de la pantalla (px del lienzo).
+   * view: { az, el, explode, fov } · box: { width (ancho buscado), left, right, top, bottom, avoid: [[x0, y0, x1, y1]] (textos y flechas) }.
+   * Devuelve { dist, sx, sy } para setState.
+   */
+  function frameBox(view, box) {
+    const clouds = modelCloud();
+    applyExplode(view.explode);
+    for (const p of props) p.pivot.rotation.y = 0; // las hélices quietas en componentes: el encuadre es el que se ve
+    let total = 0;
+    for (const c of clouds) total += c.local.length / 3;
+    const pts = new Float32Array(total * 3), at = new Vector3();
+    let n = 0;
+    for (const c of clouds) {
+      c.mesh.updateWorldMatrix(true, false);
+      for (let i = 0; i < c.local.length; i += 3) {
+        at.set(c.local[i], c.local[i + 1], c.local[i + 2]).applyMatrix4(c.mesh.matrixWorld);
+        pts[n++] = at.x; pts[n++] = at.y; pts[n++] = at.z;
+      }
+    }
+    applyExplode(cur.explode);
+    const sa = Math.sin(view.az), ca = Math.cos(view.az), se = Math.sin(view.el), ce = Math.cos(view.el);
+    const half = MathUtils.degToRad(view.fov / 2), focal = height / 2 / Math.tan(half);
+    const xy = new Float32Array(total * 2);
+    let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    const project = (d) => {
+      x0 = y0 = Infinity; x1 = y1 = -Infinity;
+      for (let i = 0; i < total; i++) {
+        const x = pts[i * 3], y = pts[i * 3 + 1], z = pts[i * 3 + 2];
+        const depth = Math.max(0.05, d - (x * sa * ce + y * se + z * ca * ce));
+        const px = ((x * ca - z * sa) / depth) * focal;
+        const py = -((-x * se * sa + y * ce - z * se * ca) / depth) * focal;
+        xy[i * 2] = px; xy[i * 2 + 1] = py;
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      }
+    };
+    const clear = (cx, cy) => {
+      for (const [ax, ay, bx, by] of box.avoid) {
+        if (bx < cx + x0 || ax > cx + x1 || by < cy + y0 || ay > cy + y1) continue;
+        for (let i = 0; i < total; i++) {
+          const x = cx + xy[i * 2], y = cy + xy[i * 2 + 1];
+          if (x > ax && x < bx && y > ay && y < by) return false;
+        }
+      }
+      return true;
+    };
+    /** Dónde se pone el centro de la cámara para que quepa a la distancia d, o null. */
+    const place = (d) => {
+      project(d);
+      if (x1 - x0 > Math.min(box.width, box.right - box.left) || y1 - y0 > box.bottom - box.top) return null;
+      const cx = (box.left + box.right) / 2 - (x0 + x1) / 2;
+      const min = box.top - y0, max = box.bottom - y1, mid = (min + max) / 2;
+      for (let off = 0; off <= (max - min) / 2 + 6; off += 6) {
+        for (const cy of off ? [mid - off, mid + off] : [mid]) if (cy >= min - 0.5 && cy <= max + 0.5 && clear(cx, cy)) return { d, cx, cy };
+      }
+      return null;
+    };
+    let near = 1.2, far = 60, best = null;
+    for (let i = 0; i < 16; i++) {
+      const d = Math.sqrt(near * far), fit = place(d);
+      if (fit) { best = fit; far = d; } else near = d;
+    }
+    if (!best) return null;
+    const fitDist = 1 / Math.sin(Math.min(half, Math.atan(Math.tan(half) * aspect)));
+    return { dist: best.d / fitDist, sx: best.cx / width - 0.5, sy: best.cy / height - 0.5 };
   }
   // Rayo cámara → modelo, a mano (el paquete de three no trae Raycaster): esfera envolvente y Möller–Trumbore.
   // Solo se llama al hacer clic o, con límite de frecuencia, al pasar el ratón; nunca por cuadro.
@@ -657,6 +765,15 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     trail.material.blending = light ? NormalBlending : AdditiveBlending;
     gzShade = light ? 0.2 : 0.55;
   }
+  /** Piezas que van por dentro (módulo de potencia, placa inferior, tornillería): segunda pasada solo con ellas, sin lo que las tapa. */
+  function drawThrough() {
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    camera.layers.set(1);
+    renderer.render(scene, camera);
+    camera.layers.set(0);
+    renderer.autoClear = true;
+  }
   function renderSegments() {
     const pr = renderer.getPixelRatio(), snap = (x) => Math.round(x * width * pr) / pr; // el corte cae en un píxel entero
     const many = segments.length > 1;
@@ -665,6 +782,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
       if (many) { const a = snap(g.x0), b = snap(g.x1); if (b - a <= 0) continue; renderer.setScissor(a, 0, b - a, height); }
       applyLook(g.look);
       renderer.render(scene, camera);
+      if (throughId && throughId === selId) drawThrough();
     }
     renderer.setScissorTest(false);
   }
@@ -782,7 +900,7 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
 
     const spin = (reducedMotion ? 0 : 1) * (cur.spin * 1.6 + cur.flight * 38 + (thermal ? 9 : 0)) * (1 - smooth(cur.explode * 1.6));
     propAngle += spin * dt;
-    for (const p of props) p.pivot.rotation.y = propAngle * p.dir;
+    for (const p of props) p.pivot.rotation.y = (selId ? 0 : propAngle) * p.dir; // en componentes, quietas
 
     if (thermal) {
       heat.forEach((h, i) => {
@@ -794,8 +912,9 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
 
     // cámara
     const sway = reducedMotion ? 0 : Math.sin(time * 0.22) * cur.sway;
-    const az = cur.az + sway + userAz + pcur.x * 0.16;
-    const el = MathUtils.clamp(cur.el - pcur.y * 0.06, -0.2, 1.45);
+    const lean = selId ? 0.2 : 1; // en componentes el encuadre va ajustado: el puntero apenas inclina
+    const az = cur.az + sway + userAz + pcur.x * 0.16 * lean;
+    const el = MathUtils.clamp(cur.el - pcur.y * 0.06 * lean, -0.2, 1.45);
     const d = cur.dist * fitDistance();
     camera.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
     camTarget.copy(originN).multiplyScalar(cur.aim);
@@ -864,6 +983,8 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
       for (const name in next) if (name in target) target[name] = next[name];
     },
     snap() { Object.assign(cur, target); },
+    frame: frameBox,
+    groupCenter(id) { return groupCenter(id)?.toArray() ?? null; },
     /** Franjas de la pantalla: [{ x0, x1, look }] con look = paper | solid | wire | xray | thermal | app. */
     setSegments(list) { segments = list; },
     /** Tema de la página: cambia colores y mezclas en el siguiente cuadro. */
@@ -878,7 +999,11 @@ export async function createTwin(canvas, { modelUrl, onProgress, onAnchors, grou
     /** Morro del modelo en la escena (vector unitario): lo necesita el mapeo de actitud de la sección Gazebo. */
     noseDir: nose.toArray(),
     /** Resalta un grupo de piezas (id de landing/data/parts.json) y atenúa el resto; null lo quita. */
-    select(id) { selId = id && groupMats.has(id) ? id : null; },
+    select(id, through = false) {
+      selId = id && groupMats.has(id) ? id : null;
+      throughId = through ? selId : null;
+      for (const m of pickables) if (m.userData.group === throughId) m.layers.enable(1); else m.layers.disable(1);
+    },
     /** Vista previa suave de un grupo (ratón encima). */
     hover(id) { hoverId = id && groupMats.has(id) ? id : null; },
     /** Grupo bajo un punto de la pantalla (px de cliente) o null. Cuesta un recorrido de mallas: úsese solo en clic o con límite. */

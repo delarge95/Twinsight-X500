@@ -13,8 +13,10 @@ const SEQ = ['paper', 'xray', 'wire', 'paper', 'xray', 'thermal', 'solid']; // l
 export const AT = { hero: 0, pipeline: 2, explode: 3, xray: 4, thermal: 5, flight: 6 }; // los demás capítulos: macizo
 export const LAST = SEQ.length - 1;
 const MIN = 0.12, MAX = 0.88;
+/** Los componentes siguen el tema: sobre papel en claro, sobre el lienzo oscuro en oscuro. */
+const seqAt = (i) => (i === AT.explode && document.documentElement.dataset.theme !== 'light' ? 'solid' : SEQ[i]);
 /** Aspecto que manda en una posición de la secuencia. */
-export const lookAt = (p) => SEQ[clamp(Math.round(p), 0, SEQ.length - 1)];
+export const lookAt = (p) => seqAt(clamp(Math.round(p), 0, SEQ.length - 1));
 
 export function createSight({ reduced, grips, onSegments }) {
   const root = document.documentElement;
@@ -46,7 +48,7 @@ export function createSight({ reduced, grips, onSegments }) {
       segs = [{ x0: 0, x1: x, look: 'paper' }, { x0: x, x1: 1, look: 'xray' }];
     } else {
       const i = Math.min(LAST, Math.floor(st.p)), x = 1 - (st.p - i);
-      segs = i >= LAST ? [{ x0: 0, x1: 1, look: SEQ[LAST] }] : [{ x0: 0, x1: x, look: SEQ[i] }, { x0: x, x1: 1, look: SEQ[i + 1] }];
+      segs = i >= LAST ? [{ x0: 0, x1: 1, look: SEQ[LAST] }] : [{ x0: 0, x1: x, look: seqAt(i) }, { x0: x, x1: 1, look: seqAt(i + 1) }];
     }
     if (st.over) { // modo elegido en la barra (o la app abriéndose): entra desde la derecha por encima de lo que haya
       segs = segs.map((s) => ({ ...s, x1: Math.min(s.x1, st.y) }));
