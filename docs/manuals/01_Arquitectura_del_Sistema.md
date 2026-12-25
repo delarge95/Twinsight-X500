@@ -1,6 +1,6 @@
 # Arquitectura del Sistema
 
-Este documento describe la arquitectura real del visor documentado para el cierre del trabajo de grado. La fuente canonica de la app es:
+Este documento describe la arquitectura real del visor documentado para el cierre del trabajo de grado. La fuente canónica de la app es:
 
 - `MainScene_Final`
 - `EditorBuildSettings.asset`
@@ -15,10 +15,10 @@ Este documento describe la arquitectura real del visor documentado para el cierr
 - `holybro_selection_hierarchy.json`
 - `VALIDACION_FUNCIONAL_FINA_2026-04-09.md`
 
-## 1. Convenciones canonicas
+## 1. Convenciones canónicas
 
 ### Piezas
-- `28` piezas canonicas de investigacion
+- `28` piezas canónicas de investigación
 - `30` anchors de escena (`28` + `x500v2_fastener_group` + `x500v2_misc_group`)
 - `257` renderers/colliders auditados
 - `257` assets `.asset` generados en `Assets/Core/Data/X500V2Generated`
@@ -40,7 +40,7 @@ Funciones visibles:
 - power/load
 - explode
 - cross-section
-- filtros por categoria
+- filtros por categoría
 - render modes visibles de Studio
 - leyenda thermal
 
@@ -73,13 +73,13 @@ flowchart TD
     R["x500v2_info_panel_bilingual_catalog.json / DronePartData"] --> Q
 ```
 
-### Presentacion
+### Presentación
 - `MainLayout.uxml`
 - USS del sistema de interfaz
 - `UIDetailsSheet`
 - paneles de modos
 
-### Orquestacion
+### Orquestación
 - `UIManager`
 - `UIModeController`
 - `AppStateMachine`
@@ -102,9 +102,9 @@ flowchart TD
 ### Datos
 - `DronePartData`
 - assets generados de piezas
-- grafo termico
-- catalogo canonico JSON
-- catalogos modulares de fasteners (`families`, `instances`, `reconciliation`)
+- grafo térmico
+- catálogo canónico JSON
+- catálogos modulares de fasteners (`families`, `instances`, `reconciliation`)
 
 ## 4. Bootstrap real
 
@@ -125,23 +125,23 @@ El runtime usa dos rutas complementarias:
 
 ## 4.1 Sistema de fasteners
 
-La build actual ya implementa una capa Unity especifica para tornilleria y piezas de fijacion:
+La build actual ya implementa una capa Unity específica para tornillería y piezas de fijación:
 
-- `holybro_fastener_families.json` describe `20` familias modulares con metrica, longitud, receta tecnica y source Holybro.
+- `holybro_fastener_families.json` describe `20` familias modulares con métrica, longitud, receta técnica y source Holybro.
 - `holybro_fastener_instances.json` registra `168` instancias presentes en `MainScene_Final` con pose local e `instanceId` estable.
-- `holybro_fastener_reconciliation.json` documenta aliases, overrides semanticos y discrepancias entre escena y catálogos públicos de runtime.
+- `holybro_fastener_reconciliation.json` documenta aliases, overrides semánticos y discrepancias entre escena y catálogos públicos de runtime.
 - `FastenerRegistry` resuelve metadata sin parsing de nombres en caliente.
 - `FastenerInspectionManager` mantiene proxies ligeros en reposo y solo crea detalle procedural para la instancia seleccionada.
-- `SelectionManager` fuerza la seleccion de fasteners al root de la pieza para mantener hover, selected color e isolate completos por tornillo.
+- `SelectionManager` fuerza la selección de fasteners al root de la pieza para mantener hover, selected color e isolate completos por tornillo.
 - `holybro_selection_hierarchy.json` fija el desglose madre -> subpiezas -> fasteners y se replica en `subComponentNames` de los assets generados para que la UI consuma la misma estructura.
-- `PartVisibilityManager` usa ese mismo `parentCanonicalPartId` para que aislar una pieza madre conserve tambien sus fasteners asociados, mientras que aislar un fastener individual no arrastra geometria ancestro.
-- `OrbitCameraController` calcula foco y distancia a partir de bounds reales de la seleccion para permitir inspeccion cercana de tornilleria y subpiezas pequenas.
+- `PartVisibilityManager` usa ese mismo `parentCanonicalPartId` para que aislar una pieza madre conserve también sus fasteners asociados, mientras que aislar un fastener individual no arrastra geometría ancestro.
+- `OrbitCameraController` calcula foco y distancia a partir de bounds reales de la selección para permitir inspección cercana de tornillería y subpiezas pequenas.
 
 Regla editorial:
-- la geometria de fasteners combina malla original, proxies ligeros y reconstruccion modular aplicada a tornillos;
-- los IDs y recetas quedan estables para actualizar mallas Blender o variantes de detalle sin reescribir la logica runtime.
+- la geometría de fasteners combina malla original, proxies ligeros y reconstrucción modular aplicada a tornillos;
+- los IDs y recetas quedan estables para actualizar mallas Blender o variantes de detalle sin reescribir la lógica runtime.
 
-## 5. Estados de aplicacion
+## 5. Estados de aplicación
 
 `AppStateMachine` define estos estados:
 - `Loading`
@@ -154,7 +154,7 @@ Regla editorial:
 - `Analyze`
 - `Studio`
 
-No todos los estados deben venderse como pantallas visibles independientes; algunos son estados internos de orquestacion.
+No todos los estados deben venderse como pantallas visibles independientes; algunos son estados internos de orquestación.
 
 ## 6. Modos funcionales
 
@@ -166,7 +166,7 @@ No todos los estados deben venderse como pantallas visibles independientes; algu
 ### Implementado pero oculto
 - `MeasurementTool`
 - algunos view modes/shaders
-- partes del sistema termico avanzado
+- partes del sistema térmico avanzado
 
 ### Legacy o no integrado
 - `PartCatalogUI`

@@ -139,13 +139,13 @@
     <button class="portal__close" id="portalClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span>Back</span></button>
   </div>
 
-  <main>
+  <main id="contenido">
     <!-- 00 · HERO -->
     <section class="hero" id="top" data-chapter="hero">
       <h1 class="sr">TwinSight X500</h1>
       <div class="wrap hero__top"><div class="wm" aria-hidden="true"><span class="wm__w wm__w--a duo"><svg class="wm__solid" viewBox="0 0 420 130"><path d="M0 0H96V24H60V130H36V24H0ZM104 0H129L147 92L168 0H196L217 92L235 0H260L232 130H204L182 36L160 130H132ZM272 0H296V130H272ZM316 0H343L396 88V0H420V130H393L340 42V130H316Z"/></svg><svg class="wm__line" viewBox="0 0 420 130"><path d="M0 0H96V24H60V130H36V24H0ZM104 0H129L147 92L168 0H196L217 92L235 0H260L232 130H204L182 36L160 130H132ZM272 0H296V130H272ZM316 0H343L396 88V0H420V130H393L340 42V130H316Z"/></svg></span><span class="wm__w wm__w--b duo"><svg class="wm__solid" viewBox="0 0 485 130"><path d="M98 44V38A38 38 0 0 0 60 0H38A38 38 0 0 0 0 38V39A38 38 0 0 0 38 77H60A14 14 0 0 1 74 91V92A14 14 0 0 1 60 106H38A14 14 0 0 1 24 92V86H0V92A38 38 0 0 0 38 130H60A38 38 0 0 0 98 92V91A38 38 0 0 0 60 53H38A14 14 0 0 1 24 39V38A14 14 0 0 1 38 24H60A14 14 0 0 1 74 38V44ZM115 0H139V130H115ZM259 44V38A38 38 0 0 0 221 0H195A38 38 0 0 0 157 38V92A38 38 0 0 0 195 130H221A38 38 0 0 0 259 92V60H211V83H235V92A14 14 0 0 1 221 106H195A14 14 0 0 1 181 92V38A14 14 0 0 1 195 24H221A14 14 0 0 1 235 38V44ZM277 0H301V53H353V0H377V130H353V77H301V130H277ZM389 0H485V24H449V130H425V24H389Z"/></svg><svg class="wm__line" viewBox="0 0 485 130"><path d="M98 44V38A38 38 0 0 0 60 0H38A38 38 0 0 0 0 38V39A38 38 0 0 0 38 77H60A14 14 0 0 1 74 91V92A14 14 0 0 1 60 106H38A14 14 0 0 1 24 92V86H0V92A38 38 0 0 0 38 130H60A38 38 0 0 0 98 92V91A38 38 0 0 0 60 53H38A14 14 0 0 1 24 39V38A14 14 0 0 1 38 24H60A14 14 0 0 1 74 38V44ZM115 0H139V130H115ZM259 44V38A38 38 0 0 0 221 0H195A38 38 0 0 0 157 38V92A38 38 0 0 0 195 130H221A38 38 0 0 0 259 92V60H211V83H235V92A14 14 0 0 1 221 106H195A14 14 0 0 1 181 92V38A14 14 0 0 1 195 24H221A14 14 0 0 1 235 38V44ZM277 0H301V53H353V0H377V130H353V77H301V130H277ZM389 0H485V24H449V130H425V24H389Z"/></svg></span></div></div>
       <p class="sides" data-reveal><span>Holybro X500 V2</span><span>Digital twin</span></p>
-      <b class="load" id="introPct" aria-hidden="true">000</b>
+      
       <div class="grip" role="slider" tabindex="0" aria-label="Compare the drone and its twin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
       <div class="wrap hero__end">
         <div class="hero__say">
@@ -155,7 +155,7 @@
         <div class="hero__cta" data-reveal>
           <button class="btn btn--primary btn--lg" type="button" data-open="app"><span>Open TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
           <p class="hero__alt">
-            <button class="duo" type="button" data-open="legacy">Legacy version</button>
+            <button class="duo" type="button" data-open="legacy">Previous version (Unity)</button>
             <a data-link="desktop" href="#apps"><span class="duo" data-i18n="ctaDesktop">Download for desktop</span></a>
           </p>
         </div>
@@ -183,7 +183,7 @@
         <div class="wrap parts__head">
           <div>
             <h2 class="parts__title"><span>Every part</span> <span>knows what it is.</span></h2>
-            <p class="parts__lead">Touch a part: the app recognises it, highlights it and opens its technical sheet.</p>
+            <p class="parts__lead">Touch a part: the app recognizes it, highlights it and opens its technical sheet.</p>
           </div>
           <div class="parts__meta">
             <p class="parts__count"><span><b>28</b> <span>canonical parts</span></span> <span><b>93</b> <span>technical sheets</span></span></p>
@@ -220,7 +220,7 @@
       <div class="wrap">
         <div class="chapter__text">
           <h2 class="title"><span class="ln"><span>Estimated heat,</span></span><span class="ln"><span>grounded in physics.</span></span></h2>
-          <p class="body" data-reveal>Motors and battery heat up with load, and the heat passes to neighbouring parts.</p>
+          <p class="body" data-reveal>Motors and battery heat up with load, and the heat passes to neighboring parts.</p>
           <div class="legend" data-reveal>
             <span>Cold</span><i class="thermal-legend"></i><span>Hot</span>
           </div>
@@ -236,8 +236,8 @@
           <h2 class="title"><span class="ln"><span>Real data,</span></span><span class="ln"><span>honestly labelled.</span></span></h2>
           <p class="body" data-reveal>PX4 telemetry. Every reading says whether it is measured, estimated or simulated.</p>
           <ul class="modes" data-reveal>
-            <li><i class="dot dot--ok"></i><b>Digital shadow</b><span>A real PX4 flight, replayed on a loop.</span></li>
-            <li><i class="dot dot--sim"></i><b>SITL digital twin</b><span>PX4 and Gazebo, flown from the browser.</span></li>
+            <li><i class="dot dot--ok"></i><b>Digital shadow</b><span>A real PX4 flight, replayed on a loop. Data flows one way, from the flight to the screen.</span></li>
+            <li><i class="dot dot--sim"></i><b>SITL digital twin</b><span>PX4 and Gazebo, flown from the browser. The autopilot runs simulated on a computer.</span></li>
           </ul>
         </div>
 
@@ -328,7 +328,7 @@
       </div>
     </section>
 
-    <!-- 07 · GAZEBO: el vídeo grabado es una ventana plana dentro de la escena 3D; el gemelo vuela delante con la telemetría
+    <!-- 07 · GAZEBO: el video grabado es una ventana plana dentro de la escena 3D; el gemelo vuela delante con la telemetría
          (landing/js/gazebo.js; constantes en gazebo-config.js). El <video> es la fuente de la textura: con 3D queda invisible
          sobre el recuadro donde se dibuja el plano; sin 3D se ve tal cual. -->
     <section class="block gz" id="gazebo" data-chapter="gazebo" aria-labelledby="gzTitle">
@@ -347,7 +347,7 @@
             <span class="badge"><i class="dot dot--sim"></i><span>SITL digital twin · recorded session</span></span>
             <span class="tip">
               <button class="tip__btn" type="button" aria-expanded="false" aria-describedby="gzInfo" aria-label="More information">i</button>
-              <span class="tip__txt" id="gzInfo" role="tooltip">Gazebo video and PX4 SITL telemetry recorded together, with the still moments removed. The drone is simulated. Stylised interface; the video is a real Gazebo recording.</span>
+              <span class="tip__txt" id="gzInfo" role="tooltip">Gazebo video and PX4 SITL telemetry recorded together, with the still moments removed. The drone is simulated. Stylized interface; the video is a real Gazebo recording.</span>
             </span>
           </figcaption>
           <p class="sr" id="gzAlt">A simulated X500 takes off, flies toward the camera, brakes, briefly loses a motor and lands. The 3D twin repeats every move in front of the video.</p>
@@ -359,10 +359,10 @@
     <section class="block block--solid" id="apps" data-chapter="apps">
       <div class="wrap">
         <header class="block__head">
-          <h2 class="title"><span class="ln"><span>Two clients,</span></span><span class="ln"><span>one system.</span></span></h2>
+          <h2 class="title"><span class="ln"><span>Two versions,</span></span><span class="ln"><span>one set of data.</span></span></h2>
         </header>
 
-        <!-- vídeo de presentación: landing/js/video.js elige idioma y tamaño, y lo descarga solo al acercarse -->
+        <!-- video de presentación: landing/js/video.js elige idioma y tamaño, y lo descarga solo al acercarse -->
         <video class="demo" id="demoVideo" controls muted playsinline preload="none" poster="../media/video/twinsight-poster.webp" width="1920" height="1080" aria-label="TwinSight demo video (Spanish voice, English captions)">
           <source src="../media/video/twinsight-en-720.mp4" type="video/mp4">
           <track kind="captions" srclang="es" label="Español" src="../media/video/twinsight.es.vtt">
@@ -379,7 +379,7 @@
             <p class="app__lead">In any browser, nothing to install.</p>
             <div class="app__cta">
               <button class="btn btn--primary" type="button" data-open="app"><span>Open TwinSight</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
-              <button class="btn btn--text" type="button" data-open="legacy">Legacy version · Unity WebGL</button>
+              <button class="btn btn--text" type="button" data-open="legacy">Previous version · Unity WebGL</button>
             </div>
           </article>
 
@@ -406,7 +406,7 @@
         </header>
         <div class="evidence">
           <article class="tile tile--big" data-reveal>
-            <b class="num" data-num="91.88" data-dec="2" data-count>91.88</b>
+            <b class="num" data-num="91.88" data-dec="2">91.88</b>
             <h3>SUS · usability out of 100</h3>
             <div class="ruler" aria-hidden="true"><i style="--v:91.88%"></i><span>0</span><span>50</span><span>100</span></div>
           </article>
@@ -414,18 +414,11 @@
             <h3>Workload · NASA-TLX</h3>
             <div class="vs">
               <div class="vs__row vs__row--win"><span>3D viewer</span><i style="--w:43.7%"></i><b data-num="8.69" data-dec="2">8.69</b></div>
-              <div class="vs__row"><span>2D reference</span><i style="--w:100%"></i><b data-num="19.89" data-dec="2">19.89</b></div>
+              <div class="vs__row"><span>2D manual</span><i style="--w:100%"></i><b data-num="19.89" data-dec="2">19.89</b></div>
             </div>
           </article>
           <article class="tile" data-reveal>
-            <h3>Time · tasks T1–T3</h3>
-            <div class="vs">
-              <div class="vs__row vs__row--win"><span>3D viewer</span><i style="--w:38.1%"></i><b><span data-num="20.58" data-dec="2">20.58</span> s</b></div>
-              <div class="vs__row"><span>2D reference</span><i style="--w:100%"></i><b>54 s</b></div>
-            </div>
-          </article>
-          <article class="tile" data-reveal>
-            <b class="num"><span data-num="59.8" data-dec="1" data-count>59.8</span><small>FPS</small></b>
+            <b class="num"><span data-num="59.8" data-dec="1">59.8</span><small>FPS</small></b>
             <h3>Desktop · Chrome</h3>
           </article>
           <article class="tile tile--merit" data-reveal>
@@ -445,7 +438,7 @@
         </header>
         <div class="bento">
           <article class="cell cell--wide" data-reveal>
-            <p class="cell__nums"><b>+<span data-num="1800">1,800</span></b><span>Vitest</span><b>+200</b><span>pytest</span></p>
+            <p class="cell__nums"><b>+<span data-num="1800">1,800</span></b><span>Vitest</span><b>180</b><span>pytest</span></p>
             <h3>Tests on every push</h3>
           </article>
           <article class="cell" data-reveal>
@@ -487,13 +480,12 @@
           <h2 class="title"><span class="ln"><span>Everything is</span></span><span class="ln"><span>written down.</span></span></h2>
         </header>
         <div class="docs" data-reveal>
-          <a href="../docs.html?doc=manual_usuario&amp;lang=en"><span>User manual</span></a>
-          <a href="../docs.html?doc=manual_tecnico&amp;lang=en"><span>Technical manual</span></a>
-          <a class="docs__pdf" href="../manuals/informe_final.pdf" target="_blank" rel="noopener"><span>Final thesis report (Spanish)</span></a>
+          <a href="../docs.html?doc=manual_usuario&amp;lang=en"><span>User manual (Spanish)</span></a>
+          <a href="../docs.html?doc=manual_tecnico&amp;lang=en"><span>Technical manual (Spanish)</span></a>
           <a class="docs__pdf" href="https://github.com/delarge95/Twinsight-X500" target="_blank" rel="noopener"><span>GitHub repository</span></a>
         </div>
         <details class="more" data-reveal>
-          <summary><span>12 more documents</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <summary><span>12 more documents (Spanish)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
           <div class="docs docs--more">
           <a href="../docs.html?doc=01_Arquitectura_del_Sistema&amp;lang=en"><span>System architecture</span></a>
           <a href="../docs.html?doc=02_Referencia_Tecnica_Modulos&amp;lang=en"><span>Technical module reference</span></a>
@@ -533,8 +525,8 @@
             <li><a href="https://www.linkedin.com/in/alexander-woodcock-0132382a6/" target="_blank" rel="noopener me">LinkedIn <span>↗</span></a></li>
             <li><a href="https://github.com/delarge95" target="_blank" rel="noopener me">GitHub <span>↗</span></a></li>
             <li><a href="https://www.artstation.com/alexanderwoodcocksalomon3" target="_blank" rel="noopener me">ArtStation <span>↗</span></a></li>
-            <li><a href="https://alexwoodcock.me/" target="_blank" rel="noopener me"><span>Portfolio</span> <span>↗</span></a></li>
-            <li><a href="https://services.alexwoodcock.me/cotizador/" target="_blank" rel="noopener"><span>Quote tool</span> <span>↗</span></a></li>
+            <li><a href="https://alexwoodcock.me/en/" target="_blank" rel="noopener me"><span>Portfolio</span> <span>↗</span></a></li>
+            <li><a href="https://services.alexwoodcock.me/cotizador/en/" target="_blank" rel="noopener"><span>Cost estimator</span> <span>↗</span></a></li>
             <li><a href="mailto:3d@alexwoodcock.me">3d@alexwoodcock.me</a></li>
           </ul>
         </div>
@@ -546,7 +538,7 @@
     <div class="wrap">
       <p>© 2026 TwinSight X500 · UNAD</p>
       <p class="foot__legal">Model derived from Holybro’s public CAD; this project is not affiliated with Holybro. Telemetry from a public PX4 Flight Review log.</p>
-      <p><a href="versiones.html">Versions</a> · <a href="../index-v1.html">Previous landing</a></p>
+      <p><a href="versiones.html">Versions</a></p>
     </div>
   </footer>
 

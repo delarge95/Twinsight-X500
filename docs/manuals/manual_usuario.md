@@ -1,7 +1,9 @@
 # Manual de Usuario — TwinSight X500
 
+> **Este manual es de la versión anterior, hecha en Unity WebGL.** La app web actual tiene otra interfaz, con los mismos datos y piezas. Las instrucciones de uso de la app web están en su propio tutorial.
+
 ## Introducción
-Este manual documenta el uso de la build final de TwinSight X500, el visor WebGL desarrollado para la visualización técnica del dron Holybro X500~V2. Su propósito es orientar al usuario en el recorrido real de la aplicación, explicar qué información puede consultar, cómo interpretar las herramientas visibles y qué límites deben tenerse en cuenta durante la evaluación del sistema.
+Este manual documenta el uso de la build final de TwinSight X500, el visor WebGL desarrollado para la visualización técnica del dron Holybro X500 V2. Su propósito es orientar al usuario en el recorrido real de la aplicación, explicar qué información puede consultar, cómo interpretar las herramientas visibles y qué límites deben tenerse en cuenta durante la evaluación del sistema.
 
 El documento se concentra únicamente en el flujo verificable de la versión final. Por esa razón no presenta como funciones de usuario herramientas ocultas, experimentales o legadas que todavía existan en código, pero que no formen parte de la interfaz final.
 
@@ -23,7 +25,7 @@ Este manual está orientado a:
     * usuarios que necesiten comprender la estructura y comportamiento general del dron sin abrir un entorno CAD o un motor 3D.
 
 ## Contexto general de la aplicación
-La aplicación no es un catálogo genérico de múltiples productos. La versión final está centrada en un único caso de estudio: el dron Holybro X500~V2. El modelo se organiza como una escena interactiva en la que el usuario puede alternar entre lectura descriptiva, análisis estructural y visualización técnica del estado del sistema.
+La aplicación no es un catálogo genérico de múltiples productos. La versión final está centrada en un único caso de estudio: el dron Holybro X500 V2. El modelo se organiza como una escena interactiva en la que el usuario puede alternar entre lectura descriptiva, análisis estructural y visualización técnica del estado del sistema.
 
 El flujo principal del visor es:
 
@@ -35,7 +37,7 @@ Este flujo resume la estructura real de la interfaz. El botón `HOME` regresa al
 
 ### Requisitos mínimos
 
-    * navegador moderno con soporte WebGL~2.0;
+    * navegador moderno con soporte WebGL 2.0;
     * conexión estable para la carga inicial del contenido;
     * mouse o pantalla táctil para navegación 3D;
     * resolución suficiente para leer la interfaz flotante y la leyenda térmica.
@@ -50,71 +52,49 @@ Este flujo resume la estructura real de la interfaz. El botón `HOME` regresa al
 En la versión final, la pantalla Hero también ofrece acceso al repositorio fuente y al tutorial o ayuda inicial. El botón de tutorial activa la guía de onboarding del visor.
 
 ### Onboarding inicial y ayuda contextual
-La primera vez que el usuario entra al visor, la aplicacion puede mostrar un onboarding guiado. Esta ayuda no es un video externo: es una secuencia de tarjetas animadas dentro de la propia interfaz que explica los controles reales del producto.
+La primera vez que el usuario entra al visor, la aplicación puede mostrar un onboarding guiado. Esta ayuda no es un video externo: es una secuencia de tarjetas animadas dentro de la propia interfaz que explica los controles reales del producto.
 
 El onboarding actual resume:
 
-    * navegacion de camara en desktop y mobile;
-    * seleccion y deseleccion por niveles;
+    * navegación de cámara en desktop y mobile;
+    * selección y deselección por niveles;
     * apertura de `Part Info`;
     * herramientas de `Inspect`, `Analyze` y `Studio`;
     * comportamiento de sliders, filtros y modos visuales.
 
-El usuario puede volver a abrir esta ayuda desde el boton `HELP` del Hero cuando necesite recordar el flujo de uso.
+El usuario puede volver a abrir esta ayuda desde el botón `HELP` del Hero cuando necesite recordar el flujo de uso.
 
 ## Estructura general de la interfaz
 
-\begin{table}[htbp!]
-\centering
-\caption{Zonas principales de la interfaz final}
-\begin{tabular}{p{4.2cm}p{9.5cm}}
+**Zonas principales de la interfaz final**
 
-**Zona** | **Función** 
 
-Hero | Pantalla de entrada, contexto del proyecto y accesos iniciales 
-
-Viewport 3D | Visualización principal del dron y de las herramientas de análisis 
-
-Barra superior | Botones `HOME`, `RESET VIEW` y contexto de selección 
-
-Barra inferior | Accesos a modos principales y acciones contextuales 
-
-Info bar / peek bar | Indicador resumido de la pieza seleccionada cuando la ficha está cerrada 
-
-Bottom sheet | Ficha técnica detallada de la selección actual 
-
-Paneles flotantes | Subpaneles de corte, filtros, visualización y entorno 
-
-Leyenda térmica | Referencia visual del rango de temperatura en el modo `Thermal` 
-
-\end{tabular}
-\end{table}
+| Zona | Función |
+| --- | --- |
+| Hero | Pantalla de entrada, contexto del proyecto y accesos iniciales |
+| Viewport 3D | Visualización principal del dron y de las herramientas de análisis |
+| Barra superior | Botones `HOME`, `RESET VIEW` y contexto de selección |
+| Barra inferior | Accesos a modos principales y acciones contextuales |
+| Info bar / peek bar | Indicador resumido de la pieza seleccionada cuando la ficha está cerrada |
+| Bottom sheet | Ficha técnica detallada de la selección actual |
+| Paneles flotantes | Subpaneles de corte, filtros, visualización y entorno |
+| Leyenda térmica | Referencia visual del rango de temperatura en el modo `Thermal` |
 
 Cuando no hay una pieza seleccionada, la interfaz mantiene el enfoque en el modelo general. Cuando sí existe una selección, el sistema muestra una etiqueta contextual superior, una etiqueta inferior de selección y una barra de previsualización que permite abrir la ficha completa.
 
 ## Controles de cámara y navegación
 
-\begin{table}[htbp!]
-\centering
-\caption{Controles verificados en la build final}
-\begin{tabular}{p{4.2cm}p{5.1cm}p{4.1cm}}
+**Controles verificados en la build final**
 
-**Acción** | **Mouse** | **Táctil** 
 
-Orbitar | clic derecho + arrastrar | un dedo + arrastrar 
-
-Pan | clic central + arrastrar | dos dedos + arrastrar 
-
-Zoom | rueda del mouse | gesto de pinza 
-
-Cerrar ficha o subpanel | tecla `Esc` o botón de cierre | deslizar hacia abajo sobre la ficha o usar el botón de cierre 
-
-Restablecer vista | botón `RESET VIEW` | botón `RESET VIEW` 
-
-Regresar al Hero | botón `HOME` o botón Atrás por capas | botón `HOME` o botón Atrás por capas 
-
-\end{tabular}
-\end{table}
+| Acción | Mouse | Táctil |
+| --- | --- | --- |
+| Orbitar | clic derecho + arrastrar | un dedo + arrastrar |
+| Pan | clic central + arrastrar | dos dedos + arrastrar |
+| Zoom | rueda del mouse | gesto de pinza |
+| Cerrar ficha o subpanel | tecla `Esc` o botón de cierre | deslizar hacia abajo sobre la ficha o usar el botón de cierre |
+| Restablecer vista | botón `RESET VIEW` | botón `RESET VIEW` |
+| Regresar al Hero | botón `HOME` o botón Atrás por capas | botón `HOME` o botón Atrás por capas |
 
 La tecla `Esc` sigue una prioridad interna importante:
 
@@ -135,21 +115,21 @@ El botón Atrás del navegador se maneja por capas: primero cierra tutorial, fic
     * La interfaz actualiza el contexto superior y la etiqueta inferior con el nombre de la pieza.
     * Si la ficha está cerrada, aparece una barra de previsualización que permite abrir la información completa.
 
-### Jerarquia de seleccion
-La seleccion no siempre termina en el primer clic. La build final maneja una jerarquia de lectura:
+### Jerarquía de selección
+La selección no siempre termina en el primer clic. La build final maneja una jerarquía de lectura:
 
-    * **Pieza madre:** el primer clic sobre una zona visible puede seleccionar el conjunto principal al que pertenece esa geometria.
-    * **Subpieza:** si el usuario vuelve a hacer clic sobre un elemento interno de ese conjunto, la seleccion puede descender a un nivel mas especifico.
-    * **Grupo de hotspot:** si la seleccion nace desde un pin, la lectura puede representar un sistema o grupo funcional en lugar de una sola pieza.
+    * **Pieza madre:** el primer clic sobre una zona visible puede seleccionar el conjunto principal al que pertenece esa geometría.
+    * **Subpieza:** si el usuario vuelve a hacer clic sobre un elemento interno de ese conjunto, la selección puede descender a un nivel más específico.
+    * **Grupo de hotspot:** si la selección nace desde un pin, la lectura puede representar un sistema o grupo funcional en lugar de una sola pieza.
 
-Para retroceder dentro de esa jerarquia, el usuario puede hacer clic sobre el fondo o usar doble clic sobre el fondo cuando existe aislamiento activo.
+Para retroceder dentro de esa jerarquía, el usuario puede hacer clic sobre el fondo o usar doble clic sobre el fondo cuando existe aislamiento activo.
 
 ### Apertura de la ficha técnica
 La información detallada se presenta en una ficha inferior o *bottom sheet*. Esta es la superficie oficial de consulta de la build final y reemplaza cualquier referencia previa a paneles laterales no presentes en la interfaz visible.
 
 La ficha puede abrirse de tres maneras:
 
-    * mediante la pestaña o boton contextual de informacion que aparece cuando ya existe una seleccion;
+    * mediante la pestaña o botón contextual de información que aparece cuando ya existe una selección;
     * desde la barra de previsualización inferior;
     * mediante un gesto ascendente sobre el área de acciones cuando ya existe una selección.
 
@@ -177,56 +157,41 @@ Cuando la selección proviene de un hotspot de grupo, la ficha puede resumir un 
     * la categoría puede mostrarse como grupo de sistema;
     * la descripción puede incluir una lista resumida de componentes asociados.
 
-Este comportamiento es importante porque los hotspots no funcionan solo como marcadores visuales. Tambien permiten entrar a una lectura agrupada del sistema y luego abrir la misma ficha inferior usada por las piezas y subpiezas.
+Este comportamiento es importante porque los hotspots no funcionan solo como marcadores visuales. También permiten entrar a una lectura agrupada del sistema y luego abrir la misma ficha inferior usada por las piezas y subpiezas.
 
 ### Interacciones avanzadas de selección
 Además del clic simple, la build final conserva dos interacciones útiles:
 
-    * **Segundo clic sobre una geometria interna:** permite pasar de pieza madre a subpieza cuando existe ese nivel.
+    * **Segundo clic sobre una geometría interna:** permite pasar de pieza madre a subpieza cuando existe ese nivel.
     * **Doble clic o doble toque sobre una pieza, subpieza, fastener u hotspot:** aísla o desaísla el nivel actual sin abrir automáticamente la ficha.
     * **Doble clic sobre el fondo:** retrocede un nivel de aislamiento o limpia el aislamiento actual.
 
-Cuando la seleccion activa es un fastener, ese doble clic se interpreta sobre la instancia completa del fastener y no sobre una submalla parcial. De esta manera el aislamiento conserva visible el tornillo o elemento de union completo.
+Cuando la selección activa es un fastener, ese doble clic se interpreta sobre la instancia completa del fastener y no sobre una submalla parcial. De esta manera el aislamiento conserva visible el tornillo o elemento de unión completo.
 
 ## Modos principales de trabajo
 La barra inferior organiza la experiencia en tres modos visibles: `Inspect`, `Analyze` y `Studio`. Cada modo cambia la lectura del modelo, pero el usuario puede seguir seleccionando piezas y abriendo la ficha técnica.
 
-\begin{table}[htbp!]
-\centering
-\caption{Resumen funcional de los modos visibles}
-\begin{tabular}{p{3.2cm}p{10.6cm}}
+**Resumen funcional de los modos visibles**
 
-**Modo** | **Propósito principal** 
 
-`Inspect` | Lectura puntual del ensamblaje, hotspots, aislamiento y estado operativo del dron 
-
-`Analyze` | Exploración estructural mediante corte, explosión y filtros por categoría 
-
-`Studio` | Ajuste de visualización, presets de entorno, control de iluminación y vista térmica 
-
-\end{tabular}
-\end{table}
+| Modo | Propósito principal |
+| --- | --- |
+| `Inspect` | Lectura puntual del ensamblaje, hotspots, aislamiento y estado operativo del dron |
+| `Analyze` | Exploración estructural mediante corte, explosión y filtros por categoría |
+| `Studio` | Ajuste de visualización, presets de entorno, control de iluminación y vista térmica |
 
 ## Modo Inspect
 El modo `Inspect` reúne herramientas de lectura puntual sobre el modelo.
 
-\begin{table}[htbp!]
-\centering
-\caption{Herramientas visibles de Inspect}
-\begin{tabular}{p{3cm}p{10.8cm}}
+**Herramientas visibles de Inspect**
 
-**Herramienta** | **Comportamiento** 
 
-Pins | Activa o desactiva los hotspots visibles sobre el dron. Inicia activa por defecto al entrar por primera vez al visor. 
-
-Isolate | Aísla la selección actual del resto del ensamblaje. Si existe una subselección, permite aislar niveles más específicos. 
-
-Power | Enciende o apaga el estado operativo simulado del dron. 
-
-Load | Ajusta el nivel de carga del sistema mientras el dron está encendido. 
-
-\end{tabular}
-\end{table}
+| Herramienta | Comportamiento |
+| --- | --- |
+| Pins | Activa o desactiva los hotspots visibles sobre el dron. Inicia activa por defecto al entrar por primera vez al visor. |
+| Isolate | Aísla la selección actual del resto del ensamblaje. Si existe una subselección, permite aislar niveles más específicos. |
+| Power | Enciende o apaga el estado operativo simulado del dron. |
+| Load | Ajusta el nivel de carga del sistema mientras el dron está encendido. |
 
 ### Hotspots
 Los hotspots sirven como ayudas visuales para ubicar rápidamente zonas relevantes del sistema. El botón `Pins` conmuta su visibilidad. Si el usuario prefiere una lectura limpia del modelo, puede desactivarlos temporalmente sin perder la posibilidad de seleccionar piezas manualmente.
@@ -236,18 +201,18 @@ El botón `Isolate` oculta temporalmente el resto del modelo y conserva visible 
 
 El comportamiento exacto depende del nivel activo:
 
-    * si la seleccion actual es una pieza madre, se aísla ese conjunto;
-    * si la seleccion actual es una subpieza, el aislamiento se aplica a ese nivel mas fino;
-    * si la seleccion actual proviene de un hotspot, el aislamiento puede operar sobre el grupo funcional asociado;
-    * si la seleccion actual es un fastener, el aislamiento conserva visible la instancia completa de esa fijacion; es decir, el tornillo o elemento de union completo y no solo una submalla o fragmento de su geometria.
+    * si la selección actual es una pieza madre, se aísla ese conjunto;
+    * si la selección actual es una subpieza, el aislamiento se aplica a ese nivel más fino;
+    * si la selección actual proviene de un hotspot, el aislamiento puede operar sobre el grupo funcional asociado;
+    * si la selección actual es un fastener, el aislamiento conserva visible la instancia completa de esa fijación; es decir, el tornillo o elemento de unión completo y no solo una submalla o fragmento de su geometría.
 
-Si la seleccion activa es un fastener, el aislamiento se aplica sobre la pieza completa de fijacion. El sistema mantiene visible el tornillo, tuerca, standoff o grommet completo aunque la seleccion se haya originado sobre una subparte de su geometria temporal.
+Si la selección activa es un fastener, el aislamiento se aplica sobre la pieza completa de fijación. El sistema mantiene visible el tornillo, tuerca, standoff o grommet completo aunque la selección se haya originado sobre una subparte de su geometría temporal.
 
-Ademas, cuando ese fastener queda aislado, la app fuerza su reemplazo por el detalle modular temporal aunque la seleccion se limpie despues. De esta forma el aislamiento conserva una lectura detallada y no vuelve al proxy ligero mientras el isolate siga activo.
+Además, cuando ese fastener queda aislado, la app fuerza su reemplazo por el detalle modular temporal aunque la selección se limpie después. De esta forma el aislamiento conserva una lectura detallada y no vuelve al proxy ligero mientras el isolate siga activo.
 
-Si la seleccion activa es una pieza madre, el aislamiento conserva tambien los fasteners asociados que quedaron reconciliados para ese ensamblaje dentro de la configuracion actual de la app.
+Si la selección activa es una pieza madre, el aislamiento conserva también los fasteners asociados que quedaron reconciliados para ese ensamblaje dentro de la configuración actual de la app.
 
-En ese caso, los fasteners asociados a la pieza madre aislada tambien pueden pasar a su representacion modular temporal. El resto de la tornilleria del dron permanece en proxy para no expandir innecesariamente el costo visual.
+En ese caso, los fasteners asociados a la pieza madre aislada también pueden pasar a su representación modular temporal. El resto de la tornillería del dron permanece en proxy para no expandir innecesariamente el costo visual.
 
 El aislamiento puede revertirse de dos maneras:
 
@@ -280,19 +245,19 @@ El deslizador de carga representa la intensidad operativa del sistema. Su valor 
 En otras palabras, el usuario puede usar `Power` y `Load` como controles de contexto para estudiar cómo cambia la visualización del sistema bajo distintos niveles de exigencia.
 
 ### Enfoque y zoom sobre piezas pequenas
-Cuando el usuario selecciona o aisla una pieza, la camara ajusta su enfoque con base en el tamano real de la seleccion. Esto mejora especialmente la inspeccion de fasteners y subpiezas pequenas, ya que el zoom ya no queda limitado a una distancia fija demasiado grande.
+Cuando el usuario selecciona o aisla una pieza, la cámara ajusta su enfoque con base en el tamano real de la selección. Esto mejora especialmente la inspección de fasteners y subpiezas pequenas, ya que el zoom ya no queda limitado a una distancia fija demasiado grande.
 
-La sensibilidad del zoom tambien cambia segun la seleccion activa. El dron completo, una pieza madre y una tuerca pequena no comparten la misma ventana de acercamiento ni el mismo paso de zoom.
+La sensibilidad del zoom también cambia según la selección activa. El dron completo, una pieza madre y una tuerca pequena no comparten la misma ventana de acercamiento ni el mismo paso de zoom.
 
-Esta adaptacion no depende del aislamiento. Si una pieza esta seleccionada dentro del dron completo, esa seleccion sigue definiendo el rango practico de acercamiento para permitir una inspeccion mas fina sin ocultar el resto del ensamblaje.
+Esta adaptación no depende del aislamiento. Si una pieza esta seleccionada dentro del dron completo, esa selección sigue definiendo el rango practico de acercamiento para permitir una inspección más fina sin ocultar el resto del ensamblaje.
 
-El paneo y la orbita tambien reducen su sensibilidad cuando la escala observada es pequena. Esto evita que un fastener aislado o una subpieza diminuta se pierda con un gesto corto de navegacion.
+El paneo y la orbita también reducen su sensibilidad cuando la escala observada es pequena. Esto evita que un fastener aislado o una subpieza diminuta se pierda con un gesto corto de navegación.
 
-En esta iteracion, el paneo se amortigua mas que la orbita cuando la pieza observada es muy pequena. La intencion es conservar precision de centrado sin volver lenta la lectura angular del fastener.
+En esta iteración, el paneo se amortigua más que la orbita cuando la pieza observada es muy pequena. La intención es conservar precisión de centrado sin volver lenta la lectura angular del fastener.
 
-Si el usuario deja de seleccionar una pieza, la app vuelve a tomar como referencia el contexto general del modelo para el rango de zoom. Con esto se evita que la camara quede atrapada en un limite de alejamiento heredado desde una inspeccion anterior.
+Si el usuario deja de seleccionar una pieza, la app vuelve a tomar como referencia el contexto general del modelo para el rango de zoom. Con esto se evita que la cámara quede atrapada en un limite de alejamiento heredado desde una inspección anterior.
 
-El paneo fino sobre piezas muy pequenas fue reducido de nuevo en la iteracion final para privilegiar control de centrado por encima de velocidad de desplazamiento.
+El paneo fino sobre piezas muy pequenas fue reducido de nuevo en la iteración final para privilegiar control de centrado por encima de velocidad de desplazamiento.
 
 ## Modo Analyze
 El modo `Analyze` agrupa herramientas de lectura estructural. Su navegación usa dos niveles:
@@ -334,27 +299,17 @@ El sistema recuerda el último valor distinto de cero. Esto significa que, si el
 ### Filter: filtros por categoría
 La herramienta `Filter` controla la visibilidad por familias funcionales del dron.
 
-\begin{table}[htbp!]
-\centering
-\caption{Categorías visibles en la build final}
-\begin{tabular}{p{5cm}p{7cm}}
+**Categorías visibles en la build final**
 
-**Etiqueta funcional** | **Categoría interna** 
 
-Airframe | `SkeletonAirframe` 
-
-Propulsion | `PropulsionSystem` 
-
-Avionics | `Avionics` 
-
-Sensors | `SensorsComms` 
-
-Power | `PowerDistribution` 
-
-Fasteners | `Fasteners` 
-
-\end{tabular}
-\end{table}
+| Etiqueta funcional | Categoría interna |
+| --- | --- |
+| Airframe | `SkeletonAirframe` |
+| Propulsion | `PropulsionSystem` |
+| Avionics | `Avionics` |
+| Sensors | `SensorsComms` |
+| Power | `PowerDistribution` |
+| Fasteners | `Fasteners` |
 
 Reglas importantes del filtro:
 
@@ -387,21 +342,14 @@ El estado base del visor es `Realistic`, aunque ese modo no aparece como tarjeta
 ### Presets de entorno
 El panel de entorno presenta tres tarjetas: `Studio`, `Time` y `Color`. Cada una funciona como un ciclo de presets, no como un botón único.
 
-\begin{table}[htbp!]
-\centering
-\caption{Ciclos de presets visibles en Studio}
-\begin{tabular}{p{3cm}p{10.8cm}}
+**Ciclos de presets visibles en Studio**
 
-**Tarjeta** | **Secuencia de presets** 
 
-`Studio` | `Studio` $\rightarrow$ `Studio Light` $\rightarrow$ `Blueprint` 
-
-`Time` | `Day` $\rightarrow$ `Night` $\rightarrow$ `Sunset` 
-
-`Color` | `White` $\rightarrow$ `Grey` $\rightarrow$ `Black` $\rightarrow$ `Yellow` $\rightarrow$ `Orange` $\rightarrow$ `Green` $\rightarrow$ `Blue` $\rightarrow$ `Purple` $\rightarrow$ `Red` 
-
-\end{tabular}
-\end{table}
+| Tarjeta | Secuencia de presets |
+| --- | --- |
+| `Studio` | `Studio` → `Studio Light` → `Blueprint` |
+| `Time` | `Day` → `Night` → `Sunset` |
+| `Color` | `White` → `Grey` → `Black` → `Yellow` → `Orange` → `Green` → `Blue` → `Purple` → `Red` |
 
 Consideraciones importantes:
 
@@ -414,7 +362,7 @@ El panel también expone tres deslizadores:
 
     * **Light Rotation:** rota la luz direccional principal;
     * **Light Intensity:** incrementa o disminuye la intensidad de iluminación sobre el modelo;
-    * **Background Tone:** aclara u oscurece la atmosfera general del fondo y ajusta la lectura del entorno activo.
+    * **Background Tone:** aclara u oscurece la atmósfera general del fondo y ajusta la lectura del entorno activo.
 
 Estos deslizadores no solo afectan la luz del modelo, sino también la atmósfera general del preset activo. La interfaz adapta contraste y estilos visuales cuando detecta fondos claros para preservar legibilidad.
 
@@ -429,7 +377,7 @@ La visualización térmica es uno de los modos más importantes del visor final,
     * Ajustar, si se desea, el estado operativo del dron desde `Inspect` para observar cambios de comportamiento térmico.
 
 ### Cómo interpretar la leyenda
-La leyenda visible de la interfaz muestra un rango aproximado de **20\,°C a 100\,°C**. En términos prácticos:
+La leyenda visible de la interfaz muestra un rango aproximado de **20 °C a 100\,°C**. En términos prácticos:
 
     * los tonos más fríos representan componentes cercanos al ambiente;
     * los tonos intermedios muestran elevación térmica moderada;
@@ -478,7 +426,7 @@ Para una evaluación completa del visor, se sugiere el siguiente recorrido:
     * el catálogo de piezas y el panel de configuración no forman parte del flujo visible de usuario;
     * los efectos de audio no se documentan como parte del cierre funcional verificado;
     * la visualización térmica es heurística y no debe presentarse como simulación física exhaustiva;
-    * la sustitucion visual por un modelo Blender futuro no debe cambiar seleccion, aislamiento, filtros, hotspots ni comportamiento de fasteners documentado;
+    * la sustitución visual por un modelo Blender futuro no debe cambiar selección, aislamiento, filtros, hotspots ni comportamiento de fasteners documentado;
     * las capturas y mediciones finales deben tomarse sobre la build publicada que se use para evaluación;
     * los resultados de usabilidad y rendimiento deben interpretarse según las sesiones documentadas en el informe final y los anexos de validación.
 
@@ -514,4 +462,4 @@ Para una evaluación completa del visor, se sugiere el siguiente recorrido:
 ## Contacto
 **Canal académico:** programa de Ingeniería Multimedia, UNAD.
 
-**Repositorio:** \url{https://github.com/delarge95/WebGL-Thesis-Proposal}
+**Repositorio:** <https://github.com/delarge95/Twinsight-X500>

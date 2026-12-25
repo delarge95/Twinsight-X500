@@ -68,6 +68,8 @@ function home() {
   h = once(h, 'media/video/twinsight-es-720.mp4" type="video/mp4"', 'media/video/twinsight-en-720.mp4" type="video/mp4"');
   h = h.replace(/href="docs\.html\?doc=([^"&]+)"/g, 'href="docs.html?doc=$1&amp;lang=en"');
   h = h.replace(/\s*<aside class="lang-hint"[\s\S]*?<\/aside>\n/, '\n'); // el aviso «en inglés» no pinta nada aquí
+  h = once(h, 'https://services.alexwoodcock.me/cotizador/"', 'https://services.alexwoodcock.me/cotizador/en/"');
+  h = once(h, '<a href="https://alexwoodcock.me/"', '<a href="https://alexwoodcock.me/en/"');
   h = deeper(h);
   h = h.replace(/href="\.\.\/versiones\.html"/g, 'href="versiones.html"');
   // conmutador
@@ -99,7 +101,7 @@ function versions() {
 function sitemap() {
   const pair = (es, en2) => [es, en2].map((u) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <xhtml:link rel="alternate" hreflang="es" href="${SITE}${es}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${en2}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en2}"/>\n  </url>`).join('\n');
   const one = (u) => `  <url><loc>${SITE}${u}</loc></url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- generado por desarrollo/landing/build-en.mjs -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[pair('', 'en/'), pair('versiones.html', 'en/versiones.html'), one('app/'), one('docs.html'), one('manuals/informe_final.pdf')].join('\n')}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- generado por desarrollo/landing/build-en.mjs -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[pair('', 'en/'), pair('versiones.html', 'en/versiones.html'), one('app/'), one('docs.html')].join('\n')}\n</urlset>\n`;
 }
 
 const NOTE = '<!-- GENERADO por desarrollo/landing/build-en.mjs a partir de la página en español. No editar a mano. -->\n';

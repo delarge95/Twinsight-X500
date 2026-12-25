@@ -35,7 +35,7 @@ export function createDemoVideo(v, { reduced }) {
   v.addEventListener('error', () => {
     label.setAttribute('role', 'alert');
     label.removeAttribute('aria-hidden');
-    label.textContent = lang() === 'en' ? 'The video could not be loaded.' : 'No se pudo cargar el vídeo.';
+    label.textContent = lang() === 'en' ? 'The video could not be loaded.' : 'No se pudo cargar el video.';
   });
   for (const e of ['timeupdate', 'seeked', 'play']) v.addEventListener(e, paint);
 

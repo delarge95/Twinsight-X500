@@ -568,14 +568,12 @@ function countUp(el) {
 }
 
 // ───────────── intro ─────────────
-const introPct = $('#introPct');
 let loadShown = 0, loadReal = 0, loading = true;
 function introProgress() {
   if (!loading) return;
   // avanza con la descarga real y, si el servidor no informa del tamaño, con un avance suave que no llega al final
   loadShown = Math.max(loadShown + (0.9 - loadShown) * 0.012, loadReal * 0.96);
   sight.load(loadShown); // la línea es la barra de progreso
-  introPct.textContent = String(Math.round(loadShown * 100)).padStart(3, '0');
   requestAnimationFrame(introProgress);
 }
 // La intro no retiene nada: el nombre, la frase, el botón y la barra se ven desde el primer momento y la página se puede recorrer.
@@ -588,7 +586,6 @@ function endIntro(has3d) {
     introDone = true;
     loading = false;
     sight.load(1);
-    introPct.textContent = '100';
     root.classList.remove('is-intro');
     sight.ready();
   }

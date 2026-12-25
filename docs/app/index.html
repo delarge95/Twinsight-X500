@@ -3,12 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Holybro X500 V2 en 3D con datos de PX4: un ULog real reproducido (sombra digital) y puente local a PX4 SITL (gemelo digital SITL)." />
+    <meta name="description" content="Holybro X500 V2 in 3D with PX4 data: a real flight replayed (digital shadow) and a local bridge to PX4 SITL (SITL digital twin). · El dron Holybro X500 V2 en 3D, con un vuelo real reproducido." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="theme-color" content="#0C0D0E" />
     <script>
       // Theme before the first paint (no flash): ?theme= > the demo (dark) > the stored choice (same key as the landing) > the system. Then src/web/theme.ts takes over.
       (function () {
+        // the choice shared with alexwoodcock.me (cookie of the domain) is copied to this site's key first
+        try { var c = /(?:^|; )tema=(light|dark)/.exec(document.cookie); if (c) localStorage.setItem('twinsight.theme', c[1]); } catch (e) {}
         var q = new URLSearchParams(location.search), t = q.get('theme'), ok = function (v) { return v === 'light' || v === 'dark'; };
         if (!ok(t)) t = q.get('demo') === '1' ? 'dark' : null;
         if (!t) try { t = localStorage.getItem('twinsight.theme'); } catch (e) {}
@@ -22,17 +24,38 @@
     <link rel="preload" href="./fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="TwinSight · Holybro X500 V2" />
-    <meta property="og:description" content="Visor 3D del Holybro X500 V2: inspección de piezas, vista explotada y térmico; un vuelo real reproducido (sombra digital) y PX4 SITL local (gemelo digital SITL)." />
+    <meta property="og:description" content="Take apart a real drone in 3D, look inside it and replay a recorded PX4 flight. · Desarma un dron real en 3D, míralo por dentro y reproduce un vuelo grabado." />
     <meta property="og:image" content="https://twinsight.alexwoodcock.me/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>TwinSight · Holybro X500 V2</title>
-    <script type="module" crossorigin src="./assets/index-BmT0Ky19.js"></script>
+    <style>.no3d{z-index:2147483000;color:#f3f4f5;background:#0c0d0e;align-content:center;justify-items:start;gap:16px;padding:24px max(24px,8vw);font:400 17px/1.55 IBM Plex Sans,system-ui,sans-serif;display:grid;position:fixed;inset:0;overflow:auto}.no3d[hidden]{display:none}.no3d img{width:min(100%,620px);height:auto}.no3d h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.15}.no3d p{max-width:60ch;margin:0}.no3d a{color:#46afff;padding:12px 16px 12px 0;display:inline-block}</style>
+    <script type="module" crossorigin src="./assets/index-C4ROvAax.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-XKyaHtl9.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-three-CcRZKbeC.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-react-QqbPXDMb.js">
     <link rel="stylesheet" crossorigin href="./assets/index-B38nAooN.css">
   </head>
   <body>
-    <div id="root"></div>
+    <noscript><div class="no3d">
+      <h1 lang="es">Tu navegador tiene desactivado JavaScript</h1><p lang="es">Actívalo para abrir el visor. Mientras tanto puedes ver el proyecto en la página de TwinSight.</p>
+      <p lang="en"><strong>JavaScript is turned off in your browser.</strong> Turn it on to open the viewer. You can still see the project on the TwinSight page.</p>
+      <img src="/og.jpg" width="1200" height="630" alt="TwinSight X500: el dron Holybro X500 V2 en 3D · the Holybro X500 V2 drone in 3D" />
+      <p><a href="/">Ver el proyecto</a> <a href="/en/" lang="en">See the project</a></p>
+    </div></noscript>
+    <div class="no3d" id="no3d" role="alert" hidden>
+      <h1 lang="es">Este navegador no puede mostrar el 3D</h1><p lang="es">Activa la aceleración por hardware o prueba con Chrome o Edge en otro equipo. Mientras tanto puedes ver el proyecto en la página de TwinSight.</p>
+      <p lang="en"><strong>This browser can’t show the 3D view.</strong> Turn on hardware acceleration, or try Chrome or Edge on another device. You can still see the project on the TwinSight page.</p>
+      <img src="/og.jpg" width="1200" height="630" alt="TwinSight X500: el dron Holybro X500 V2 en 3D · the Holybro X500 V2 drone in 3D" />
+      <p><a href="/">Ver el proyecto</a> <a href="/en/" lang="en">See the project</a></p>
+    </div>
+    <div id="root"></div>
+    <script>
+      // without WebGL 2 the viewer would stay blank: say it, and offer the page of the project
+      (function () {
+        var ok = false;
+        try { var g = document.createElement('canvas').getContext('webgl2'); ok = !!g; if (g) { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) {}
+        if (!ok) document.getElementById('no3d').hidden = false;
+      })();
+    </script>
   </body>
 </html>

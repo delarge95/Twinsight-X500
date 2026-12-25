@@ -7,6 +7,9 @@
 (function () {
   var root = document.documentElement;
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  // la elección de tema se comparte con alexwoodcock.me y el cotizador (cookie «tema» del dominio); fuera de él, solo localStorage
+  var shared = function () { var m = /(?:^|; )tema=(light|dark)/.exec(document.cookie); return m ? m[1] : null; };
+  var share = function (v) { if (/(^|\.)alexwoodcock\.me$/.test(location.hostname)) document.cookie = 'tema=' + v + ';domain=alexwoodcock.me;path=/;max-age=31536000;samesite=lax' + (location.protocol === 'https:' ? ';secure' : ''); };
   var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
   var params = new URLSearchParams(location.search);
   var LANG = 'twinsight.lang', THEME = 'twinsight.theme';
@@ -53,7 +56,7 @@
   function toggle() {
     var next = current() === 'light' ? 'dark' : 'light';
     forced = null;
-    set(THEME, next);
+    set(THEME, next); share(next);
     // el cambio de tema es la línea cruzando la pantalla (MARCA.md); sin esa función del navegador o con movimiento reducido, cambia sin más
     var calm = root.classList.contains('reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || calm || document.hidden) { apply(next); return; }
@@ -63,6 +66,7 @@
     var end = function () { line.remove(); root.classList.remove('theme-sweep'); };
     document.startViewTransition(function () { document.body.append(line); apply(next); }).finished.then(end, end);
   }
+  if (shared() && shared() !== get(THEME)) set(THEME, shared()); // la app lee la misma clave
   apply(forced || saved() || (system.matches ? 'light' : 'dark'));
   system.addEventListener('change', function () { if (!forced && !saved()) apply(system.matches ? 'light' : 'dark'); });
   // otra pestaña abierta, o la app dentro de la página: su botón cambia también la landing (sin valor = seguir al sistema)

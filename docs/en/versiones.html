@@ -34,7 +34,7 @@
     .rel__num { font: 500 28px/1 var(--display); color: var(--text); letter-spacing: -0.02em; }
     .rel__tag { font: 500 12px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); padding: 5px 9px; border: 1px solid var(--line-strong); border-radius: 2px; }
     .rel__date { color: var(--muted); font-size: 14px; }
-    .rel h3 { margin: 22px 0 8px; font: 500 12px/1.3 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+    .rel h2.ver__h { margin: 22px 0 8px; font: 500 12px/1.3 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
     .rel ul { margin: 0; padding-left: 22px; list-style: disc; line-height: 1.6; color: var(--text); }
     .rel li { margin: 5px 0; } .rel li::marker { color: var(--accent); }
     .rel__dl { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
@@ -44,6 +44,7 @@
   </style>
 </head>
 <body class="reader">
+  <a class="skip" href="#contenido"><span>Skip to content</span></a>
   <header class="nav is-stuck">
     <a class="brand" href="./" aria-label="TwinSight X500">
       <img class="brand__mark" src="../landing/img/simbolo.svg" width="24" height="24" alt="">
@@ -59,7 +60,7 @@
     </div>
   </header>
 
-  <main class="ver">
+  <main class="ver" id="contenido">
     <h1><span>Versions</span></h1>
     <p class="ver__lead">History of the TwinSight X500 desktop app for Windows. The web app is always the latest version: open it from the home page, nothing to install.</p>
 
@@ -68,12 +69,12 @@
         <span class="rel__num">0.0.6</span><span class="rel__tag"><span>Latest</span></span>
         <span class="rel__date">2026-12-23</span>
       </div>
-      <h3><span>What is new</span></h3>
+      <h2 class="ver__h"><span>What is new</span></h2>
       <ul>
         <li>New brand: a line separates the drone (solid) from its digital twin (outline). The start screen, launch screen, top bar and icon change.</li>
         <li>The top bar no longer stays trimmed if the window took a moment to settle on launch.</li>
       </ul>
-      <h3><span>Known limits</span></h3>
+      <h2 class="ver__h"><span>Known limits</span></h2>
       <ul>
         <li>The executable is not code-signed: Windows SmartScreen may show a warning. There is no installer.</li>
         <li>Tested on a single machine (Windows 11, RTX 5060 Ti), not on a clean Windows, Windows 10 or another GPU. Ultra needs a powerful GPU.</li>
@@ -92,13 +93,13 @@
         <span class="rel__num">0.0.5</span>
         <span class="rel__date">2026-12-22</span>
       </div>
-      <h3><span>What is new</span></h3>
+      <h2 class="ver__h"><span>What is new</span></h2>
       <ul>
         <li>In the real-flight replay, the battery charge now says “estimated” (PX4 works it out); it used to say “measured”.</li>
         <li>Replays now say “playing” instead of “online”: a recording is not live.</li>
         <li>Third-party licences confirmed by the project owner.</li>
       </ul>
-      <h3><span>Known limits</span></h3>
+      <h2 class="ver__h"><span>Known limits</span></h2>
       <ul>
         <li>The executable is not code-signed: Windows SmartScreen may show a warning. There is no installer.</li>
         <li>Tested on a single machine (Windows 11, RTX 5060 Ti), not on a clean Windows, Windows 10 or another GPU. Ultra needs a powerful GPU.</li>
@@ -117,14 +118,14 @@
         <span class="rel__num">0.0.4</span>
         <span class="rel__date">2026-11-27</span>
       </div>
-      <h3><span>What is new</span></h3>
+      <h2 class="ver__h"><span>What is new</span></h2>
       <ul>
         <li>New “Instrument” design system: graphite palette, small corners, no glass or halos.</li>
         <li>IBM Plex Sans for text and IBM Plex Mono for numeric readouts.</li>
         <li>The viewer grid is now a subtle grey.</li>
         <li>Better contrast on the slider tracks and on the parts-filter checkbox.</li>
       </ul>
-      <h3><span>Known limits</span></h3>
+      <h2 class="ver__h"><span>Known limits</span></h2>
       <ul>
         <li>The executable is not code-signed: Windows SmartScreen may show a warning. There is no installer.</li>
         <li>Tested on a single machine (Windows 11, RTX 5060 Ti), not on a clean Windows, Windows 10 or another GPU. Ultra needs a powerful GPU.</li>
@@ -143,14 +144,14 @@
         <span class="rel__num">0.0.3</span>
         <span class="rel__date">2026-11-21</span>
       </div>
-      <h3><span>What is new</span></h3>
+      <h2 class="ver__h"><span>What is new</span></h2>
       <ul>
         <li>The Cut is almost transparent: you can see through the drone. Pressing Cut or Filter again turns it off.</li>
         <li>Environment: “Studio Light” (“Estudio claro” in Spanish), pills that no longer overflow and sliders with better contrast.</li>
         <li>Ultra quality at its maximum (needs a powerful GPU).</li>
         <li>Telemetry reworked: four sources (the active one in blue; press it again to turn it off), buttons by source, Ground, Scenario, Geofence, Wind and Battery as switches, side panels you can drag and a compact mode while piloting.</li>
       </ul>
-      <h3><span>Known limits</span></h3>
+      <h2 class="ver__h"><span>Known limits</span></h2>
       <ul>
         <li>The executable is not code-signed: Windows SmartScreen may show a warning. There is no installer.</li>
         <li>Tested on a single machine (Windows 11, RTX 5060 Ti), not on a clean Windows, Windows 10 or another GPU. Ultra needs a powerful GPU; on modest machines use low or medium quality.</li>
@@ -169,7 +170,7 @@
         <span class="rel__num">0.0.2</span>
         <span class="rel__date">2026-11-20</span>
       </div>
-      <h3><span>What is new</span></h3>
+      <h2 class="ver__h"><span>What is new</span></h2>
       <ul>
         <li>Less visual noise: what does not apply to the active source is hidden, long explanations moved to an ⓘ icon and the less used controls sit in “Advanced” folds.</li>
         <li>Focus card in Inspect, next to Pins and Isolate.</li>
@@ -177,7 +178,7 @@
         <li>In the replay of a real flight, the map reads “Position: estimated”.</li>
         <li>Data support for telemetry contract 1.2 (GPS, ESC, parameters and mission in the client).</li>
       </ul>
-      <h3><span>Known limits</span></h3>
+      <h2 class="ver__h"><span>Known limits</span></h2>
       <ul>
         <li>The executable is not code-signed: Windows SmartScreen may show a warning.</li>
         <li>Tested on a single machine, with no clean Windows or other GPU; the gamepad was only tested through code events and PX4 SITL without a real PX4.</li>
@@ -196,7 +197,7 @@
         <span class="rel__num">0.0.1</span><span class="rel__tag"><span>First release</span></span>
         <span class="rel__date">2026-11-18</span>
       </div>
-      <h3><span>What is included</span></h3>
+      <h2 class="ver__h"><span>What is included</span></h2>
       <ul>
         <li>3D viewer of the Holybro X500 V2 with view modes, exploded view, cut, part selection and part sheet.</li>
         <li>Flight simulator with gamepad or keyboard: wind, geofence, motor faults, battery depletion, map, mission, course and training. It is a simulator: not PX4 and not a real drone.</li>
@@ -204,7 +205,7 @@
         <li>Connection to PX4 SITL with Gazebo (SITL digital twin: the drone is simulated) through the bridge in the repository; requires PX4 and Gazebo on your machine.</li>
         <li>Thermal field on the model: simulated or model-estimated values, with their origin shown; they are not measured temperatures.</li>
       </ul>
-      <h3><span>Known limits</span></h3>
+      <h2 class="ver__h"><span>Known limits</span></h2>
       <ul>
         <li>The executable is not code-signed: Windows SmartScreen may show a warning.</li>
         <li>Tested on a single machine; gamepad, mouse and PX4 SITL have only been partly rehearsed.</li>

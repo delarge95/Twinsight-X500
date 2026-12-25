@@ -1,7 +1,7 @@
 # Manual Técnico — TwinSight X500
 
 ## Introducción
-Este manual técnico describe la arquitectura real de la build final documentada de TwinSight X500, el visor WebGL para el Holybro X500~V2. Su objetivo es explicar cómo se orquesta la aplicación en tiempo de ejecución, cómo se normaliza el modelo importado, cómo se conectan los modos visibles con los subsistemas internos y cuáles son los límites de la implementación entregada.
+Este manual técnico describe la arquitectura real de la build final documentada de TwinSight X500, el visor WebGL para el Holybro X500 V2. Su objetivo es explicar cómo se orquesta la aplicación en tiempo de ejecución, cómo se normaliza el modelo importado, cómo se conectan los modos visibles con los subsistemas internos y cuáles son los límites de la implementación entregada.
 
 El documento no debe leerse como una promesa de todo el código presente en el repositorio. Por el contrario, diferencia explícitamente entre:
 
@@ -14,8 +14,8 @@ El documento no debe leerse como una promesa de todo el código presente en el r
 
 ### Taxonomía de piezas
 
-    * **28 piezas canónicas:** entidades semánticas definidas en `x500v2\_parts\_data.json`.
-    * **30 anchors de escena:** 28 piezas canónicas más `x500v2\_fastener\_group` y `x500v2\_misc\_group`.
+    * **28 piezas canónicas:** entidades semánticas definidas en `x500v2_parts_data.json`.
+    * **30 anchors de escena:** 28 piezas canónicas más `x500v2_fastener_group` y `x500v2_misc_group`.
     * **257 renderers/colliders:** granularidad técnica del import final auditado.
     * **257 assets generados:** recursos `.asset` producidos para el binding y consumo runtime.
 
@@ -29,7 +29,7 @@ Esta distinción es crítica: una pieza canónica puede estar compuesta por múl
 
 ## Verdad funcional del sistema
 
-    * **Escena oficial:** `MainScene\_Final`
+    * **Escena oficial:** `MainScene_Final`
     * **Layout UI:** `MainLayout.uxml`
     * **Control principal UI:** `UIManager.cs`
     * **Saneamiento runtime del import:** `ImportedDroneRuntimeBinder.cs`
@@ -58,86 +58,55 @@ El arranque del visor combina dos mecanismos complementarios:
 
 El orden funcional esperado puede resumirse así:
 
-    * carga de `MainScene\_Final`;
+    * carga de `MainScene_Final`;
     * inicialización del `UIDocument`;
     * ejecución de `UIManager.InitializeUI()`;
     * creación o garantía de managers base;
-    * inyección del `ImportedDroneRuntimeBinder` sobre `x500v2\_Drone` si hace falta;
+    * inyección del `ImportedDroneRuntimeBinder` sobre `x500v2_Drone` si hace falta;
     * reconstrucción de servicios dependientes del modelo;
     * activación del flujo visible de interacción.
 
 ### Managers garantizados en runtime
 
-p{7.7cm}}
 
-**Módulo** | **Responsabilidad** 
-
-**Módulo** | **Responsabilidad** 
-
-`InputManager` | bloquea input 3D cuando el usuario interactúa con UI y evita click-through sobre la escena 
-
-`SelectionManager` | gestiona selección actual, doble clic y eventos de cambio de pieza 
-
-`FastenerRegistry` | resuelve en runtime la relación `instanceId -> family -> recipe` para fasteners 
-
-`FastenerInspectionManager` | reemplaza solo el proxy seleccionado por detalle procedural temporal y restaura el proxy al deseleccionar 
-
-`ExplodedViewManager` | controla separación del ensamblaje y filtros por categoría 
-
-`PartCatalogManager` | mantiene consulta runtime de piezas, aunque el catálogo no esté expuesto al usuario 
-
-`NotificationManager` | emite mensajes breves de estado y feedback operativo 
-
-`HotspotManager` | construye, inicializa y muestra hotspots 
-
-`ViewModeManager` | orquesta modos de visualización y modo base activo 
-
-`EnvironmentController` | aplica presets de skybox, luz y contraste general 
-
-`CrossSectionManager` | habilita clipping global y planos de corte 
-
-`PartVisibilityManager` | ocultar, mostrar, aislar y restaurar piezas o grupos 
-
-`DroneStateController` | estado operativo, carga, hélices, luces, partículas y audio opcional 
-
-`Thermal\-Simulation\-Manager` | solver térmico reducido por componentes 
-
-`ThermalViewController` | traduce temperaturas a parámetros de shader y leyenda visual 
+| Módulo | Responsabilidad |
+| --- | --- |
+| `InputManager` | bloquea input 3D cuando el usuario interactúa con UI y evita click-through sobre la escena |
+| `SelectionManager` | gestiona selección actual, doble clic y eventos de cambio de pieza |
+| `FastenerRegistry` | resuelve en runtime la relación `instanceId -> family -> recipe` para fasteners |
+| `FastenerInspectionManager` | reemplaza solo el proxy seleccionado por detalle procedural temporal y restaura el proxy al deseleccionar |
+| `ExplodedViewManager` | controla separación del ensamblaje y filtros por categoría |
+| `PartCatalogManager` | mantiene consulta runtime de piezas, aunque el catálogo no esté expuesto al usuario |
+| `NotificationManager` | emite mensajes breves de estado y feedback operativo |
+| `HotspotManager` | construye, inicializa y muestra hotspots |
+| `ViewModeManager` | orquesta modos de visualización y modo base activo |
+| `EnvironmentController` | aplica presets de skybox, luz y contraste general |
+| `CrossSectionManager` | habilita clipping global y planos de corte |
+| `PartVisibilityManager` | ocultar, mostrar, aislar y restaurar piezas o grupos |
+| `DroneStateController` | estado operativo, carga, hélices, luces, partículas y audio opcional |
+| `Thermal\-Simulation\-Manager` | solver térmico reducido por componentes |
+| `ThermalViewController` | traduce temperaturas a parámetros de shader y leyenda visual |
 
 ### Protección de input y convivencia UI/escena
 Un rasgo clave de la implementación final es el control explícito de conflicto entre UI y navegación 3D. Botones, sliders, *bottom sheet* y paneles registran eventos de puntero que activan `InputManager.InputBlocked` mientras el usuario interactúa con la interfaz. Este detalle evita que un arrastre sobre un slider, por ejemplo, termine rotando la cámara o seleccionando piezas accidentalmente.
 
 ## Controladores UI y responsabilidades
 
-p{7.7cm}}
 
-**Controlador** | **Función principal** 
-
-**Controlador** | **Función principal** 
-
-`UIManager` | coordinador raíz; inicializa subcontroladores, enruta eventos y sincroniza subsistemas 
-
-`UIHeroController` | maneja Hero, retorno al inicio, acceso al repositorio y ayuda inicial 
-
-`UIDetailsSheet` | administra ficha inferior, peek bar, foco de cámara y contenido de selección 
-
-`UIModeController` | activa, desactiva y sincroniza `Inspect`, `Analyze` y `Studio` 
-
-`InspectModeHandler` | gestiona hotspots, isolate, power y carga 
-
-`AnalyzeModeHandler` | gestiona corte, explode y filtros con navegación de dos niveles 
-
-`StudioModeHandler` | contenedor visible del modo `Studio` 
-
-`UIAnalyzePanel` | controla modos de visualización y leyenda térmica 
-
-`UIEnvironmentPanel` | controla presets de entorno y sliders de iluminación 
-
-`UICrossSectionPanel` | controla ejes, inversión y segundo plano de corte 
-
-`OnboardingController` | muestra la ayuda inicial cuando el usuario entra al visor o la solicita 
-
-`OnboardingAnimationView` | renderiza las demos procedurales del onboarding en desktop y mobile mediante `Painter2D` 
+| Controlador | Función principal |
+| --- | --- |
+| `UIManager` | coordinador raíz; inicializa subcontroladores, enruta eventos y sincroniza subsistemas |
+| `UIHeroController` | maneja Hero, retorno al inicio, acceso al repositorio y ayuda inicial |
+| `UIDetailsSheet` | administra ficha inferior, peek bar, foco de cámara y contenido de selección |
+| `UIModeController` | activa, desactiva y sincroniza `Inspect`, `Analyze` y `Studio` |
+| `InspectModeHandler` | gestiona hotspots, isolate, power y carga |
+| `AnalyzeModeHandler` | gestiona corte, explode y filtros con navegación de dos niveles |
+| `StudioModeHandler` | contenedor visible del modo `Studio` |
+| `UIAnalyzePanel` | controla modos de visualización y leyenda térmica |
+| `UIEnvironmentPanel` | controla presets de entorno y sliders de iluminación |
+| `UICrossSectionPanel` | controla ejes, inversión y segundo plano de corte |
+| `OnboardingController` | muestra la ayuda inicial cuando el usuario entra al visor o la solicita |
+| `OnboardingAnimationView` | renderiza las demos procedurales del onboarding en desktop y mobile mediante `Painter2D` |
 
 ### Secuencia de interacción: Hero y entrada al visor
 El Hero no es un splash decorativo, sino el primer estado funcional del sistema. Desde `UIManager`, el controlador de Hero emite eventos que:
@@ -243,29 +212,29 @@ En la UI final, `Studio` no solo cambia modos visuales. También controla ciclos
 ## Datos y normalización del modelo
 
 ### Catálogo canónico
-`x500v2\_parts\_data.json` es la fuente semántica oficial del proyecto. De este archivo derivan:
+`x500v2_parts_data.json` es la fuente semántica oficial del proyecto. De este archivo derivan:
 
     * el conteo canónico de piezas;
     * la categorización funcional;
     * parte de los datos que consume `DronePartData`;
     * la narrativa académica y documental del sistema.
 
-### Catalogos modulares de fasteners
-La implementacion Unity incorpora una capa especifica para tornilleria y piezas de fijacion, separada del catalogo canonico de piezas principales. Esta capa se materializa en tres archivos:
+### Catálogos modulares de fasteners
+La implementación Unity incorpora una capa específica para tornillería y piezas de fijación, separada del catálogo canónico de piezas principales. Esta capa se materializa en tres archivos:
 
-    * `holybro\_fastener\_families.json`: define familias modulares con metrica, longitud, material, receta procedural y referencia CAD/Holybro.
-    * `holybro\_fastener\_instances.json`: registra instancias presentes en `MainScene\_Final` con `instanceId`, pose local y anchor canonico inferido.
-    * `holybro\_fastener\_reconciliation.json`: documenta aliases, overrides semanticos y discrepancias entre escena y catálogos públicos de runtime.
-    * `holybro\_parent\_subpieces.json`: fija la relacion pieza madre $\rightarrow$ subpiezas documentadas $\rightarrow$ fasteners configurados y se replica en `subComponentNames` dentro de los assets generados.
+    * `holybro_fastener_families.json`: define familias modulares con métrica, longitud, material, receta procedural y referencia CAD/Holybro.
+    * `holybro_fastener_instances.json`: registra instancias presentes en `MainScene_Final` con `instanceId`, pose local y anchor canónico inferido.
+    * `holybro_fastener_reconciliation.json`: documenta aliases, overrides semánticos y discrepancias entre escena y catálogos públicos de runtime.
+    * `holybro_parent_subpieces.json`: fija la relación pieza madre → subpiezas documentadas → fasteners configurados y se replica en `subComponentNames` dentro de los assets generados.
 
-En el estado documentado de cierre, estos catalogos registran **20 familias**, **168 instancias** y **9 entradas de reconciliacion**. La geometria visible combina mallas conservadas, proxies ligeros y reconstruccion modular aplicada a tornillos; el contrato `familyId` / `instanceId` queda estable para actualizar mallas o variantes de detalle sin alterar la logica runtime.
+En el estado documentado de cierre, estos catálogos registran **20 familias**, **168 instancias** y **9 entradas de reconciliación**. La geometría visible combina mallas conservadas, proxies ligeros y reconstrucción modular aplicada a tornillos; el contrato `familyId` / `instanceId` queda estable para actualizar mallas o variantes de detalle sin alterar la lógica runtime.
 
 ### Pipeline final Blender a Unity
-El reimport final del modelo optimizado se define como una exportacion manual desde Blender 5.0.1. La escena runtime no se compone solo de instancias: debe incluir simultaneamente `BAKE\_MASTERS\_LOW`, `ASSEMBLY\_INSTANCES\_LOW`, `PRIMITIVE\_FASTENER\_MASTERS` y `PRIMITIVE\_FASTENER\_INSTANCES`. Excluir los masters provocaria perdida fisica de piezas del dron.
+El reimport final del modelo optimizado se define como una exportación manual desde Blender 5.0.1. La escena runtime no se compone solo de instancias: debe incluir simultaneamente `BAKE_MASTERS_LOW`, `ASSEMBLY_INSTANCES_LOW`, `PRIMITIVE_FASTENER_MASTERS` y `PRIMITIVE_FASTENER_INSTANCES`. Excluir los masters provocaria perdida física de piezas del dron.
 
-El paquete de texturas recomendado para Unity queda compuesto por `X500\_BaseColor\_4K.png`, `X500\_Normal\_Final\_4K.png` y `X500\_Mask\_4K.png`. La mascara compacta usa los canales `R=AO`, `G=Roughness`, `B=Curvature` y `A=Metallic`. Para compatibilidad con URP Lit estandar puede generarse tambien `X500\_MetallicSmoothness\_4K.png`.
+El paquete de texturas recomendado para Unity queda compuesto por `X500_BaseColor_4K.png`, `X500_Normal_Final_4K.png` y `X500_Mask_4K.png`. La mascara compacta usa los canales `R=AO`, `G=Roughness`, `B=Curvature` y `A=Metallic`. Para compatibilidad con URP Lit estandar puede generarse también `X500_MetallicSmoothness_4K.png`.
 
-La importacion posterior debe apoyarse en un manifest de Blender que reporte transformaciones, bounds, roles runtime y candidatos de pieza madre para fasteners. Si un fastener no puede asociarse con confianza a una pieza madre, permanece en revision y no se asigna automaticamente.
+La importación posterior debe apoyarse en un manifest de Blender que reporte transformaciones, bounds, roles runtime y candidatos de pieza madre para fasteners. Si un fastener no puede asociarse con confianza a una pieza madre, permanece en revisión y no se asigna automáticamente.
 
 ### Saneamiento del import
 `ImportedDroneRuntimeBinder` ejecuta tareas de estabilización sobre el modelo importado:
@@ -289,16 +258,16 @@ El sistema trabaja con varias capas de representación:
 
 Esta separación permite que la UI describa un componente a nivel conceptual aunque el import final lo represente con múltiples submallas.
 
-### Inspeccion bajo demanda de fasteners
-La optimizacion de fasteners no se resuelve cargando mallas densas todo el tiempo. El comportamiento implementado es:
+### Inspección bajo demanda de fasteners
+La optimización de fasteners no se resuelve cargando mallas densas todo el tiempo. El comportamiento implementado es:
 
     * la escena permanece en reposo con proxies ligeros;
-    * al seleccionar un fastener, `FastenerRegistry` resuelve su metadata tecnica;
-    * `FastenerInspectionManager` puede activar un conjunto acotado de detalles temporales segun contexto;
+    * al seleccionar un fastener, `FastenerRegistry` resuelve su metadata técnica;
+    * `FastenerInspectionManager` puede activar un conjunto acotado de detalles temporales según contexto;
     * `FastenerBuilder` crea detalle procedural para el fastener seleccionado, para un fastener aislado aunque ya no permanezca seleccionado y para los fasteners asociados a una pieza madre aislada;
     * al salir del contexto correspondiente, cada detalle se destruye y su proxy original se restaura.
 
-Esta decision mantiene bajo el costo visual de la escena actual y, al mismo tiempo, valida el flujo de inspeccion detallada que luego recibira las mallas finales producidas en Blender.
+Esta decisión mantiene bajo el costo visual de la escena actual y, al mismo tiempo, valida el flujo de inspección detallada que luego recibira las mallas finales producidas en Blender.
 
 ### LODs de Unity 6: evaluación y descarte
 Se evaluó incorporar una capa de `LODGroup` de Unity 6 para reducir carga geométrica en distancias largas. La herramienta generaba niveles `LOD1` y `LOD2` simplificados para renderers medianos o grandes, conservando el mesh original como `LOD0`.
@@ -307,21 +276,21 @@ Sin embargo, los LOD groups generados degradaban el shading de las piezas del dr
 
 La optimización de presupuesto geométrico en la build final se apoya en el pipeline MAD-T, la retopología manual y el sistema de proxies/reemplazo modular de fasteners bajo demanda, sin depender de LOD groups automáticos.
 
-En paralelo, `HighlightSystem`, `MaterialController` y `PartVisibilityManager` refrescan sus objetivos visuales y su scope de aislamiento para que el fastener siga respondiendo como unidad completa durante *hover*, seleccion e isolate.
+En paralelo, `HighlightSystem`, `MaterialController` y `PartVisibilityManager` refrescan sus objetivos visuales y su scope de aislamiento para que el fastener siga respondiendo como unidad completa durante *hover*, selección e isolate.
 
-La camara tambien deja de usar una distancia fija de inspeccion. `OrbitCameraController` calcula el enfoque a partir de los bounds reales de la seleccion y reduce el *near clip* para permitir acercamientos utiles sobre fasteners y piezas pequenas.
+La cámara también deja de usar una distancia fija de inspección. `OrbitCameraController` calcula el enfoque a partir de los bounds reales de la selección y reduce el *near clip* para permitir acercamientos utiles sobre fasteners y piezas pequenas.
 
-Ademas, la ventana de zoom deja de ser global. La sensibilidad y los limites de acercamiento se recalculan por seleccion para evitar que un rango valido para el dron completo resulte tosco o excesivo sobre una pieza de fijacion pequena.
+Además, la ventana de zoom deja de ser global. La sensibilidad y los limites de acercamiento se recalculan por selección para evitar que un rango valido para el dron completo resulte tosco o excesivo sobre una pieza de fijación pequena.
 
-Ese recalculo ya no depende del isolate: una seleccion activa dentro del ensamblaje completo tambien puede estrechar la ventana de zoom para habilitar acercamientos mas finos sin ocultar el contexto restante.
+Ese recalculo ya no depende del isolate: una selección activa dentro del ensamblaje completo también puede estrechar la ventana de zoom para habilitar acercamientos más finos sin ocultar el contexto restante.
 
-En el mismo controlador, los factores de `pan` y `orbit` pasan a escalarse con la distancia y el contexto efectivo de inspeccion. Con ello se evita que una sensibilidad correcta para el dron completo resulte excesiva cuando el usuario analiza un fastener o una subpieza muy pequena.
+En el mismo controlador, los factores de `pan` y `orbit` pasan a escalarse con la distancia y el contexto efectivo de inspección. Con ello se evita que una sensibilidad correcta para el dron completo resulte excesiva cuando el usuario analiza un fastener o una subpieza muy pequena.
 
-La iteracion mas reciente sustituye la respuesta lineal de ambos factores por curvas separadas: `pan` cae con mayor rapidez en escalas pequenas para priorizar precision de centrado, mientras `orbit` conserva una respuesta angular algo mas alta para no entorpecer la inspeccion visual.
+La iteración más reciente sustituye la respuesta lineal de ambos factores por curvas separadas: `pan` cae con mayor rapidez en escalas pequenas para priorizar precisión de centrado, mientras `orbit` conserva una respuesta angular algo más alta para no entorpecer la inspección visual.
 
-Para evitar bloqueos al deshacer zoom, el controlador ya no usa ciegamente el ultimo `target` enfocado como contexto adaptativo. La prioridad queda definida como seleccion activa, luego aislamiento activo y, en ausencia de ambos, el contexto base del modelo. Ademas, la ventana adaptativa conserva un margen minimo de alejamiento para que una inspeccion cercana no cierre por completo la salida hacia vistas mas generales.
+Para evitar bloqueos al deshacer zoom, el controlador ya no usa ciegamente el último `target` enfocado como contexto adaptativo. La prioridad queda definida como selección activa, luego aislamiento activo y, en ausencia de ambos, el contexto base del modelo. Además, la ventana adaptativa conserva un margen mínimo de alejamiento para que una inspección cercana no cierre por completo la salida hacia vistas más generales.
 
-Como refinamiento final, la curva de `pan` para escalas pequenas se endurece aun mas que en la iteracion previa. El objetivo es que el usuario pueda recentrar un fastener aislado con desplazamientos cortos sin expulsarlo facilmente del encuadre.
+Como refinamiento final, la curva de `pan` para escalas pequenas se endurece aun más que en la iteración previa. El objetivo es que el usuario pueda recentrar un fastener aislado con desplazamientos cortos sin expulsarlo facilmente del encuadre.
 
 ## Subsistema de visualización y entorno
 
@@ -348,9 +317,9 @@ La distinción entre modo base y modo activo es importante:
 ### Panel de entorno
 `UIEnvironmentPanel` implementa tres ciclos:
 
-    * `Studio` $\rightarrow$ `Studio Light` $\rightarrow$ `Blueprint`
-    * `Day` $\rightarrow$ `Night` $\rightarrow$ `Sunset`
-    * `White` $\rightarrow$ `Grey` $\rightarrow$ `Black` $\rightarrow$ `Yellow` $\rightarrow$ `Orange` $\rightarrow$ `Green` $\rightarrow$ `Blue` $\rightarrow$ `Purple` $\rightarrow$ `Red`
+    * `Studio` → `Studio Light` → `Blueprint`
+    * `Day` → `Night` → `Sunset`
+    * `White` → `Grey` → `Black` → `Yellow` → `Orange` → `Green` → `Blue` → `Purple` → `Red`
 
 El controlador actualiza dinámicamente la etiqueta de cada tarjeta para reflejar el preset vigente y, cuando corresponde, restablece el modo base al salir de `Blueprint`. En paralelo, coordina los tres sliders visibles de `Lighting Controls`: `Light Rotation`, `Light Intensity` y `Background Tone`.
 
@@ -388,7 +357,7 @@ El cambio de estado afecta:
     * clips de audio, si existen recursos asignados.
 
 ### Carga del sistema
-La carga se expresa como un valor normalizado $u \in [0,1]$ enviado por `SetLoadCommand`. La lógica relevante es:
+La carga se expresa como un valor normalizado `u` entre 0 y 1 enviado por `SetLoadCommand`. La lógica relevante es:
 
     * un umbral aproximado de `0.35` separa reposo operativo y vuelo;
     * el sistema mantiene un piso armado de carga aun con valores bajos cuando el dron está encendido;
@@ -429,7 +398,7 @@ Luego construye enlaces térmicos mediante dos estrategias:
 
 ### Parámetros base del solver
 
-    * temperatura ambiente por defecto: **20\,°C**;
+    * temperatura ambiente por defecto: **20 °C**;
     * escala temporal de simulación: **4x**;
     * frecuencia objetivo del solver: **20 Hz**;
     * actualización visual térmica: **12 Hz**.
@@ -439,48 +408,48 @@ En cada paso de simulación, el sistema combina tres contribuciones: acercamient
 
 #### Aproximación a equilibrio
 Primero se calcula un factor de mezcla exponencial:
-\[
-\alpha = 1 - e^{-\Delta t / \tau}
-\]
-donde $\Delta t$ es el paso de simulación y $\tau$ representa el tiempo característico de calentamiento.
+```text
+α = 1 − e^(−Δt / τ)
+```
+
+donde `Δt` es el paso de simulación y `τ` representa el tiempo característico de calentamiento.
 
 La contribución de la fuente se calcula como:
-\[
-\Delta T_{\text{fuente}} = (T_{\text{eq}} - T)\,\alpha\,w_s
-\]
-donde $T_{\text{eq}}$ es la temperatura de equilibrio para la carga actual, $T$ la temperatura presente y $w_s$ el peso de la fuente térmica.
+```text
+ΔT_fuente = (T_eq − T) · α · w_s
+```
+
+donde `T_eq` es la temperatura de equilibrio para la carga actual, `T` la temperatura presente y `w_s` el peso de la fuente térmica.
 
 #### Enfriamiento
 El enfriamiento simplificado se expresa como:
-\[
-\Delta T_{\text{enfriamiento}} = (T_{\text{amb}} - T)\,k_c\,e\,\Delta t
-\]
-donde $T_{\text{amb}}$ es la temperatura ambiente, $k_c$ la tasa de enfriamiento y $e$ el factor de exposición del componente.
+```text
+ΔT_enfriamiento = (T_amb − T) · k_c · e · Δt
+```
+
+donde `T_amb` es la temperatura ambiente, `k_c` la tasa de enfriamiento y `e` el factor de exposición del componente.
 
 #### Conducción entre nodos
 Cada enlace térmico agrega un intercambio:
-\[
-\Delta T_{A \leftrightarrow B} = (T_B - T_A)\,G_{\text{eff}}\,\Delta t
-\]
-donde $G_{\text{eff}}$ es la conductancia efectiva del vínculo.
+```text
+ΔT_A↔B = (T_B − T_A) · G_eff · Δt
+```
+
+donde `G_eff` es la conductancia efectiva del vínculo.
 
 Cuando existe un grafo térmico autoritativo, la conductancia base parte de:
-\[
-G_{\text{base}} = \max\left(0.001,\; s \cdot \frac{A}{L}\right)
-\]
-donde $s$ es la escala de conducción del enlace, $A$ el área de contacto y $L$ la longitud del trayecto. Luego el sistema la ajusta con escalas de material, criticidad y parámetros propios de los nodos conectados.
+```text
+G_base = máx(0,001; s · A / L)
+```
+
+donde `s` es la escala de conducción del enlace, `A` el área de contacto y `L` la longitud del trayecto. Luego el sistema la ajusta con escalas de material, criticidad y parámetros propios de los nodos conectados.
 
 #### Actualización final
 La temperatura nueva del nodo se calcula como:
-\[
-T_{\text{nuevo}} =
-\operatorname{clamp}
-\left(
-T + \Delta T_{\text{fuente}} + \Delta T_{\text{enfriamiento}} + \sum \Delta T_{vecinos},
-T_{\min},
-T_{\max}
-\right)
-\]
+```text
+T_nuevo = clamp(T + ΔT_fuente + ΔT_enfriamiento + Σ ΔT_vecinos, T_mín, T_máx)
+```
+
 
 Este modelo es coherente con la implementación real y suficientemente ligero para ejecutarse en runtime dentro del visor WebGL.
 
@@ -498,18 +467,19 @@ Las hélices se modelan como elementos pasivos de baja respuesta térmica: recib
 
 ### Traducción de temperatura a render
 `ThermalViewController` no dibuja simplemente un color uniforme por pieza. Primero resuelve un valor normalizado:
-\[
-n = \operatorname{InverseLerp}(T_{\text{disp,min}}, T_{\text{disp,max}}, T)
-\]
-con $T_{\text{disp,min}}=20\,^{\circ}\text{C}$ y $T_{\text{disp,max}}=100\,^{\circ}\text{C}$ en la configuración actual visible.
+```text
+n = InverseLerp(T_disp,mín, T_disp,máx, T)
+```
+
+con `T_disp,mín` = 20 °C y `T_disp,máx` = 100 °C en la configuración actual visible.
 
 Luego construye una banda térmica:
-\[
-n_{\min} = \operatorname{clamp01}(n-b),
-\qquad
-n_{\max} = \operatorname{clamp01}(n+b)
-\]
-donde $b$ es el ancho medio de banda, distinto para piezas críticas, activas o pasivas.
+```text
+n_mín = clamp01(n − b)
+n_máx = clamp01(n + b)
+```
+
+donde `b` es el ancho medio de banda, distinto para piezas críticas, activas o pasivas.
 
 Finalmente, el controlador envía al shader propiedades por `MaterialPropertyBlock`, entre ellas:
 
@@ -541,19 +511,13 @@ El gradiente recorre un espectro que va de tonos fríos oscuros a zonas claras d
 
 ## Estados funcionales del código
 
-p{8.1cm}}
 
-**Estado** | **Contenido** 
-
-**Estado** | **Contenido** 
-
-Expuesto en UI final | Hero, selección de piezas, *bottom sheet*, `Inspect`, `Analyze`, `Studio`, presets de entorno incluyendo `Blueprint`, leyenda térmica
-
-Implementado pero oculto | medición, modos `Wireframe`, `Ghosted`, `Realistic` como botón directo, partes avanzadas del flujo térmico
-
-Código legado o no integrado | `PartCatalogUI`, `SettingsPanel`, `LoadingController`, partes de `EnhancedInfoPanel`, suite de ensamblaje y anotaciones 
-
-Trabajo futuro | métricas cuantitativas finales, reemplazo opcional de activos CAD/import, audio final si llega a integrarse y validarse 
+| Estado | Contenido |
+| --- | --- |
+| Expuesto en UI final | Hero, selección de piezas, *bottom sheet*, `Inspect`, `Analyze`, `Studio`, presets de entorno incluyendo `Blueprint`, leyenda térmica |
+| Implementado pero oculto | medición, modos `Wireframe`, `Ghosted`, `Realistic` como botón directo, partes avanzadas del flujo térmico |
+| Código legado o no integrado | `PartCatalogUI`, `SettingsPanel`, `LoadingController`, partes de `EnhancedInfoPanel`, suite de ensamblaje y anotaciones |
+| Trabajo futuro | métricas cuantitativas finales, reemplazo opcional de activos CAD/import, audio final si llega a integrarse y validarse |
 
 ## Tooling de editor
 
@@ -577,7 +541,7 @@ Este manual excluye como módulos activos finales a:
 ## Build, validación y despliegue
 
     * abrir el proyecto con la versión de Unity documentada en el repositorio;
-    * verificar que la escena activa sea `MainScene\_Final`;
+    * verificar que la escena activa sea `MainScene_Final`;
     * asegurar que el binding runtime del dron y los managers mínimos estén presentes;
     * generar build WebGL;
     * validar jerarquía, cobertura, flujo visible y leyenda térmica antes de capturas o pruebas de usuario;
@@ -590,4 +554,4 @@ Este manual excluye como módulos activos finales a:
     * los efectos de audio no deben presentarse como parte del cierre funcional verificado si no existen assets finales;
     * la herramienta de medición/profiler se usa para capturar KPIs internos y debe manejarse como herramienta de validación, no como flujo principal de usuario;
     * el subsistema térmico es coherente con la app real, pero debe documentarse como simulación híbrida heurística, no como FEA;
-    * los resultados academicos finales deben leerse junto con las mediciones tecnicas, SUS, NASA-TLX Raw, tareas y sintesis Think-Aloud documentadas en el informe final y los anexos de validacion.
+    * los resultados academicos finales deben leerse junto con las mediciones técnicas, SUS, NASA-TLX Raw, tareas y sintesis Think-Aloud documentadas en el informe final y los anexos de validación.

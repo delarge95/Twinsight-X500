@@ -8,7 +8,7 @@
 **Plataforma:** Unity 6 (6000.4.3f1) → WebGL 2.0 (URP 17.x)
 **Estado:** cierre documental 2026-06
 
-> Actualizacion 2026-05-08: el pipeline final de activos Blender -> Unity queda definido con texturas externas y export manual. Los mapas runtime recomendados son `X500_BaseColor_4K.png`, `X500_Normal_Final_4K.png` y `X500_Mask_4K.png`, con mask `R=AO`, `G=Roughness`, `B=Curvature`, `A=Metallic`. La fibra de carbono se bakea desde el material Blender existente, no se recrea como material procedural independiente en Unity.
+> Actualización 2026-05-08: el pipeline final de activos Blender -> Unity queda definido con texturas externas y export manual. Los mapas runtime recomendados son `X500_BaseColor_4K.png`, `X500_Normal_Final_4K.png` y `X500_Mask_4K.png`, con mask `R=AO`, `G=Roughness`, `B=Curvature`, `A=Metallic`. La fibra de carbono se bakea desde el material Blender existente, no se recrea como material procedural independiente en Unity.
 
 > Nota editorial: este documento profundiza en el pipeline gráfico y en los shaders. La arquitectura canónica del cierre debe leerse junto con `01_Arquitectura_del_Sistema.md` y `02_Referencia_Tecnica_Modulos.md`.
 
@@ -885,7 +885,7 @@ fixed4 frag(v2f i) : SV_Target
 | Sin Geometry Shaders              | `Wireframe.shader` no funciona                               | `WireframeWebGL.shader` como alternativa (UV grid + Fresnel)                     |
 | Sin Tessellation Shaders          | No se pueden subdividir mallas en GPU                        | Pre-subdivisión en modelo 3D (offline)                                           |
 | Sin Compute Shaders               | No se puede usar GPU compute para partículas/simulación      | Cálculos en CPU (corrutinas)                                                     |
-| Precision limitada (`mediump`)    | Posibles artefactos en cálculos de iluminación               | HLSL `half` donde sea aceptable, `float` en cálculos críticos (clip planes)      |
+| Precisión limitada (`mediump`)    | Posibles artefactos en cálculos de iluminación               | HLSL `half` donde sea aceptable, `float` en cálculos críticos (clip planes)      |
 | Texturas limitadas (~16 samplers) | ClippableLit usa 4 texturas (albedo/normal/metallic/AO) — OK | Dentro del límite                                                                |
 | Sin MRT (Multiple Render Targets) | No deferred rendering                                        | URP Forward es single-pass by design — compatible                                |
 | VRAM limitada (~256-512MB típico) | Texturas + meshes deben caber                                | `QualityManager` mantiene `renderScale = 1.0`; la optimización se apoya en presupuesto geométrico/materiales, build ligera y DPR limitado en WebGL |

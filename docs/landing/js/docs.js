@@ -26,8 +26,8 @@ const GROUPS = [
   ] },
 ];
 const TEXT = {
-  es: { back: '← Inicio', docs: 'Documentos', loading: 'Cargando…', notice: '', error: 'No se pudo cargar este documento.', title: 'Documentación · TwinSight X500', pdf: 'Informe final (PDF)' },
-  en: { back: '← Home', docs: 'Documents', loading: 'Loading…', notice: 'The documentation is written in Spanish.', error: 'This document could not be loaded.', title: 'Documentation · TwinSight X500', pdf: 'Final report (PDF, Spanish)' },
+  es: { back: '← Inicio', docs: 'Documentos', loading: 'Cargando…', notice: '', error: 'No se pudo cargar este documento.', title: 'Documentación · TwinSight X500' },
+  en: { back: '← Home', docs: 'Documents', loading: 'Loading…', notice: 'The documentation is written in Spanish.', error: 'This document could not be loaded.', title: 'Documentation · TwinSight X500' },
 };
 const ALL = new Map(GROUPS.flatMap((g) => g.docs.map((d) => [d[0], d])));
 
@@ -62,11 +62,6 @@ function renderToc() {
       toc.append(a);
     }
   }
-  const pdf = document.createElement('a');
-  pdf.href = 'manuals/informe_final.pdf'; pdf.target = '_blank'; pdf.rel = 'noopener';
-  pdf.textContent = t.pdf + ' ↗';
-  const h = document.createElement('h2'); h.textContent = 'PDF';
-  toc.append(h, pdf);
   $('#back').textContent = t.back;
   const home = lang === 'en' ? 'en/' : './';
   $('#back').href = home + '#docs';

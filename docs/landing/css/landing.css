@@ -163,9 +163,10 @@ svg { display: block; }
 .tag--flip { align-items: flex-end; }
 
 /* barra de modos (mismo motivo que la app): tira rectangular opaca, sin cápsula */
-.dock { position: fixed; z-index: 15; left: 50%; bottom: 22px; transform: translate(-50%, 24px); display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; border: 1px solid var(--ts-color-line-strong); border-radius: var(--ts-radius-none); background: var(--ts-color-surface-0); opacity: 0; pointer-events: none; transition: opacity 0.35s, transform 0.4s var(--ts-motion-easing-standard); }
+.dock { position: fixed; z-index: 15; left: 50%; bottom: 22px; transform: translate(-50%, 24px); display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; border: 1px solid var(--ts-color-line-strong); border-radius: var(--ts-radius-none); background: var(--ts-color-surface-0); opacity: 0; pointer-events: none; transition: opacity 0.35s, visibility 0.35s, transform 0.4s var(--ts-motion-easing-standard); }
 .dock[hidden] { display: flex; }
-.dock.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.dock.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; visibility: visible; }
+.dock:not(.is-on) { visibility: hidden; } /* invisible: tampoco recibe el foco */
 .dock__seg { display: flex; gap: 2px; }
 .dock__seg button { height: var(--ts-size-control-pointer-large); padding: 0 14px; border-radius: var(--ts-radius-control); font: var(--ts-font-weight-medium) 12.5px/1 var(--ts-font-ui); color: var(--ts-color-text-secondary); transition: color var(--t), background var(--t); }
 .dock__seg button:hover { color: var(--ts-color-text-primary); background: var(--ts-color-surface-2); }
@@ -718,3 +719,6 @@ html:not(.js) .theme { display: none; }
 @media (max-width: 860px) and (orientation: portrait) { .lang-hint { top: calc(var(--nav-h) + 20px + (100vw - 2 * var(--gutter)) * 0.536 + 52px); } }
 
 @media (max-width: 430px) { .lang :is([aria-current], [aria-pressed="true"]) { display: none; } } /* en el móvil, solo el otro idioma: deja sitio al botón de tema */
+
+/* pantallas muy bajas (ampliado al 400 %): el rótulo gigante no se pisa con la frase */
+@media (max-height: 30rem) and (max-width: 40rem) { .hero .wm { display: none; } }
