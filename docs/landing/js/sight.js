@@ -94,8 +94,11 @@ export function createSight({ reduced, grips, onSegments }) {
       if (d) setCut(st.hT + d); else if (e.key === 'Home') setCut(0); else if (e.key === 'End') setCut(1); else return;
       e.preventDefault();
     });
-    g.addEventListener('pointerdown', (e) => { g.setPointerCapture(e.pointerId); setCut(e.clientX / width()); });
-    g.addEventListener('pointermove', (e) => { if (g.hasPointerCapture(e.pointerId)) setCut(e.clientX / width()); });
+    // arrastrar mueve la línea; un toque sin arrastrar pasa por dron, mitad y gemelo
+    let x0 = 0, moved = false;
+    g.addEventListener('pointerdown', (e) => { g.setPointerCapture(e.pointerId); x0 = e.clientX; moved = false; });
+    g.addEventListener('pointermove', (e) => { if (!g.hasPointerCapture(e.pointerId)) return; if (!moved && Math.abs(e.clientX - x0) < 5) return; moved = true; setCut(e.clientX / width()); });
+    g.addEventListener('pointerup', () => { if (!moved) setCut(st.hT < 0.3 ? 0.5 : st.hT < 0.75 ? 1 : 0); });
   }
   addEventListener('resize', () => { key = ''; measure(); });
   document.fonts?.ready.then(measure);

@@ -245,6 +245,7 @@
           <header>
             <span class="badge"><i class="dot dot--ok"></i><span>Real flight, replayed</span></span>
             <span class="hud__t" id="hudT">00:00</span>
+            <button class="tip__btn pausa" id="hudPausa" type="button" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M9 6v12M15 6v12"/><path class="pl" d="M9 6v12l9-6z"/></svg></button>
           </header>
           <div class="hud__main">
             <svg class="hud__map" id="hudMap" viewBox="0 0 100 100" role="img" aria-label="Flight path seen from above">
@@ -349,6 +350,7 @@
               <button class="tip__btn" type="button" aria-expanded="false" aria-describedby="gzInfo" aria-label="More information">i</button>
               <span class="tip__txt" id="gzInfo" role="tooltip">Gazebo video and PX4 SITL telemetry recorded together, with the still moments removed. The drone is simulated. Stylized interface; the video is a real Gazebo recording.</span>
             </span>
+            <button class="tip__btn pausa" id="gzPausa" type="button" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M9 6v12M15 6v12"/><path class="pl" d="M9 6v12l9-6z"/></svg></button>
           </figcaption>
           <p class="sr" id="gzAlt">A simulated X500 takes off, flies toward the camera, brakes, briefly loses a motor and lands. The 3D twin repeats every move in front of the video.</p>
         </figure>

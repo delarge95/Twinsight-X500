@@ -165,7 +165,7 @@ export function createGazebo({ section, video, frame, fail, reduced, light = fal
     if (st.inView) play();
   }
   function play() {
-    if (reduced || st.failed || !video.querySelector('source')) return;
+    if (reduced || st.paused || st.failed || !video.querySelector('source')) return;
     const p = video.play();
     p?.catch?.(() => { /* autoplay bloqueado: se queda en el póster y el gemelo quieto */ });
   }
@@ -175,6 +175,11 @@ export function createGazebo({ section, video, frame, fail, reduced, light = fal
     if (st.started) { for (const e of GESTOS) removeEventListener(e, retry); return; }
     if (loaded && st.inView) play();
   };
+  const pausa = section.querySelector('#gzPausa');
+  if (pausa) {
+    pausa.hidden = !!reduced; // con «reducir movimiento» el vídeo ya no se reproduce
+    pausa.addEventListener('click', () => { st.paused = !st.paused; pausa.setAttribute('aria-pressed', String(st.paused)); if (st.paused) video.pause(); else if (loaded && st.inView) play(); });
+  }
   const GESTOS = ['pointerup', 'touchend', 'keydown'];
   for (const e of GESTOS) addEventListener(e, retry, { passive: true });
 

@@ -74,7 +74,7 @@ const KEYS = {
   explode: {}, // componentes: la vista la pone cada pieza (partsKey)
   xray: { az: 0.35, el: 0.22, dist: 0.86, sx: 0.2, sy: 0, sway: 0.16, grid: 0.3 },
   thermal: { az: -0.95, el: 0.78, dist: 0.96, sx: -0.2, sy: 0, sway: 0.1 },
-  flight: { az: 2.6, el: 0.2, dist: 1.95, sx: 0.2, sy: -0.27, flight: 1, grid: 1, sway: 0.05 },
+  flight: { az: 2.6, el: 0.2, dist: 1.95, sx: 0.05, sy: -0.27, flight: 1, grid: 1, sway: 0.05 },
   connect: { az: 1.3, el: 0.3, dist: 1.7, sx: 0, sy: -0.04, o: 0, sway: 0.1 },
   gazebo: { az: 1.3, el: 0.3, dist: 1.7, gz: 1, o: 1, grid: 0, sway: 0, spin: 0 }, // con gz = 1 la cámara y el dron los pone gazebo.js
   apps: { az: 0.9, el: 0.3, dist: 1.7, sx: 0, sy: -0.08, o: 0, sway: 0.1 },
@@ -489,7 +489,7 @@ const hud = {
   alt: $('#hAlt'), spd: $('#hSpd'), roll: $('#hRoll'), pitch: $('#hPitch'), bat: $('#hBat'), bar: $('#hBatBar'), t: $('#hudT'),
   motors: $$('.motors__x i'), path: $('#hudPath'), done: $('#hudDone'), dot: $('#hudDot'),
 };
-let flight = null, flightIdx = 0, flightReq = false, hudClock = 0, track = null;
+let flight = null, flightIdx = 0, flightReq = false, hudClock = 0, track = null, flightPaused = reduced, flightPainted = false;
 async function loadFlight() {
   if (flightReq) return;
   flightReq = true;
@@ -531,11 +531,15 @@ function tick(now) {
   lastTick = now;
   if (!document.hidden) sight.update(dt); // va antes que el cuadro 3D: la línea y las franjas coinciden
   if (!flight || !flightOn || document.hidden || portal.open) return;
-  flightIdx = (flightIdx + dt * flight.rate_hz) % flight.frames.length; // son datos, no adorno: corre también con movimiento reducido
+  if (flightPaused && flightPainted) return; // en pausa se queda en la última lectura
+  if (!flightPaused) flightIdx = (flightIdx + dt * flight.rate_hz) % flight.frames.length;
   twin?.setFlightIndex(flightIdx);
   hudClock += dt;
-  if (hudClock > 0.1) { hudClock = 0; paintHud(); }
+  if (hudClock > 0.1) { hudClock = 0; paintHud(); flightPainted = true; }
 }
+// con «reducir movimiento» el vuelo empieza en pausa y arranca solo si alguien lo pide
+$('#hudPausa')?.setAttribute('aria-pressed', String(flightPaused));
+$('#hudPausa')?.addEventListener('click', (e) => { flightPaused = !flightPaused; flightPainted = false; e.currentTarget.setAttribute('aria-pressed', String(flightPaused)); });
 
 // ───────────── entradas y contadores ─────────────
 function setupReveals() {

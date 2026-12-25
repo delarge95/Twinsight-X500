@@ -622,6 +622,7 @@ html:not(.js) .parts__explode { display: none; }
 .tip__btn::before { content: ""; position: absolute; inset: -8px; } /* área táctil de 44 px */
 .tip__btn:hover, .tip__btn[aria-expanded="true"] { color: var(--ts-color-text-primary); border-color: var(--sel); }
 .tip__txt { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5; width: max-content; max-width: min(300px, 80vw); padding: 8px 10px; border: 1px solid var(--ts-color-line-strong); border-radius: var(--ts-radius-control); background: var(--ts-color-surface-1); font-size: 12.5px; line-height: 1.5; color: var(--ts-color-text-primary); visibility: hidden; opacity: 0; transition: opacity var(--ts-motion-duration-instant), visibility 0s linear var(--ts-motion-duration-instant); }
+.pausa { flex: none; pointer-events: auto; } .pausa[hidden] { display: none; } .pausa svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; } .pausa .pl { display: none; fill: currentColor; stroke: none; } .pausa[aria-pressed="true"] .pl { display: inline; } .pausa[aria-pressed="true"] .pa { display: none; }
 .tip:hover .tip__txt, .tip__btn:focus-visible + .tip__txt, .tip__btn[aria-expanded="true"] + .tip__txt { visibility: visible; opacity: 1; transition-delay: 0s; }
 @media (max-width: 860px) {
   .gz { min-height: 100vh; }
@@ -722,3 +723,5 @@ html:not(.js) .theme { display: none; }
 
 /* pantallas muy bajas (ampliado al 400 %): el rótulo gigante no se pisa con la frase */
 @media (max-height: 30rem) and (max-width: 40rem) { .hero .wm { display: none; } }
+/* pantallas muy bajas o con mucho zoom: el rótulo de fondo no compite con el titular */
+@media (max-height: 480px) and (max-width: 700px) { .hero .wm { display: none; } }
